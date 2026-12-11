@@ -50,7 +50,7 @@
       "additionalProperties": false,
       "properties": {
         "ignore": {
-          "description": "Patterns of files to leave out, relative to the repo root.",
+          "description": "Patterns of files to leave out, relative to the repo root. Added to the defaults: **/*.test.*, **/*.stories.* and **/dist/.",
           "$ref": "#/definitions/strings"
         }
       }
