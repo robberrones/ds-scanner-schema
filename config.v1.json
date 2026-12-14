@@ -116,10 +116,6 @@
           "description": "For web components: the prefix the design system's tags start with, such as failte-.",
           "type": "string"
         },
-        "primitives": {
-          "description": "For React Native: the core components counted as primitives, such as View and Text.",
-          "$ref": "#/definitions/strings"
-        },
         "globalComponents": {
           "description": "For Vue: components registered globally, which templates use without importing.",
           "$ref": "#/definitions/strings"

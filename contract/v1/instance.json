@@ -46,13 +46,12 @@
           "pattern": "^[a-z][a-z0-9-]*$"
         },
         "source": {
-          "description": "Where the component comes from. `ds`: a design system package in the entry's `packages`. `local`: declared in the repo. `third-party`: any other package. `unresolved`: can't be known without running the code. `primitive`: a platform primitive such as React Native's `View`.",
+          "description": "Where the component comes from. `ds`: a design system package in the entry's `packages`. `local`: declared in the repo. `third-party`: any other package. `unresolved`: can't be known without running the code.",
           "enum": [
             "ds",
             "local",
             "third-party",
-            "unresolved",
-            "primitive"
+            "unresolved"
           ]
         },
         "file": {
