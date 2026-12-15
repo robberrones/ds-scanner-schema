@@ -80,6 +80,13 @@
         "null"
       ]
     },
+    "pathInRepo": {
+      "description": "The scanned folder's path in its git repo, ending in `/`, such as `samples/`, `\"\"` at the root, or null outside a git repo. Added in 1.1, so a 1.0 snapshot doesn't have it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "status": {
       "enum": [
         "ok",
