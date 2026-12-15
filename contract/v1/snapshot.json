@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/snapshot.json",
+  "title": "snapshot.json",
+  "description": "What one scan found in one repo.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "scannedAt",
+    "scannerVersion",
+    "name",
+    "input",
+    "source",
+    "config",
+    "commit",
+    "remoteUrl",
+    "status",
+    "files",
+    "entries",
+    "instances",
+    "byCase",
+    "notCounted",
+    "versions",
+    "ignoredFiles",
+    "reach",
+    "unused",
+    "props"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "description": "The format's version. A new major is a change that can break readers.",
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "scannedAt": {
+      "description": "When the scan started, as an ISO time. Every file of one scan has the same.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "scannerVersion": {
+      "description": "The version of the scanner that wrote it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "description": "The repo's results folder name.",
+      "type": "string",
+      "minLength": 1
+    },
+    "input": {
+      "description": "The folder or git URL scanned, without credentials.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "enum": [
+        "folder",
+        "git"
+      ]
+    },
+    "config": {
+      "description": "The config used, or null when none was found.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "commit": {
+      "description": "The commit scanned, or null outside a git repo.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "remoteUrl": {
+      "description": "The origin remote without credentials, or null.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "failed"
+      ]
+    },
+    "error": {
+      "description": "Why the repo failed. Only there when it did.",
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Files covered by at least one entry."
+    },
+    "entries": {
+      "description": "Files per config entry.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "instances": {
+      "description": "Instances by source for each counting entry. Sources with none are left out.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "local": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "third-party": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "componentShare": {
+      "type": "object",
+      "description": "Component share for the repo and each counting entry. Left out when the repo failed.",
+      "required": [
+        "repo",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "object",
+          "required": [
+            "share",
+            "designSystem",
+            "counted"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "share": {
+              "description": "Design system instances over counted ones, or null when none are counted.",
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "designSystem": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "counted": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "entries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "share",
+              "designSystem",
+              "counted"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "share": {
+                "description": "Design system instances over counted ones, or null when none are counted.",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "designSystem": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "counted": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "byCase": {
+      "description": "How each entry's template tags are written, for entries with any.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "pascal",
+          "kebab"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pascal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kebab": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "notCounted": {
+      "description": "For each counting entry, what couldn't be counted, zeros included.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "syntaxErrorFiles",
+          "markupProblemFiles",
+          "recoveredInstances",
+          "unreadableFiles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "syntaxErrorFiles": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "markupProblemFiles": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recoveredInstances": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unreadableFiles": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "versions": {
+      "description": "Each app's version of each design system package, and its drift.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "package",
+          "app",
+          "installed",
+          "from",
+          "latest",
+          "majorsBehind",
+          "minorsBehind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1
+          },
+          "app": {
+            "description": "The app's folder, relative to the repo root: `.` for the root.",
+            "type": "string",
+            "minLength": 1
+          },
+          "installed": {
+            "description": "As locked or allowed, or as written when it isn't a version.",
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "description": "The lockfile's path, `package.json`, or `workspace`.",
+            "type": "string",
+            "minLength": 1
+          },
+          "latest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "majorsBehind": {
+            "description": "Null when drift isn't measured.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "minorsBehind": {
+            "description": "Null when the major is behind, or drift isn't measured.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "ignoredFiles": {
+      "description": "Files, and folders ending in `/`, left out by the ignore rules.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reach": {
+      "description": "The design system components the repo uses, with the platforms it uses each on.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "canonical",
+          "platforms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "canonical": {
+            "description": "The component's canonical name in the catalog, or its own name when the catalog doesn't list it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "inCatalog": {
+            "description": "Only there, as false, for a design system component its repo's catalog doesn't list.",
+            "const": false
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "description": "A platform, such as `react` or `web-components`.",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "unused": {
+      "$ref": "summary.json#/$defs/unused"
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "$ref": "summary.json#/$defs/componentProps"
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "failed"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "error"
+    ],
+    "properties": {
+      "error": {
+        "type": "string"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "error": false
+    }
+  }
+}
