@@ -77,6 +77,14 @@
           "type": "string",
           "pattern": "^\\$"
         },
+        "modules": {
+          "description": "The JavaScript modules the design system's tokens are imported from, such as @failte/tokens, so a reference to one in code, such as tokens.color.brand.primary, is a token use.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
         "lessPrefix": {
           "description": "What comes before a token's name in a Less variable, such as @failte-. Defaults to cssPrefix with @ for --.",
           "type": "string",
