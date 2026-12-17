@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <title>Design system usage: 5 repos</title>
 <style>
-:root { color-scheme: light; --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9; --accent: #2f5bd3; --warn: #8a5a00; --warn-bg: #fff7e6; --bad: #a3261b; }
+:root { color-scheme: light; --bg: #fff; --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9; --accent: #2f5bd3; --warn: #8a5a00; --warn-bg: #fff7e6; --bad: #a3261b; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
 main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
 header.top { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 16px; }
 h1 { font-size: 28px; margin: 0 0 4px; }
@@ -38,8 +38,21 @@ th[aria-sort=descending] button::after { content: " ↓"; }
 details { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; }
 details > summary { cursor: pointer; padding: 8px 12px; background: var(--soft); }
 details > *:not(summary) { margin: 8px 12px; }
-section.repo { margin-top: 48px; }
-section.repo > h2 { font-size: 24px; border-top: 3px solid var(--ink); }
+section.findings { background: var(--soft); border-radius: 8px; padding: 4px 20px 12px; margin: 16px 0 24px; }
+section.findings h2 { border-top: none; margin-top: 12px; }
+ul.findings { margin: 0; padding-left: 20px; }
+ul.findings li { margin: 6px 0; }
+.intro { max-width: 760px; }
+details.detail { border: none; border-radius: 0; margin: 0; }
+details.detail > summary { background: none; padding: 0; list-style: none; }
+details.detail > summary::-webkit-details-marker { display: none; }
+details.detail > summary > h2, details.detail > summary > h3 { display: flex; align-items: baseline; gap: 8px; }
+details.detail > summary > :is(h2, h3)::before { content: "▸"; color: var(--muted); font-size: 0.8em; }
+details.detail[open] > summary > :is(h2, h3)::before { content: "▾"; }
+details.detail > *:not(summary) { margin: 8px 0; }
+.count { color: var(--muted); font-weight: 400; }
+details.repo { margin-top: 48px; }
+details.repo > summary > h2 { font-size: 24px; border-top: 3px solid var(--ink); }
 code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
 footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 @media print {
@@ -55,16 +68,46 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   h2, h3 { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
 }
+
+figure.chart { margin: 12px 0 20px; max-width: 760px; }
+figure.chart svg { display: block; overflow: visible; }
+figure.chart text { font-size: 13px; fill: var(--ink); }
+figure.chart text.value { font-variant-numeric: tabular-nums; fill: var(--muted); }
+figure.chart .track { fill: var(--soft); }
+figure.chart .bar { fill: var(--accent); }
+figure.chart .track-line { stroke: var(--line); stroke-width: 1; }
+figure.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+figure.chart .dot { fill: var(--accent); }
+.seg-ok { fill: #2e7d4f; background: #2e7d4f; }
+.seg-minor { fill: #c58a00; background: #c58a00; }
+.seg-major { fill: #b3261e; background: #b3261e; }
+.seg-none { fill: #8a93a3; background: #8a93a3; }
+figure.chart .seg { stroke: var(--bg); stroke-width: 1; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.legend { display: inline-flex; flex-wrap: wrap; gap: 12px; margin-left: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 </style>
 </head>
 <body>
 <main>
 <header class="top">
 <h1>Design system usage: 5 repos</h1>
-<p class="meta">Scanned 17 Dec 2026, 17:19 UTC by Hydrometer 0.1.0.</p>
+<p class="meta">Scanned 17 Dec 2026, 17:48 UTC by Hydrometer 0.1.0.</p>
 </header>
-<nav class="toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#summary">Summary</a></li><li><a href="#share">Component share</a></li><li><a href="#reach">Reach</a></li><li><a href="#unused">Unused components</a></li><li><a href="#drift">Version drift</a></li><li><a href="#props">Prop usage</a></li><li><a href="#repo-mobile-rn">Repo: mobile-rn</a></li><li><a href="#repo-web-angular">Repo: web-angular</a></li><li><a href="#repo-web-components">Repo: web-components</a></li><li><a href="#repo-web-react">Repo: web-react</a></li><li><a href="#repo-web-vue">Repo: web-vue</a></li></ol></nav>
+<section class="findings" id="findings"><h2>Key findings</h2>
+<ul class="findings"><li><a href="#share">85% of the component instances counted</a> are from the design system, across 5 repos. The lowest is web-react, at 77%; the highest is mobile-rn, at 100%.</li>
+<li>All 5 repos use the design system.</li>
+<li><a href="#drift">2 apps are one or more major versions behind</a>: web-angular uses <code>@failte/ds-angular</code> 2.0.3, 2 majors behind 4.0.0; web-react uses <code>@failte/ds-react</code> 4.2.0, 1 major behind 5.1.0.</li>
+<li><a href="#unused">3 catalog components are never used</a>: Banner, Tabs and Tooltip.</li>
+<li><a href="#reach">Button and Card reach the most repos</a>: all 5. Heading and TextField are in the fewest: 1 repo.</li>
+<li>2 instances still set a deprecated prop: in <a href="#instances-web-angular">web-angular</a>, <code>ftng-alert</code> sets <code>kind</code>; in <a href="#instances-web-react">web-react</a>, <code>Alert</code> sets <code>kind</code>.</li>
+<li>2 instances (in <a href="#unresolved-web-react">web-react</a> and <a href="#unresolved-web-vue">web-vue</a>) are unresolved: their component can't be known without running the code, so they aren't counted in component share.</li>
+<li>3 files (in <a href="#problems-web-angular">web-angular</a>, <a href="#problems-web-react">web-react</a> and <a href="#problems-web-vue">web-vue</a>) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.</li></ul>
+</section>
+<nav class="toc" aria-label="Contents"><strong>Contents</strong><ol><li><a href="#findings">Key findings</a></li><li><a href="#summary">Summary</a></li><li><a href="#share">Component share</a></li><li><a href="#reach">Reach</a></li><li><a href="#unused">Unused components</a></li><li><a href="#drift">Version drift</a></li><li><a href="#props">Prop usage</a></li><li><a href="#repo-mobile-rn">Repo: mobile-rn</a></li><li><a href="#repo-web-angular">Repo: web-angular</a></li><li><a href="#repo-web-components">Repo: web-components</a></li><li><a href="#repo-web-react">Repo: web-react</a></li><li><a href="#repo-web-vue">Repo: web-vue</a></li></ol></nav>
 <section id="summary"><h2>Summary</h2>
+<p class="intro">What was scanned: each repo, how many of its files were read, the component instances found in them, and the share of those from the design system.</p>
 <div class="stats">
 <div class="stat"><b>5</b><span>repos scanned</span></div>
 <div class="stat"><b>5 of 5</b><span>repos adopting the design system</span></div>
@@ -74,35 +117,59 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </div>
 
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Repo</button></th><th scope="col"><button type="button">Status</button></th><th scope="col" class="num"><button type="button">Files</button></th><th scope="col" class="num"><button type="button">Instances</button></th><th scope="col" class="num"><button type="button">Component share</button></th><th scope="col"><button type="button">Commit</button></th></tr></thead><tbody>
-<tr><td data-v="mobile-rn"><a href="2026-12-17T171954Z-mobile-rn.html">mobile-rn</a></td><td data-v="ok">ok</td><td class="num" data-v="9">9</td><td class="num" data-v="12">12</td><td class="num" data-v="1">100.0%</td><td data-v="90269d225f7069a88eed71d8bff2fcc3b947d7b4"><code>90269d225f70</code></td></tr>
-<tr><td data-v="web-angular"><a href="2026-12-17T171954Z-web-angular.html">web-angular</a></td><td data-v="ok">ok</td><td class="num" data-v="11">11</td><td class="num" data-v="14">14</td><td class="num" data-v="0.857">85.7%</td><td data-v="a5226df2ae2ca3af21bd7cb09b545f7de2dc5c4c"><code>a5226df2ae2c</code></td></tr>
-<tr><td data-v="web-components"><a href="2026-12-17T171954Z-web-components.html">web-components</a></td><td data-v="ok">ok</td><td class="num" data-v="8">8</td><td class="num" data-v="10">10</td><td class="num" data-v="0.9">90.0%</td><td data-v="d9ed019df3f6970e8d76ce82675971c121b979d6"><code>d9ed019df3f6</code></td></tr>
-<tr><td data-v="web-react"><a href="2026-12-17T171954Z-web-react.html">web-react</a></td><td data-v="ok">ok</td><td class="num" data-v="16">16</td><td class="num" data-v="32">32</td><td class="num" data-v="0.774">77.4%</td><td data-v="91959b06baa56501f3d19151f290d8db85658806"><code>91959b06baa5</code></td></tr>
-<tr><td data-v="web-vue"><a href="2026-12-17T171954Z-web-vue.html">web-vue</a></td><td data-v="ok">ok</td><td class="num" data-v="13">13</td><td class="num" data-v="16">16</td><td class="num" data-v="0.867">86.7%</td><td data-v="d54d6761af1353e037046398e0023c30cd0d6f9d"><code>d54d6761af13</code></td></tr>
+<tr><td data-v="mobile-rn"><a href="2026-12-17T174836Z-mobile-rn.html">mobile-rn</a></td><td data-v="Scanned">Scanned</td><td class="num" data-v="9">9</td><td class="num" data-v="12">12</td><td class="num" data-v="1">100.0%</td><td data-v="90269d225f7069a88eed71d8bff2fcc3b947d7b4"><code>90269d225f70</code></td></tr>
+<tr><td data-v="web-angular"><a href="2026-12-17T174836Z-web-angular.html">web-angular</a></td><td data-v="Scanned">Scanned</td><td class="num" data-v="11">11</td><td class="num" data-v="14">14</td><td class="num" data-v="0.857">85.7%</td><td data-v="a5226df2ae2ca3af21bd7cb09b545f7de2dc5c4c"><code>a5226df2ae2c</code></td></tr>
+<tr><td data-v="web-components"><a href="2026-12-17T174836Z-web-components.html">web-components</a></td><td data-v="Scanned">Scanned</td><td class="num" data-v="8">8</td><td class="num" data-v="10">10</td><td class="num" data-v="0.9">90.0%</td><td data-v="d9ed019df3f6970e8d76ce82675971c121b979d6"><code>d9ed019df3f6</code></td></tr>
+<tr><td data-v="web-react"><a href="2026-12-17T174836Z-web-react.html">web-react</a></td><td data-v="Scanned">Scanned</td><td class="num" data-v="16">16</td><td class="num" data-v="32">32</td><td class="num" data-v="0.774">77.4%</td><td data-v="91959b06baa56501f3d19151f290d8db85658806"><code>91959b06baa5</code></td></tr>
+<tr><td data-v="web-vue"><a href="2026-12-17T174836Z-web-vue.html">web-vue</a></td><td data-v="Scanned">Scanned</td><td class="num" data-v="13">13</td><td class="num" data-v="16">16</td><td class="num" data-v="0.867">86.7%</td><td data-v="d54d6761af1353e037046398e0023c30cd0d6f9d"><code>d54d6761af13</code></td></tr>
 </tbody></table></div>
 <p>Each repo also has a report of its own; the repo's name links to it.</p>
 </section>
 <section id="share"><h2>Component share</h2>
-<p>The share of counted instances that are design system components or uses of wrappers around them. Unresolved instances aren't counted.</p>
-<div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Repo</button></th><th scope="col"><button type="button">Entry</button></th><th scope="col" class="num"><button type="button">Component share</button></th><th scope="col" class="num"><button type="button">Design system</button></th><th scope="col" class="num"><button type="button">Counted</button></th></tr></thead><tbody>
-<tr><td data-v="mobile-rn">mobile-rn</td><td data-v="All entries">All entries</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="12">12</td><td class="num" data-v="12">12</td></tr>
+<p class="intro">Component share is the part of the component instances counted that come from the design system, directly or through a local wrapper around one. The higher it is, the more of the UI the design system builds. Instances whose component can't be known without running the code aren't counted. An entry is one platform's code in the repo, as the config sets it out.</p>
+<figure class="chart">
+<svg viewBox="0 0 720 158" width="100%" role="img" aria-labelledby="share-chart-title share-chart-desc" preserveAspectRatio="xMinYMin meet">
+<title id="share-chart-title">Component share by repo</title>
+<desc id="share-chart-desc">mobile-rn: 100%; web-angular: 86%; web-components: 90%; web-react: 77%; web-vue: 87%.</desc>
+<g><text class="label" x="180" y="18" text-anchor="end">mobile-rn</text><rect class="track" x="190" y="4" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="4" width="360.0" height="18" rx="3"></rect><text class="value" x="560" y="18">100%</text></g>
+<g><text class="label" x="180" y="48" text-anchor="end">web-angular</text><rect class="track" x="190" y="34" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="34" width="308.5" height="18" rx="3"></rect><text class="value" x="560" y="48">86%</text></g>
+<g><text class="label" x="180" y="78" text-anchor="end">web-components</text><rect class="track" x="190" y="64" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="64" width="324.0" height="18" rx="3"></rect><text class="value" x="560" y="78">90%</text></g>
+<g><text class="label" x="180" y="108" text-anchor="end">web-react</text><rect class="track" x="190" y="94" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="94" width="278.6" height="18" rx="3"></rect><text class="value" x="560" y="108">77%</text></g>
+<g><text class="label" x="180" y="138" text-anchor="end">web-vue</text><rect class="track" x="190" y="124" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="124" width="312.1" height="18" rx="3"></rect><text class="value" x="560" y="138">87%</text></g>
+</svg>
+<figcaption>Component share by repo</figcaption>
+</figure><div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Repo</button></th><th scope="col"><button type="button">Entry</button></th><th scope="col" class="num"><button type="button">Component share</button></th><th scope="col" class="num"><button type="button">From the design system</button></th><th scope="col" class="num"><button type="button">Instances counted</button></th></tr></thead><tbody>
+<tr><td data-v="mobile-rn">mobile-rn</td><td data-v="Whole repo">Whole repo</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="12">12</td><td class="num" data-v="12">12</td></tr>
 <tr><td data-v="mobile-rn">mobile-rn</td><td data-v="react-native">react-native</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="12">12</td><td class="num" data-v="12">12</td></tr>
-<tr><td data-v="web-angular">web-angular</td><td data-v="All entries">All entries</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="12">12</td><td class="num" data-v="14">14</td></tr>
+<tr><td data-v="web-angular">web-angular</td><td data-v="Whole repo">Whole repo</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="12">12</td><td class="num" data-v="14">14</td></tr>
 <tr><td data-v="web-angular">web-angular</td><td data-v="angular">angular</td><td class="num" data-v="0.846">84.6%</td><td class="num" data-v="11">11</td><td class="num" data-v="13">13</td></tr>
 <tr><td data-v="web-angular">web-angular</td><td data-v="web-components">web-components</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="1">1</td><td class="num" data-v="1">1</td></tr>
-<tr><td data-v="web-components">web-components</td><td data-v="All entries">All entries</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="9">9</td><td class="num" data-v="10">10</td></tr>
+<tr><td data-v="web-components">web-components</td><td data-v="Whole repo">Whole repo</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="9">9</td><td class="num" data-v="10">10</td></tr>
 <tr><td data-v="web-components">web-components</td><td data-v="web-components">web-components</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="9">9</td><td class="num" data-v="10">10</td></tr>
-<tr><td data-v="web-react">web-react</td><td data-v="All entries">All entries</td><td class="num" data-v="0.774">77.4%</td><td class="num" data-v="24">24</td><td class="num" data-v="31">31</td></tr>
+<tr><td data-v="web-react">web-react</td><td data-v="Whole repo">Whole repo</td><td class="num" data-v="0.774">77.4%</td><td class="num" data-v="24">24</td><td class="num" data-v="31">31</td></tr>
 <tr><td data-v="web-react">web-react</td><td data-v="react">react</td><td class="num" data-v="0.759">75.9%</td><td class="num" data-v="22">22</td><td class="num" data-v="29">29</td></tr>
 <tr><td data-v="web-react">web-react</td><td data-v="web-components">web-components</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="2">2</td><td class="num" data-v="2">2</td></tr>
-<tr><td data-v="web-vue">web-vue</td><td data-v="All entries">All entries</td><td class="num" data-v="0.867">86.7%</td><td class="num" data-v="13">13</td><td class="num" data-v="15">15</td></tr>
+<tr><td data-v="web-vue">web-vue</td><td data-v="Whole repo">Whole repo</td><td class="num" data-v="0.867">86.7%</td><td class="num" data-v="13">13</td><td class="num" data-v="15">15</td></tr>
 <tr><td data-v="web-vue">web-vue</td><td data-v="vue">vue</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="12">12</td><td class="num" data-v="14">14</td></tr>
 <tr><td data-v="web-vue">web-vue</td><td data-v="web-components">web-components</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="1">1</td><td class="num" data-v="1">1</td></tr>
 </tbody></table></div>
 </section>
 <section id="reach"><h2>Reach</h2>
-<p>The design system components used, with the repos that use each.</p>
-<div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Component</button></th><th scope="col" class="num"><button type="button">Repos</button></th><th scope="col"><button type="button">Platforms</button></th><th scope="col"><button type="button">In catalog</button></th></tr></thead><tbody>
+<p class="intro">Reach is how many repos use each design system component, and on which platforms. A component in every repo is part of how teams build; one in few repos may be little known, or only needed there.</p>
+<figure class="chart">
+<svg viewBox="0 0 720 218" width="100%" role="img" aria-labelledby="reach-chart-title reach-chart-desc" preserveAspectRatio="xMinYMin meet">
+<title id="reach-chart-title">Repos using each component</title>
+<desc id="reach-chart-desc">Button: 5 of 5; Card: 5 of 5; Badge: 4 of 5; Alert: 2 of 5; Modal: 2 of 5; Heading: 1 of 5; TextField: 1 of 5.</desc>
+<g><text class="label" x="180" y="18" text-anchor="end">Button</text><rect class="track" x="190" y="4" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="4" width="360.0" height="18" rx="3"></rect><text class="value" x="560" y="18">5 of 5</text></g>
+<g><text class="label" x="180" y="48" text-anchor="end">Card</text><rect class="track" x="190" y="34" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="34" width="360.0" height="18" rx="3"></rect><text class="value" x="560" y="48">5 of 5</text></g>
+<g><text class="label" x="180" y="78" text-anchor="end">Badge</text><rect class="track" x="190" y="64" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="64" width="288.0" height="18" rx="3"></rect><text class="value" x="560" y="78">4 of 5</text></g>
+<g><text class="label" x="180" y="108" text-anchor="end">Alert</text><rect class="track" x="190" y="94" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="94" width="144.0" height="18" rx="3"></rect><text class="value" x="560" y="108">2 of 5</text></g>
+<g><text class="label" x="180" y="138" text-anchor="end">Modal</text><rect class="track" x="190" y="124" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="124" width="144.0" height="18" rx="3"></rect><text class="value" x="560" y="138">2 of 5</text></g>
+<g><text class="label" x="180" y="168" text-anchor="end">Heading</text><rect class="track" x="190" y="154" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="154" width="72.0" height="18" rx="3"></rect><text class="value" x="560" y="168">1 of 5</text></g>
+<g><text class="label" x="180" y="198" text-anchor="end">TextField</text><rect class="track" x="190" y="184" width="360" height="18" rx="3"></rect><rect class="bar" x="190" y="184" width="72.0" height="18" rx="3"></rect><text class="value" x="560" y="198">1 of 5</text></g>
+</svg>
+<figcaption>Repos using each component</figcaption>
+</figure><div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Component</button></th><th scope="col" class="num"><button type="button">Repos</button></th><th scope="col"><button type="button">Platforms</button></th><th scope="col"><button type="button">In catalog</button></th></tr></thead><tbody>
 <tr><td data-v="Button">Button</td><td class="num" data-v="5">5</td><td data-v="react, react-native, vue, angular, web-components">react, react-native, vue, angular, web-components</td><td data-v="Yes">Yes</td></tr>
 <tr><td data-v="Card">Card</td><td class="num" data-v="5">5</td><td data-v="react, react-native, vue, angular, web-components">react, react-native, vue, angular, web-components</td><td data-v="Yes">Yes</td></tr>
 <tr><td data-v="Badge">Badge</td><td class="num" data-v="4">4</td><td data-v="web-components">web-components</td><td data-v="Yes">Yes</td></tr>
@@ -113,7 +180,7 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </tbody></table></div>
 </section>
 <section id="unused"><h2>Unused components</h2>
-<p>Catalog components no scanned repo uses, and the names unused on a platform. Unused means unused in the repos of this scan.</p>
+<p class="intro">Components in the catalog that no scanned repo uses, and the platforms each is unused on. Unused means unused in the repos of this scan: other apps may use them. A component nobody uses may be worth promoting, or retiring.</p>
 <p>Unused everywhere: <strong>Banner, Tabs, Tooltip</strong>.</p><div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Component</button></th><th scope="col"><button type="button">Platform</button></th><th scope="col"><button type="button">Name on the platform</button></th></tr></thead><tbody>
 <tr><td data-v="Banner">Banner</td><td data-v="react-native">react-native</td><td data-v="Banner"><code>Banner</code></td></tr>
 <tr><td data-v="Tabs">Tabs</td><td data-v="react">react</td><td data-v="Tabs"><code>Tabs</code></td></tr>
@@ -123,26 +190,37 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 </tbody></table></div>
 </section>
 <section id="drift"><h2>Version drift</h2>
-<p>How far each app's design system packages are behind the latest versions in the config. Patches are ignored.</p>
-<div class="table"><table class="sortable"><caption>By package, across the repos</caption><thead><tr><th scope="col"><button type="button">Package</button></th><th scope="col" class="num"><button type="button">Apps</button></th><th scope="col" class="num"><button type="button">Up to date</button></th><th scope="col" class="num"><button type="button">Minors behind</button></th><th scope="col" class="num"><button type="button">Majors behind</button></th><th scope="col" class="num"><button type="button">Not measured</button></th></tr></thead><tbody>
+<p class="intro">How far each app's design system packages are behind the latest versions in the config. An app majors behind has breaking changes to catch up on before it gets new components and fixes; minors behind is usually a routine update. Patches are ignored.</p>
+<figure class="chart">
+<svg viewBox="0 0 720 158" width="100%" role="img" aria-labelledby="drift-chart-title drift-chart-desc" preserveAspectRatio="xMinYMin meet">
+<title id="drift-chart-title">Apps by how far behind they are, for each package</title>
+<desc id="drift-chart-desc">@failte/ds-angular: 1 behind on majors; @failte/ds-native: 1 up to date; @failte/ds-react: 1 behind on majors; @failte/ds-vue: 1 behind on minors; @failte/ds-wc: 2 up to date, 2 behind on minors.</desc>
+<g><text class="label" x="180" y="18" text-anchor="end">@failte/ds-angular</text><rect class="seg seg-major" x="190.0" y="4" width="360.0" height="18"></rect><text class="value" x="560" y="18">1 behind on majors</text></g>
+<g><text class="label" x="180" y="48" text-anchor="end">@failte/ds-native</text><rect class="seg seg-ok" x="190.0" y="34" width="360.0" height="18"></rect><text class="value" x="560" y="48">1 up to date</text></g>
+<g><text class="label" x="180" y="78" text-anchor="end">@failte/ds-react</text><rect class="seg seg-major" x="190.0" y="64" width="360.0" height="18"></rect><text class="value" x="560" y="78">1 behind on majors</text></g>
+<g><text class="label" x="180" y="108" text-anchor="end">@failte/ds-vue</text><rect class="seg seg-minor" x="190.0" y="94" width="360.0" height="18"></rect><text class="value" x="560" y="108">1 behind on minors</text></g>
+<g><text class="label" x="180" y="138" text-anchor="end">@failte/ds-wc</text><rect class="seg seg-ok" x="190.0" y="124" width="180.0" height="18"></rect><rect class="seg seg-minor" x="370.0" y="124" width="180.0" height="18"></rect><text class="value" x="560" y="138">2 up to date, 2 behind on min…</text></g>
+</svg>
+<figcaption>Apps by how far behind they are, for each package<span class="legend"><span><i class="swatch seg-ok"></i>Up to date</span><span><i class="swatch seg-minor"></i>Behind on minors</span><span><i class="swatch seg-major"></i>Behind on majors</span></span></figcaption>
+</figure><div class="table"><table class="sortable"><caption>By package, across the repos</caption><thead><tr><th scope="col"><button type="button">Package</button></th><th scope="col" class="num"><button type="button">Apps</button></th><th scope="col" class="num"><button type="button">Up to date</button></th><th scope="col" class="num"><button type="button">Minors behind</button></th><th scope="col" class="num"><button type="button">Majors behind</button></th><th scope="col" class="num"><button type="button">Not measured</button></th></tr></thead><tbody>
 <tr><td data-v="@failte/ds-angular">@failte/ds-angular</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td></tr>
 <tr><td data-v="@failte/ds-native">@failte/ds-native</td><td class="num" data-v="1">1</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td></tr>
 <tr><td data-v="@failte/ds-react">@failte/ds-react</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td></tr>
 <tr><td data-v="@failte/ds-vue">@failte/ds-vue</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td><td class="num" data-v="1">1</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td></tr>
 <tr><td data-v="@failte/ds-wc">@failte/ds-wc</td><td class="num" data-v="4">4</td><td class="num" data-v="2">2</td><td class="num" data-v="2">2</td><td class="num" data-v="0">0</td><td class="num" data-v="0">0</td></tr>
 </tbody></table></div><div class="table"><table class="sortable"><caption>By app</caption><thead><tr><th scope="col"><button type="button">Repo</button></th><th scope="col"><button type="button">Package</button></th><th scope="col"><button type="button">App</button></th><th scope="col"><button type="button">Installed</button></th><th scope="col"><button type="button">Latest</button></th><th scope="col"><button type="button">Drift</button></th><th scope="col"><button type="button">From</button></th></tr></thead><tbody>
-<tr><td data-v="mobile-rn">mobile-rn</td><td data-v="@failte/ds-native">@failte/ds-native</td><td data-v="."><code>.</code></td><td data-v="3.0.0">3.0.0</td><td data-v="3.0.0">3.0.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-angular">web-angular</td><td data-v="@failte/ds-angular">@failte/ds-angular</td><td data-v="."><code>.</code></td><td data-v="2.0.3">2.0.3</td><td data-v="4.0.0">4.0.0</td><td data-v="2000">2 majors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-angular">web-angular</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="."><code>.</code></td><td data-v="1.1.0">1.1.0</td><td data-v="1.3.0">1.3.0</td><td data-v="2">2 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-components">web-components</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="."><code>.</code></td><td data-v="1.0.0">1.0.0</td><td data-v="1.3.0">1.3.0</td><td data-v="3">3 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-react">web-react</td><td data-v="@failte/ds-react">@failte/ds-react</td><td data-v="."><code>.</code></td><td data-v="4.2.0">4.2.0</td><td data-v="5.1.0">5.1.0</td><td data-v="1000">1 major behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-react">web-react</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="."><code>.</code></td><td data-v="1.3.0">1.3.0</td><td data-v="1.3.0">1.3.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-vue">web-vue</td><td data-v="@failte/ds-vue">@failte/ds-vue</td><td data-v="."><code>.</code></td><td data-v="2.1.0">2.1.0</td><td data-v="2.4.0">2.4.0</td><td data-v="3">3 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
-<tr><td data-v="web-vue">web-vue</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="."><code>.</code></td><td data-v="1.3.0">1.3.0</td><td data-v="1.3.0">1.3.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="mobile-rn">mobile-rn</td><td data-v="@failte/ds-native">@failte/ds-native</td><td data-v="">the repo's root</td><td data-v="3.0.0">3.0.0</td><td data-v="3.0.0">3.0.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-angular">web-angular</td><td data-v="@failte/ds-angular">@failte/ds-angular</td><td data-v="">the repo's root</td><td data-v="2.0.3">2.0.3</td><td data-v="4.0.0">4.0.0</td><td data-v="2000">2 majors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-angular">web-angular</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="">the repo's root</td><td data-v="1.1.0">1.1.0</td><td data-v="1.3.0">1.3.0</td><td data-v="2">2 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-components">web-components</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="">the repo's root</td><td data-v="1.0.0">1.0.0</td><td data-v="1.3.0">1.3.0</td><td data-v="3">3 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-react">web-react</td><td data-v="@failte/ds-react">@failte/ds-react</td><td data-v="">the repo's root</td><td data-v="4.2.0">4.2.0</td><td data-v="5.1.0">5.1.0</td><td data-v="1000">1 major behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-react">web-react</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="">the repo's root</td><td data-v="1.3.0">1.3.0</td><td data-v="1.3.0">1.3.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-vue">web-vue</td><td data-v="@failte/ds-vue">@failte/ds-vue</td><td data-v="">the repo's root</td><td data-v="2.1.0">2.1.0</td><td data-v="2.4.0">2.4.0</td><td data-v="3">3 minors behind</td><td data-v="package-lock.json">package-lock.json</td></tr>
+<tr><td data-v="web-vue">web-vue</td><td data-v="@failte/ds-wc">@failte/ds-wc</td><td data-v="">the repo's root</td><td data-v="1.3.0">1.3.0</td><td data-v="1.3.0">1.3.0</td><td data-v="0">up to date</td><td data-v="package-lock.json">package-lock.json</td></tr>
 </tbody></table></div>
 </section>
 <section id="props"><h2>Prop usage</h2>
-<p>The props of the components with the most instances: how often each is set, to an expression or to its default, and its most common values. "Never set" lists props the definitions give that no instance sets, on the platforms the component is used on.</p>
+<p class="intro">The props of the components with the most instances: how often each is set, to an expression or to its default, and its most common values. "Never set" lists props the definitions give that no instance sets, on the platforms the component is used on.</p>
 <h3>Button</h3>
 <p class="meta">26 instances, 1 with a spread, which may set any prop.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Prop</button></th><th scope="col" class="num"><button type="button">Set</button></th><th scope="col"><button type="button">Platforms</button></th><th scope="col" class="num"><button type="button">Expressions</button></th><th scope="col" class="num"><button type="button">Set to default</button></th><th scope="col"><button type="button">Top values</button></th></tr></thead><tbody>
@@ -187,46 +265,48 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 <p class="meta">1 instance.</p>
 <p class="empty">No instance sets a prop.</p>
 </section>
-<section class="repo" id="repo-mobile-rn"><h2>Repo: mobile-rn</h2>
-<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-8L031Z/repos/mobile-rn</td></tr><tr><th scope="row">Status</th><td>ok</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-8L031Z/repos/mobile-rn/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>90269d225f7069a88eed71d8bff2fcc3b947d7b4</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>9 (react-native 9)</td></tr><tr><th scope="row">Instances</th><td>12</td></tr><tr><th scope="row">Component share</th><td>100.0%</td></tr></tbody></table>
-<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T171954Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T171954Z-mobile-rn.html">its own report</a> covers this repo alone.</p>
-<section id="unresolved-mobile-rn"><h3>Unresolved instances</h3>
-<p>Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
+<details class="detail repo" id="repo-mobile-rn"><summary><h2>Repo: mobile-rn</h2></summary>
+<p class="intro">What was scanned, at which commit, and where its files link to.</p>
+<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-xwooin/repos/mobile-rn</td></tr><tr><th scope="row">Status</th><td>Scanned</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-xwooin/repos/mobile-rn/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>90269d225f7069a88eed71d8bff2fcc3b947d7b4</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>9 (react-native 9)</td></tr><tr><th scope="row">Instances</th><td>12</td></tr><tr><th scope="row">Component share</th><td>100.0%</td></tr></tbody></table>
+<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T174836Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T174836Z-mobile-rn.html">its own report</a> covers this repo alone.</p>
+<details class="detail" id="unresolved-mobile-rn"><summary><h3>Unresolved instances <span class="count">(0)</span></h3></summary>
+<p class="intro">Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
 <p class="empty">None: every instance was resolved.</p>
-</section>
-<section id="problems-mobile-rn"><h3>Files with syntax errors or markup problems</h3>
-<p>These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
+</details>
+<details class="detail" id="problems-mobile-rn"><summary><h3>Files with syntax errors or markup problems <span class="count">(0)</span></h3></summary>
+<p class="intro">These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
 <p class="empty">None.</p>
-</section>
-<section id="unreadable-mobile-rn"><h3>Unreadable files</h3>
-<p>Files that couldn't be read, and were skipped.</p>
+</details>
+<details class="detail" id="unreadable-mobile-rn"><summary><h3>Unreadable files <span class="count">(0)</span></h3></summary>
+<p class="intro">Files that couldn't be read, and were skipped.</p>
 <p class="empty">None.</p>
-</section>
-<section id="instances-mobile-rn"><h3>Every instance by component</h3>
+</details>
+<details class="detail" id="instances-mobile-rn"><summary><h3>Every instance by component <span class="count">(12)</span></h3></summary>
 <p>12 instances, by component and source. Open a component to list its instances; each one links to its file and line when the repo's host is known.</p>
 <details data-group="0"><summary><code>Button</code> · ds · 5 instances</summary><div class="rows"></div></details>
 <details data-group="1"><summary><code>Card</code> · ds · 3 instances</summary><div class="rows"></div></details>
 <details data-group="2"><summary><code>Heading</code> · ds · 3 instances</summary><div class="rows"></div></details>
 <details data-group="3"><summary><code>StatCard</code> · local · 1 instance</summary><div class="rows"></div></details>
-</section></section>
-<section class="repo" id="repo-web-angular"><h2>Repo: web-angular</h2>
-<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-8L031Z/repos/web-angular</td></tr><tr><th scope="row">Status</th><td>ok</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-8L031Z/repos/web-angular/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>a5226df2ae2ca3af21bd7cb09b545f7de2dc5c4c</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>11 (angular 11, web-components 11)</td></tr><tr><th scope="row">Instances</th><td>14</td></tr><tr><th scope="row">Component share</th><td>85.7%</td></tr></tbody></table>
-<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T171954Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T171954Z-web-angular.html">its own report</a> covers this repo alone.</p>
-<section id="unresolved-web-angular"><h3>Unresolved instances</h3>
-<p>Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
+</details></details>
+<details class="detail repo" id="repo-web-angular"><summary><h2>Repo: web-angular</h2></summary>
+<p class="intro">What was scanned, at which commit, and where its files link to.</p>
+<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-xwooin/repos/web-angular</td></tr><tr><th scope="row">Status</th><td>Scanned</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-xwooin/repos/web-angular/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>a5226df2ae2ca3af21bd7cb09b545f7de2dc5c4c</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>11 (angular 11, web-components 11)</td></tr><tr><th scope="row">Instances</th><td>14</td></tr><tr><th scope="row">Component share</th><td>85.7%</td></tr></tbody></table>
+<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T174836Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T174836Z-web-angular.html">its own report</a> covers this repo alone.</p>
+<details class="detail" id="unresolved-web-angular"><summary><h3>Unresolved instances <span class="count">(0)</span></h3></summary>
+<p class="intro">Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
 <p class="empty">None: every instance was resolved.</p>
-</section>
-<section id="problems-web-angular"><h3>Files with syntax errors or markup problems</h3>
-<p>These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
+</details>
+<details class="detail" id="problems-web-angular"><summary><h3>Files with syntax errors or markup problems <span class="count">(1)</span></h3></summary>
+<p class="intro">These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Kind</button></th><th scope="col"><button type="button">First problem</button></th><th scope="col" class="num"><button type="button">Recovered instances</button></th></tr></thead><tbody>
 <tr><td data-v="src/app/promo/promo.component.html:0000002"><code>src/app/promo/promo.component.html:2:3</code></td><td data-v="Syntax errors">Syntax errors</td><td data-v="Opening tag &quot;div&quot; not terminated. (1 syntax error).">Opening tag &quot;div&quot; not terminated. (1 syntax error).</td><td class="num" data-v="1">1: ftng-card</td></tr>
 </tbody></table></div>
-</section>
-<section id="unreadable-web-angular"><h3>Unreadable files</h3>
-<p>Files that couldn't be read, and were skipped.</p>
+</details>
+<details class="detail" id="unreadable-web-angular"><summary><h3>Unreadable files <span class="count">(0)</span></h3></summary>
+<p class="intro">Files that couldn't be read, and were skipped.</p>
 <p class="empty">None.</p>
-</section>
-<section id="instances-web-angular"><h3>Every instance by component</h3>
+</details>
+<details class="detail" id="instances-web-angular"><summary><h3>Every instance by component <span class="count">(14)</span></h3></summary>
 <p>14 instances, by component and source. Open a component to list its instances; each one links to its file and line when the repo's host is known.</p>
 <details data-group="4"><summary><code>ftng-button</code> · ds · 5 instances</summary><div class="rows"></div></details>
 <details data-group="5"><summary><code>ftng-card</code> · ds · 3 instances</summary><div class="rows"></div></details>
@@ -235,50 +315,52 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 <details data-group="8"><summary><code>app-notice</code> · local · 1 instance</summary><div class="rows"></div></details>
 <details data-group="9"><summary><code>app-summary</code> · local · 1 instance</summary><div class="rows"></div></details>
 <details data-group="10"><summary><code>mat-icon</code> · third-party · 1 instance</summary><div class="rows"></div></details>
-</section></section>
-<section class="repo" id="repo-web-components"><h2>Repo: web-components</h2>
-<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-8L031Z/repos/web-components</td></tr><tr><th scope="row">Status</th><td>ok</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-8L031Z/repos/web-components/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>d9ed019df3f6970e8d76ce82675971c121b979d6</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>8 (web-components 8)</td></tr><tr><th scope="row">Instances</th><td>10</td></tr><tr><th scope="row">Component share</th><td>90.0%</td></tr></tbody></table>
-<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T171954Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T171954Z-web-components.html">its own report</a> covers this repo alone.</p>
-<section id="unresolved-web-components"><h3>Unresolved instances</h3>
-<p>Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
+</details></details>
+<details class="detail repo" id="repo-web-components"><summary><h2>Repo: web-components</h2></summary>
+<p class="intro">What was scanned, at which commit, and where its files link to.</p>
+<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-xwooin/repos/web-components</td></tr><tr><th scope="row">Status</th><td>Scanned</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-xwooin/repos/web-components/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>d9ed019df3f6970e8d76ce82675971c121b979d6</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>8 (web-components 8)</td></tr><tr><th scope="row">Instances</th><td>10</td></tr><tr><th scope="row">Component share</th><td>90.0%</td></tr></tbody></table>
+<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T174836Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T174836Z-web-components.html">its own report</a> covers this repo alone.</p>
+<details class="detail" id="unresolved-web-components"><summary><h3>Unresolved instances <span class="count">(0)</span></h3></summary>
+<p class="intro">Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
 <p class="empty">None: every instance was resolved.</p>
-</section>
-<section id="problems-web-components"><h3>Files with syntax errors or markup problems</h3>
-<p>These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
+</details>
+<details class="detail" id="problems-web-components"><summary><h3>Files with syntax errors or markup problems <span class="count">(0)</span></h3></summary>
+<p class="intro">These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
 <p class="empty">None.</p>
-</section>
-<section id="unreadable-web-components"><h3>Unreadable files</h3>
-<p>Files that couldn't be read, and were skipped.</p>
+</details>
+<details class="detail" id="unreadable-web-components"><summary><h3>Unreadable files <span class="count">(0)</span></h3></summary>
+<p class="intro">Files that couldn't be read, and were skipped.</p>
 <p class="empty">None.</p>
-</section>
-<section id="instances-web-components"><h3>Every instance by component</h3>
+</details>
+<details class="detail" id="instances-web-components"><summary><h3>Every instance by component <span class="count">(10)</span></h3></summary>
 <p>10 instances, by component and source. Open a component to list its instances; each one links to its file and line when the repo's host is known.</p>
 <details data-group="11"><summary><code>failte-button</code> · ds · 4 instances</summary><div class="rows"></div></details>
 <details data-group="12"><summary><code>failte-card</code> · ds · 3 instances</summary><div class="rows"></div></details>
 <details data-group="13"><summary><code>failte-badge</code> · ds · 1 instance</summary><div class="rows"></div></details>
 <details data-group="14"><summary><code>promo-banner</code> · local · 1 instance</summary><div class="rows"></div></details>
 <details data-group="15"><summary><code>sl-button</code> · third-party · 1 instance</summary><div class="rows"></div></details>
-</section></section>
-<section class="repo" id="repo-web-react"><h2>Repo: web-react</h2>
-<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-8L031Z/repos/web-react</td></tr><tr><th scope="row">Status</th><td>ok</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-8L031Z/repos/web-react/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>91959b06baa56501f3d19151f290d8db85658806</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>16 (react 16, web-components 16), 1 ignored</td></tr><tr><th scope="row">Instances</th><td>32</td></tr><tr><th scope="row">Component share</th><td>77.4%</td></tr></tbody></table>
-<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T171954Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T171954Z-web-react.html">its own report</a> covers this repo alone.</p>
-<section id="unresolved-web-react"><h3>Unresolved instances</h3>
-<p>Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
+</details></details>
+<details class="detail repo" id="repo-web-react"><summary><h2>Repo: web-react</h2></summary>
+<p class="intro">What was scanned, at which commit, and where its files link to.</p>
+<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-xwooin/repos/web-react</td></tr><tr><th scope="row">Status</th><td>Scanned</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-xwooin/repos/web-react/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>91959b06baa56501f3d19151f290d8db85658806</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>16 (react 16, web-components 16), 1 ignored</td></tr><tr><th scope="row">Instances</th><td>32</td></tr><tr><th scope="row">Component share</th><td>77.4%</td></tr></tbody></table>
+<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T174836Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T174836Z-web-react.html">its own report</a> covers this repo alone.</p>
+<details class="detail" id="unresolved-web-react"><summary><h3>Unresolved instances <span class="count">(1)</span></h3></summary>
+<p class="intro">Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Platform</button></th><th scope="col"><button type="button">Entry</button></th><th scope="col"><button type="button">Syntax</button></th></tr></thead><tbody>
 <tr><td data-v="src/pages/Dynamic.tsx:0000007"><code>src/pages/Dynamic.tsx:7:10</code></td><td data-v="react">react</td><td data-v="react">react</td><td data-v="createElement">createElement</td></tr>
 </tbody></table></div>
-</section>
-<section id="problems-web-react"><h3>Files with syntax errors or markup problems</h3>
-<p>These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
+</details>
+<details class="detail" id="problems-web-react"><summary><h3>Files with syntax errors or markup problems <span class="count">(1)</span></h3></summary>
+<p class="intro">These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Kind</button></th><th scope="col"><button type="button">First problem</button></th><th scope="col" class="num"><button type="button">Recovered instances</button></th></tr></thead><tbody>
 <tr><td data-v="src/pages/Promo.tsx:0000005"><code>src/pages/Promo.tsx:5:22</code></td><td data-v="Syntax errors">Syntax errors</td><td data-v="Expression expected. (1 syntax error).">Expression expected. (1 syntax error).</td><td class="num" data-v="1">1: Alert</td></tr>
 </tbody></table></div>
-</section>
-<section id="unreadable-web-react"><h3>Unreadable files</h3>
-<p>Files that couldn't be read, and were skipped.</p>
+</details>
+<details class="detail" id="unreadable-web-react"><summary><h3>Unreadable files <span class="count">(0)</span></h3></summary>
+<p class="intro">Files that couldn't be read, and were skipped.</p>
 <p class="empty">None.</p>
-</section>
-<section id="instances-web-react"><h3>Every instance by component</h3>
+</details>
+<details class="detail" id="instances-web-react"><summary><h3>Every instance by component <span class="count">(32)</span></h3></summary>
 <p>32 instances, by component and source. Open a component to list its instances; each one links to its file and line when the repo's host is known.</p>
 <details data-group="16"><summary><code>Button</code> · ds · 6 instances</summary><div class="rows"></div></details>
 <details data-group="17"><summary><code>Card</code> · ds · 4 instances</summary><div class="rows"></div></details>
@@ -298,27 +380,28 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 <details data-group="31"><summary><code>motion.div</code> · third-party · 1 instance</summary><div class="rows"></div></details>
 <details data-group="32"><summary><code>Select</code> · third-party · 1 instance</summary><div class="rows"></div></details>
 <details data-group="33"><summary><code>(unresolved)</code> · unresolved · 1 instance</summary><div class="rows"></div></details>
-</section></section>
-<section class="repo" id="repo-web-vue"><h2>Repo: web-vue</h2>
-<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-8L031Z/repos/web-vue</td></tr><tr><th scope="row">Status</th><td>ok</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-8L031Z/repos/web-vue/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>d54d6761af1353e037046398e0023c30cd0d6f9d</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>13 (vue 13, web-components 13)</td></tr><tr><th scope="row">Instances</th><td>16</td></tr><tr><th scope="row">Component share</th><td>86.7%</td></tr></tbody></table>
-<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T171954Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T171954Z-web-vue.html">its own report</a> covers this repo alone.</p>
-<section id="unresolved-web-vue"><h3>Unresolved instances</h3>
-<p>Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
+</details></details>
+<details class="detail repo" id="repo-web-vue"><summary><h2>Repo: web-vue</h2></summary>
+<p class="intro">What was scanned, at which commit, and where its files link to.</p>
+<table class="facts"><tbody><tr><th scope="row">Scanned</th><td>/tmp/site-sample-xwooin/repos/web-vue</td></tr><tr><th scope="row">Status</th><td>Scanned</td></tr><tr><th scope="row">Config</th><td><code>/tmp/site-sample-xwooin/repos/web-vue/ds-scanner.config.json</code></td></tr><tr><th scope="row">Commit</th><td>d54d6761af1353e037046398e0023c30cd0d6f9d</td></tr><tr><th scope="row">Remote</th><td>–</td></tr><tr><th scope="row">Folder in the repo</th><td>the root</td></tr><tr><th scope="row">Files</th><td>13 (vue 13, web-components 13)</td></tr><tr><th scope="row">Instances</th><td>16</td></tr><tr><th scope="row">Component share</th><td>86.7%</td></tr></tbody></table>
+<p class="note">The repo has no origin remote, so files aren&#39;t linked.</p><p><a href="2026-12-17T174836Z.html">The scan report</a> covers every repo of this scan; <a href="2026-12-17T174836Z-web-vue.html">its own report</a> covers this repo alone.</p>
+<details class="detail" id="unresolved-web-vue"><summary><h3>Unresolved instances <span class="count">(1)</span></h3></summary>
+<p class="intro">Instances whose component can't be known without running the code, such as <code>&lt;Component /&gt;</code> from a variable. They aren't counted in component share.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Platform</button></th><th scope="col"><button type="button">Entry</button></th><th scope="col"><button type="button">Syntax</button></th></tr></thead><tbody>
 <tr><td data-v="src/components/DynamicPanel.vue:0000010"><code>src/components/DynamicPanel.vue:10:3</code></td><td data-v="vue">vue</td><td data-v="vue">vue</td><td data-v="template">template</td></tr>
 </tbody></table></div>
-</section>
-<section id="problems-web-vue"><h3>Files with syntax errors or markup problems</h3>
-<p>These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
+</details>
+<details class="detail" id="problems-web-vue"><summary><h3>Files with syntax errors or markup problems <span class="count">(1)</span></h3></summary>
+<p class="intro">These files were still read. Instances in them are counted and marked recovered, but some may be missing or misread.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Kind</button></th><th scope="col"><button type="button">First problem</button></th><th scope="col" class="num"><button type="button">Recovered instances</button></th></tr></thead><tbody>
 <tr><td data-v="src/components/PromoCard.vue:0000007"><code>src/components/PromoCard.vue:7:5</code></td><td data-v="Syntax errors">Syntax errors</td><td data-v="Element is missing end tag. (1 syntax error).">Element is missing end tag. (1 syntax error).</td><td class="num" data-v="1">1: FailteCard</td></tr>
 </tbody></table></div>
-</section>
-<section id="unreadable-web-vue"><h3>Unreadable files</h3>
-<p>Files that couldn't be read, and were skipped.</p>
+</details>
+<details class="detail" id="unreadable-web-vue"><summary><h3>Unreadable files <span class="count">(0)</span></h3></summary>
+<p class="intro">Files that couldn't be read, and were skipped.</p>
 <p class="empty">None.</p>
-</section>
-<section id="instances-web-vue"><h3>Every instance by component</h3>
+</details>
+<details class="detail" id="instances-web-vue"><summary><h3>Every instance by component <span class="count">(16)</span></h3></summary>
 <p>16 instances, by component and source. Open a component to list its instances; each one links to its file and line when the repo's host is known.</p>
 <details data-group="34"><summary><code>FailteButton</code> · ds · 6 instances</summary><div class="rows"></div></details>
 <details data-group="35"><summary><code>FailteCard</code> · ds · 4 instances</summary><div class="rows"></div></details>
@@ -328,8 +411,8 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 <details data-group="39"><summary><code>SaveButton</code> · local · 1 instance</summary><div class="rows"></div></details>
 <details data-group="40"><summary><code>UserBadge</code> · local · 1 instance</summary><div class="rows"></div></details>
 <details data-group="41"><summary><code>(unresolved)</code> · unresolved · 1 instance</summary><div class="rows"></div></details>
-</section></section>
-<footer>Written by Hydrometer 0.1.0 from the results of the scan of 17 Dec 2026, 17:19 UTC. Every count comes from the files in the results folder: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code>.</footer>
+</details></details>
+<footer>Written by Hydrometer 0.1.0 from the results of the scan of 17 Dec 2026, 17:48 UTC. Every count comes from the files in the results folder: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code>.</footer>
 </main>
 <script type="application/json" id="report-data">{"repos":[{"name":"mobile-rn","fileBase":"","lineAnchor":""},{"name":"web-angular","fileBase":"","lineAnchor":""},{"name":"web-components","fileBase":"","lineAnchor":""},{"name":"web-react","fileBase":"","lineAnchor":""},{"name":"web-vue","fileBase":"","lineAnchor":""}],"files":["src/screens/Home.tsx","src/screens/Profile.android.tsx","src/screens/Profile.ios.tsx","src/components/StatCard.tsx","src/app/app.component.html","src/app/summary/summary.component.ts","src/app/promo/promo.component.html","src/app/notice/notice.component.ts","index.html","src/promo-banner.ts","src/App.tsx","src/components/PrimaryButton.tsx","src/pages/Pay.tsx","src/components/AccountSummary.tsx","src/pages/Settings.tsx","src/pages/Promo.tsx","src/components/NewBadge.tsx","src/pages/Dynamic.tsx","src/components/PayButton.tsx","src/App.vue","src/components/SaveButton.vue","src/components/UserBadge.vue","src/render/Hero.tsx","src/components/PromoCard.vue","src/render/banner.ts","src/components/DynamicPanel.vue"],"groups":[{"repo":0,"rows":[[0,12,9,"react-native","react-native",""],[0,17,45,"react-native","react-native",""],[0,17,116,"react-native","react-native",""],[1,8,7,"react-native","react-native",""],[2,8,7,"react-native","react-native",""]]},{"repo":0,"rows":[[3,7,5,"react-native","react-native",""],[0,10,7,"react-native","react-native",""],[0,17,7,"react-native","react-native",""]]},{"repo":0,"rows":[[0,8,7,"react-native","react-native",""],[1,7,7,"react-native","react-native",""],[2,7,7,"react-native","react-native",""]]},{"repo":0,"rows":[[0,9,7,"react-native","react-native","wraps Card"]]},{"repo":1,"rows":[[4,5,19,"angular","angular","default: variant"],[4,6,46,"angular","angular",""],[4,10,116,"angular","angular",""],[4,10,205,"angular","angular",""],[5,12,34,"angular","angular",""]]},{"repo":1,"rows":[[4,2,3,"angular","angular",""],[4,10,12,"angular","angular",""],[6,3,3,"angular","angular","recovered"]]},{"repo":1,"rows":[[7,10,5,"angular","angular",""],[5,11,21,"angular","angular","deprecated: kind"]]},{"repo":1,"rows":[[4,9,3,"web-components","web-components",""]]},{"repo":1,"rows":[[4,4,5,"angular","angular","wraps ftng-alert"]]},{"repo":1,"rows":[[4,3,42,"angular","angular",""]]},{"repo":1,"rows":[[4,8,3,"angular","angular",""]]},{"repo":2,"rows":[[8,11,7,"web-components","web-components","default: variant"],[8,15,113,"web-components","web-components",""],[8,15,204,"web-components","web-components",""],[9,11,9,"web-components","web-components",""]]},{"repo":2,"rows":[[8,9,5,"web-components","web-components",""],[8,15,5,"web-components","web-components",""],[9,9,7,"web-components","web-components",""]]},{"repo":2,"rows":[[9,10,9,"web-components","web-components",""]]},{"repo":2,"rows":[[8,13,5,"web-components","web-components","wraps failte-card"]]},{"repo":2,"rows":[[8,14,5,"web-components","web-components",""]]},{"repo":3,"rows":[[10,18,9,"react","react",""],[10,19,9,"react","react","default: variant"],[10,31,82,"react","react",""],[10,31,137,"react","react",""],[11,5,10,"react","react",""],[12,12,7,"react","react","as DSButton"]]},{"repo":3,"rows":[[10,16,7,"react","react",""],[10,31,7,"react","react",""],[13,7,7,"react","react",""],[14,7,7,"react","react","as FailteCard"]]},{"repo":3,"rows":[[15,8,10,"react","react","recovered"],[14,8,9,"react","react","deprecated: kind"],[14,9,9,"react","react",""]]},{"repo":3,"rows":[[10,22,7,"web-components","web-components",""],[16,3,10,"web-components","web-components",""]]},{"repo":3,"rows":[[12,8,7,"react","react",""],[12,9,7,"react","react",""]]},{"repo":3,"rows":[[10,24,7,"react","react",""]]},{"repo":3,"rows":[[10,26,9,"react","react","in Modal"]]},{"repo":3,"rows":[[10,25,9,"react","react","in Modal"]]},{"repo":3,"rows":[[10,17,9,"react","react",""],[17,12,10,"react","react",""]]},{"repo":3,"rows":[[18,5,10,"react","react","wraps Button"],[12,10,7,"react","react","wraps Button"]]},{"repo":3,"rows":[[14,11,7,"react","react",""]]},{"repo":3,"rows":[[10,23,7,"react","react","wraps failte-badge"]]},{"repo":3,"rows":[[10,27,11,"react","react",""]]},{"repo":3,"rows":[[12,11,7,"react","react","wraps Button"]]},{"repo":3,"rows":[[10,30,7,"react","react",""]]},{"repo":3,"rows":[[12,18,29,"react","react","in motion"]]},{"repo":3,"rows":[[10,21,7,"react","react",""]]},{"repo":3,"rows":[[17,7,10,"react","react",""]]},{"repo":4,"rows":[[19,15,7,"vue","vue",""],[19,23,107,"vue","vue",""],[19,23,213,"vue","vue",""],[20,7,3,"vue","vue",""],[21,16,5,"vue","vue",""],[22,4,27,"vue","vue",""]]},{"repo":4,"rows":[[19,13,5,"vue","vue",""],[19,23,5,"vue","vue",""],[23,8,5,"vue","vue","recovered"],[24,5,29,"vue","vue",""]]},{"repo":4,"rows":[[19,22,5,"web-components","web-components",""]]},{"repo":4,"rows":[[19,17,5,"vue","vue",""]]},{"repo":4,"rows":[[19,21,5,"vue","vue",""]]},{"repo":4,"rows":[[19,20,27,"vue","vue","wraps FailteButton"]]},{"repo":4,"rows":[[19,14,7,"vue","vue",""]]},{"repo":4,"rows":[[25,10,3,"vue","vue",""]]}]}</script>
 <script>
@@ -373,6 +456,17 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
     });
     order.forEach(function (i) { body.appendChild(rows[i]); });
   });
+  // A link into a collapsed section opens it, and every section around it.
+  function openTo(id) {
+    var el = id && document.getElementById(id);
+    for (; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) openTo(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  window.addEventListener('hashchange', function () { openTo(decodeURIComponent(location.hash.slice(1))); });
+  if (location.hash) openTo(decodeURIComponent(location.hash.slice(1)));
   window.addEventListener('beforeprint', function () {
     document.querySelectorAll('details').forEach(function (d) { if (d.dataset.group !== undefined) draw(d); d.open = true; });
   });

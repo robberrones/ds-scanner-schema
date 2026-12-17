@@ -114,7 +114,7 @@ History of 1 scan: scan-results/reports/history.html
 <p>Open <code>scan-results/reports/2026-12-15T215952Z.html</code> in a browser. To send it to a client, attach the file: it has everything in it.</p>
 </li>
 </ol>
-<p><img src="images/report-summary.png" alt="The top of the scan report for the samples: the summary, component share and reach"></p>
+<p><img src="images/report-summary.png" alt="The top of a scan report of five sample repos: the key findings, the contents, the summary and the start of the component share chart"></p>
 <h2 id="options-and-exit-codes">Options and exit codes</h2>
 <pre tabindex="0"><code class="language-text">hydrometer report &lt;results-folder&gt; [options]
 </code></pre>
@@ -201,6 +201,7 @@ Pass --force to write new ones beside them.
 <p>With <code>--force</code>, the new reports get <code>-2</code>, then <code>-3</code>, after the time: <code>2026-12-15T215952Z-2.html</code> and <code>2026-12-15T215952Z-2-samples.html</code>. Use it after upgrading Hydrometer, to see the same scan in a newer report.</p>
 <p><code>scan</code> never touches <code>reports/</code>. A repo whose name would be <code>reports</code> gets the results folder <code>reports-2</code> instead.</p>
 <h2 id="what-each-report-shows">What each report shows</h2>
+<p>A report is written for the person the audit is for, as well as for whoever runs it. It opens with <strong>key findings</strong> in plain words, shows the main numbers as <strong>charts</strong>, starts each section with a sentence saying what it shows and how to read it, and keeps the long detail <strong>collapsed</strong> until it's opened.</p>
 <p>The scan report has these sections, in this order. A repo report has the same ones for its repo, from its own <code>snapshot.json</code>, apart from the summary.</p>
 <div class="table" tabindex="0">
 <table>
@@ -213,18 +214,23 @@ Pass --force to write new ones beside them.
 </thead>
 <tbody>
 <tr>
+<td><strong>Key findings</strong></td>
+<td>What stands out, in sentences, each linking to the section it comes from. See <a href="#key-findings">Key findings</a>.</td>
+<td>Every file below</td>
+</tr>
+<tr>
 <td><strong>Summary</strong></td>
 <td>Repos scanned, adopting and failed, components used and unused, and a line per repo with its files, instances, component share and commit.</td>
 <td><code>summary.json</code>, each <code>snapshot.json</code></td>
 </tr>
 <tr>
 <td><strong>Component share</strong></td>
-<td>Each repo's share, and each entry's, with the design system and counted instances it comes from.</td>
+<td>A chart of each repo's share, then each repo's share and each entry's, with the instances from the design system and the instances counted. A repo report charts its entries.</td>
 <td><code>componentShare</code> in each snapshot; see <a href="scan.html#component-share">Component share</a></td>
 </tr>
 <tr>
 <td><strong>Reach</strong></td>
-<td>Each design system component used, the repos that use it and on which platforms.</td>
+<td>A chart of how many repos use each component, when the scan has more than one, then each design system component used, the repos that use it and on which platforms.</td>
 <td><code>reach</code></td>
 </tr>
 <tr>
@@ -234,7 +240,7 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Version drift</strong></td>
-<td>By package, how many apps are up to date or behind, then each app's installed and latest version and its drift.</td>
+<td>A chart of each package's apps by how far behind they are, then by package, how many apps are up to date or behind, then each app's installed and latest version and its drift. An app at the repo's root is called that, not <code>.</code>.</td>
 <td><code>versions</code>; see <a href="scan.html#versions">Versions</a></td>
 </tr>
 <tr>
@@ -244,7 +250,7 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Repo</strong></td>
-<td>For each repo: what was scanned, its status (and error, when it failed), config, commit, remote, folder in the repo, files and instances.</td>
+<td>For each repo: what was scanned, its status, <code>Scanned</code> or <code>Failed</code> with its error, config, commit, remote, folder in the repo, files and instances. In the scan report, each repo's section is collapsed.</td>
 <td>each <code>snapshot.json</code></td>
 </tr>
 <tr>
@@ -270,7 +276,61 @@ Pass --force to write new ones beside them.
 </tbody>
 </table>
 </div>
-<p>Every table sorts by any column: click its heading, and click again to reverse.</p>
+<p>The last four sections are collapsed, with their counts in their headings, such as <strong>Unresolved instances (2)</strong>. Click a heading to open it. They open without JavaScript; a link to one, such as from the key findings, opens it too.</p>
+<p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>85.4%</code>, and are whole in the findings and charts, such as <code>85%</code>.</p>
+<h3 id="key-findings">Key findings</h3>
+<p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan where every app is up to date has no finding about drift. For the five sample repos they read:</p>
+<pre tabindex="0"><code class="language-text">85% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 77%; the highest is mobile-rn, at 100%.
+All 5 repos use the design system.
+2 apps are one or more major versions behind: web-angular uses @failte/ds-angular 2.0.3, 2 majors behind 4.0.0; web-react uses @failte/ds-react 4.2.0, 1 major behind 5.1.0.
+3 catalog components are never used: Banner, Tabs and Tooltip.
+Button and Card reach the most repos: all 5. Heading and TextField are in the fewest: 1 repo.
+2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
+2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
+3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Given when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The share of instances from the design system, and the repos with the lowest and highest</td>
+<td>Something was counted. A repo report gives its entries' lowest and highest instead.</td>
+</tr>
+<tr>
+<td>How many repos use the design system, and any that don't</td>
+<td>The scan report, always.</td>
+</tr>
+<tr>
+<td>The apps one or more majors behind, with their versions</td>
+<td>Any app is a major behind.</td>
+</tr>
+<tr>
+<td>The catalog components never used</td>
+<td>Any component is unused.</td>
+</tr>
+<tr>
+<td>The components in the most and fewest repos</td>
+<td>The scan has more than one repo. A repo report gives its most used component instead.</td>
+</tr>
+<tr>
+<td>The instances that still set a deprecated prop</td>
+<td>Any instance does. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td>Failed repos, unresolved instances, and files with syntax errors or markup problems</td>
+<td>Any of them happened: they make the numbers less certain.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="charts">Charts</h3>
+<p>The charts are drawn inside the report as SVG, so it stays one file that works offline and without JavaScript. Each has its numbers written beside its bars, a text alternative that screen readers read out with every number, and its table right below it. The version drift chart's colours have a legend, and each bar's counts are written beside it, so the chart doesn't depend on telling colours apart.</p>
 <p>For the samples, the prop usage of <code>Button</code> reads:</p>
 <pre tabindex="0"><code class="language-text">Button
 26 instances, 1 with a spread, which may set any prop.
@@ -405,7 +465,7 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 </tbody>
 </table>
 </div>
-<p>The table sorts like the reports' tables. Charts and a dashboard come with US-31, which will read <code>history.json</code>.</p>
+<p>Above the table, once there are two scans, a chart shows each repo's component share over time, oldest scan on the left, with its first and latest share written beside it, such as <code>50% → 75%</code>. The table sorts like the reports' tables. A dashboard comes with US-31, which will read <code>history.json</code>.</p>
 <p><code>history.json</code> holds <code>schemaVersion</code> <code>&quot;1.0&quot;</code> and <code>reports</code>, a list with one entry per report:</p>
 <pre tabindex="0"><code class="language-json">{
   &quot;scannedAt&quot;: &quot;2026-12-15T21:59:52.216Z&quot;,
@@ -472,11 +532,12 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <p>Printing draws and opens everything first, so a printed report of a large repo can run to many pages. Print a repo report rather than the scan report to keep it shorter.</p>
 <h2 id="review-the-report">Review the report</h2>
 <ol>
-<li><strong>Read the notes first.</strong> Each one is a number the report couldn't give, and what to do about it.</li>
+<li><strong>Read the key findings.</strong> They're what the client reads first, so check each one is right and that its link lands on the section it comes from.</li>
+<li><strong>Read the notes.</strong> Each one is a number the report couldn't give, and what to do about it.</li>
 <li><strong>Check the summary's failed repos.</strong> They're in no number. Fix them and scan again; the report of the new scan is a new file.</li>
 <li><strong>Check unresolved instances and files with syntax errors.</strong> They're what the scan was least sure about. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
 <li><strong>Open a few instance links.</strong> They should land on the component on the scanned commit. If they land on the wrong file, the folder may have moved in the repo since the scan.</li>
-<li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it.</li>
+<li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it. Printing opens every collapsed section first.</li>
 </ol>
 <h2 id="examples">Examples</h2>
 <p><strong>Scan several repos, then write their reports:</strong></p>

@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Design system usage over time</title>
 <style>
-:root { color-scheme: light; --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9; --accent: #2f5bd3; --warn: #8a5a00; --warn-bg: #fff7e6; --bad: #a3261b; }
+:root { color-scheme: light; --bg: #fff; --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9; --accent: #2f5bd3; --warn: #8a5a00; --warn-bg: #fff7e6; --bad: #a3261b; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
 main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
 header.top { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 16px; }
 h1 { font-size: 28px; margin: 0 0 4px; }
@@ -38,8 +38,21 @@ th[aria-sort=descending] button::after { content: " ↓"; }
 details { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; }
 details > summary { cursor: pointer; padding: 8px 12px; background: var(--soft); }
 details > *:not(summary) { margin: 8px 12px; }
-section.repo { margin-top: 48px; }
-section.repo > h2 { font-size: 24px; border-top: 3px solid var(--ink); }
+section.findings { background: var(--soft); border-radius: 8px; padding: 4px 20px 12px; margin: 16px 0 24px; }
+section.findings h2 { border-top: none; margin-top: 12px; }
+ul.findings { margin: 0; padding-left: 20px; }
+ul.findings li { margin: 6px 0; }
+.intro { max-width: 760px; }
+details.detail { border: none; border-radius: 0; margin: 0; }
+details.detail > summary { background: none; padding: 0; list-style: none; }
+details.detail > summary::-webkit-details-marker { display: none; }
+details.detail > summary > h2, details.detail > summary > h3 { display: flex; align-items: baseline; gap: 8px; }
+details.detail > summary > :is(h2, h3)::before { content: "▸"; color: var(--muted); font-size: 0.8em; }
+details.detail[open] > summary > :is(h2, h3)::before { content: "▾"; }
+details.detail > *:not(summary) { margin: 8px 0; }
+.count { color: var(--muted); font-weight: 400; }
+details.repo { margin-top: 48px; }
+details.repo > summary > h2 { font-size: 24px; border-top: 3px solid var(--ink); }
 code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
 footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
 @media print {
@@ -55,16 +68,36 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
   h2, h3 { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
 }
+
+figure.chart { margin: 12px 0 20px; max-width: 760px; }
+figure.chart svg { display: block; overflow: visible; }
+figure.chart text { font-size: 13px; fill: var(--ink); }
+figure.chart text.value { font-variant-numeric: tabular-nums; fill: var(--muted); }
+figure.chart .track { fill: var(--soft); }
+figure.chart .bar { fill: var(--accent); }
+figure.chart .track-line { stroke: var(--line); stroke-width: 1; }
+figure.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; }
+figure.chart .dot { fill: var(--accent); }
+.seg-ok { fill: #2e7d4f; background: #2e7d4f; }
+.seg-minor { fill: #c58a00; background: #c58a00; }
+.seg-major { fill: #b3261e; background: #b3261e; }
+.seg-none { fill: #8a93a3; background: #8a93a3; }
+figure.chart .seg { stroke: var(--bg); stroke-width: 1; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.legend { display: inline-flex; flex-wrap: wrap; gap: 12px; margin-left: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 </style>
 </head>
 <body>
 <main>
 <header class="top">
 <h1>Design system usage over time</h1>
-<p class="meta">1 scan, newest first. Changes in brackets are since the scan before, in points of component share.</p>
+<p class="meta">1 scan of the same repos.</p>
 </header>
+<p class="intro">How each repo's component share, and the apps behind on the design system, changed from scan to scan. In the table, newest first, a change in brackets is since the scan before, in percentage points: +3.2 means the share went up by 3.2 points.</p>
 <div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Scanned</button></th><th scope="col"><button type="button">Repos adopting</button></th><th scope="col" class="num"><button type="button">Failed</button></th><th scope="col" class="num"><button type="button">mobile-rn share</button></th><th scope="col" class="num"><button type="button">web-angular share</button></th><th scope="col" class="num"><button type="button">web-components share</button></th><th scope="col" class="num"><button type="button">web-react share</button></th><th scope="col" class="num"><button type="button">web-vue share</button></th><th scope="col"><button type="button">Apps behind</button></th><th scope="col"><button type="button">Reports</button></th></tr></thead><tbody>
-<tr><td data-v="2026-12-17T17:19:54.974Z">17 Dec 2026, 17:19 UTC</td><td data-v="5">5 of 5</td><td class="num" data-v="0">0</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="0.774">77.4%</td><td class="num" data-v="0.867">86.7%</td><td data-v="@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor">@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor</td><td data-v="6"><a href="2026-12-17T171954Z.html">scan</a>, <a href="2026-12-17T171954Z-mobile-rn.html">mobile-rn</a>, <a href="2026-12-17T171954Z-web-angular.html">web-angular</a>, <a href="2026-12-17T171954Z-web-components.html">web-components</a>, <a href="2026-12-17T171954Z-web-react.html">web-react</a>, <a href="2026-12-17T171954Z-web-vue.html">web-vue</a></td></tr>
+<tr><td data-v="2026-12-17T17:48:37.445Z">17 Dec 2026, 17:48 UTC</td><td data-v="5">5 of 5</td><td class="num" data-v="0">0</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="0.774">77.4%</td><td class="num" data-v="0.867">86.7%</td><td data-v="@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor">@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor</td><td data-v="6"><a href="2026-12-17T174837Z.html">scan</a>, <a href="2026-12-17T174837Z-mobile-rn.html">mobile-rn</a>, <a href="2026-12-17T174837Z-web-angular.html">web-angular</a>, <a href="2026-12-17T174837Z-web-components.html">web-components</a>, <a href="2026-12-17T174837Z-web-react.html">web-react</a>, <a href="2026-12-17T174837Z-web-vue.html">web-vue</a></td></tr>
 </tbody></table></div>
 <footer>Written by Hydrometer from <code>history.json</code> in this folder. Every report it lists is kept beside it.</footer>
 </main>
@@ -110,6 +143,17 @@ footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
     });
     order.forEach(function (i) { body.appendChild(rows[i]); });
   });
+  // A link into a collapsed section opens it, and every section around it.
+  function openTo(id) {
+    var el = id && document.getElementById(id);
+    for (; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) openTo(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  window.addEventListener('hashchange', function () { openTo(decodeURIComponent(location.hash.slice(1))); });
+  if (location.hash) openTo(decodeURIComponent(location.hash.slice(1)));
   window.addEventListener('beforeprint', function () {
     document.querySelectorAll('details').forEach(function (d) { if (d.dataset.group !== undefined) draw(d); d.open = true; });
   });
