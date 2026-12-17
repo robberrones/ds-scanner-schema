@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/summary.json",
   "title": "summary.json",
-  "description": "Across the repos of one scan: repos adopting, version drift, reach, unused components and prop usage.",
+  "description": "Across the repos of one scan: repos adopting, version drift, reach, unused components, prop usage and token coverage.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -16,6 +16,10 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "tokenCoverage": {
+      "description": "Token coverage across the repos of the scan. Left out by results before 1.2.",
+      "$ref": "token-coverage.json#/$defs/scan"
+    },
     "schemaVersion": {
       "description": "The format's version. A new major is a change that can break readers.",
       "type": "string",

@@ -56,8 +56,33 @@
       }
     },
     "tokens": {
-      "description": "Reserved for a later version, and ignored.",
-      "x-reserved": true
+      "description": "The design system's tokens, to measure token coverage: the W3C Design Tokens (DTCG) files that define them, and how they're written in stylesheets.",
+      "type": "object",
+      "required": ["files"],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "The DTCG JSON files, relative to the repo root, such as node_modules/@failte/tokens/tokens.json.",
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "cssPrefix": {
+          "description": "What comes before a token's name in a CSS custom property, such as --failte-, so color.brand.primary is var(--failte-color-brand-primary). Defaults to --.",
+          "type": "string",
+          "pattern": "^--"
+        },
+        "sassPrefix": {
+          "description": "What comes before a token's name in a Sass variable, such as $failte-. Defaults to cssPrefix with $ for --.",
+          "type": "string",
+          "pattern": "^\\$"
+        },
+        "lessPrefix": {
+          "description": "What comes before a token's name in a Less variable, such as @failte-. Defaults to cssPrefix with @ for --.",
+          "type": "string",
+          "pattern": "^@"
+        }
+      }
     },
     "ownership": {
       "description": "Reserved for a later version, and ignored.",

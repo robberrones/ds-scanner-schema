@@ -137,6 +137,10 @@
         }
       }
     },
+    "tokenCoverage": {
+      "description": "How much of the repo's styling refers to the design system's tokens, or why it wasn't measured. Left out when the repo failed, and by results before 1.2.",
+      "$ref": "token-coverage.json#/$defs/repo"
+    },
     "componentShare": {
       "type": "object",
       "description": "Component share for the repo and each counting entry. Left out when the repo failed.",
