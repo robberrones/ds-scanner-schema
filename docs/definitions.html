@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Read design system definitions · Hydrometer</title>
+<meta name="description" content="A design system team wants to know two things about the props teams pass: which ones are set to the value the component would use anyway, and which ones are deprecated. Both need the component's own definition: its props, their defaults and their deprecations. hydrometer init reads those from the design system packages and writes them to ds-definitions.json beside the config. hydrometer scan reads that file and marks each instance's defaultProps and deprecatedProps. Across repos, prop usage in summary.json counts the props set to their default, and lists the props the definitions give that no instance sets.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/definitions.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html" aria-current="page">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="read-design-system-definitions">Read design system definitions</h1>
+<p>A design system team wants to know two things about the props teams pass: which ones are set to the value the component would use anyway, and which ones are deprecated. Both need the component's own definition: its props, their defaults and their deprecations. <a href="init.html"><code>hydrometer init</code></a> reads those from the design system packages and writes them to <code>ds-definitions.json</code> beside the config. <a href="scan.html"><code>hydrometer scan</code></a> reads that file and marks each instance's <code>defaultProps</code> and <code>deprecatedProps</code>. Across repos, <a href="scan.html#prop-usage">prop usage</a> in <code>summary.json</code> counts the props set to their default, and lists the props the definitions give that no instance sets.</p>
+<p>This page is for consultants and design system leads setting up scans and reading their results, and for anyone checking why a prop was or wasn't marked. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#why-a-generated-file">Why a generated file</a></li>
+<li><a href="#what-is-read-on-each-platform">What is read on each platform</a></li>
+<li><a href="#how-a-prop-is-matched">How a prop is matched</a></li>
+<li><a href="#the-file">The file</a></li>
+<li><a href="#keep-the-file-up-to-date">Keep the file up to date</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#review-the-result">Review the result</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A config.</strong> Write one with <a href="init.html"><code>hydrometer init</code></a>. The definitions are written for the design system packages in each entry's <code>packages</code>, and for the manifests of web component entries.</li>
+<li><strong>The design system packages, installed or in the same repo.</strong> <code>init</code> reads a package from <code>node_modules</code>, or from a workspace package of the same name. A package that's neither is noted, and left out of the file.</li>
+<li><strong>Node 20 or later.</strong></li>
+</ul>
+<p><code>init</code> reads files only. It never runs the design system's code.</p>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p><strong>Run <code>init</code>.</strong> A full run writes the definitions along with the config and catalog:</p>
+<pre tabindex="0"><code class="language-text">Drafted ds-components.json with 10 components.
+Wrote ds-definitions.json with the definitions of 24 components.
+
+Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
+</code></pre>
+<p>For a repo that already has a config, write only the definitions:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --definitions-only
+</code></pre>
+<pre tabindex="0"><code class="language-text">Wrote ds-definitions.json with the definitions of 24 components from the 5 entries in ds-scanner.config.json.
+</code></pre>
+</li>
+<li>
+<p><strong>Scan.</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan .
+</code></pre>
+</li>
+<li>
+<p><strong>Look at the marked instances.</strong> In <code>instances.jsonl</code>, a prop set to its default is in <code>defaultProps</code>, and a deprecated one is in <code>deprecatedProps</code>:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Button&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/App.tsx&quot;,&quot;line&quot;:19,&quot;column&quot;:9,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;variant&quot;:&quot;solid&quot;},&quot;defaultProps&quot;:[&quot;variant&quot;]}
+{&quot;component&quot;:&quot;ftng-alert&quot;,&quot;entry&quot;:&quot;angular&quot;,&quot;adapter&quot;:&quot;angular&quot;,&quot;platform&quot;:&quot;angular&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-angular/src/app/summary/summary.component.ts&quot;,&quot;line&quot;:11,&quot;column&quot;:7,&quot;syntax&quot;:&quot;template&quot;,&quot;props&quot;:{&quot;kind&quot;:&quot;warning&quot;},&quot;deprecatedProps&quot;:[&quot;kind&quot;]}
+</code></pre>
+<p>(Lines shortened: the <code>repo</code> and <code>commit</code> fields are left out.)</p>
+</li>
+</ol>
+<h2 id="why-a-generated-file">Why a generated file</h2>
+<p>Scans never read <code>node_modules</code>, so a scan gives the same results whether or not the repo's dependencies are installed, and a scan of a git URL doesn't need an install. The definitions come from the packages, which usually live in <code>node_modules</code>. So <code>init</code>, which runs where the packages are installed, reads them once and writes the file. Commit it with the config: every scan of the repo then uses the same definitions.</p>
+<p>The file is generated. Don't edit it: every <code>init</code> run replaces it.</p>
+<h2 id="what-is-read-on-each-platform">What is read on each platform</h2>
+<p><code>init</code> finds each component among the package's exports the same way it drafts <a href="catalog.html">the catalog</a>, then reads the file that declares it. That's the package's source when it ships one, or else its type declarations (<code>.d.ts</code>).</p>
+<p><strong>A prop's default</strong> is a literal written in the component: a string, number, <code>true</code>, <code>false</code> or <code>null</code>. A default computed in code, such as <code>size = theme.size</code>, isn't one. Defaults in code win over a <code>@default</code> or <code>@defaultValue</code> JSDoc tag on the prop.</p>
+<p><strong>A prop's deprecation</strong> is a <code>@deprecated</code> JSDoc tag on the prop. Its message, if any, is kept in the file.</p>
+<h3 id="react-and-react-native">React and React Native</h3>
+<ul>
+<li><strong>Props</strong> come from the component's props type: an interface or type alias, following <code>extends</code>, intersections, unions, imports, and <code>Partial</code>, <code>Required</code>, <code>Readonly</code>, <code>Pick</code> and <code>Omit</code>. Function and arrow components, classes, <code>forwardRef</code>, <code>memo</code>, <code>FC&lt;Props&gt;</code>, and subcomponents attached with <code>Object.assign</code> or <code>Modal.Header = ...</code> are all read.</li>
+<li><strong>Defaults</strong> come from destructuring defaults (<code>{ variant = 'solid' }</code>), a static <code>defaultProps</code>, or <code>Button.defaultProps = {...}</code>.</li>
+<li><strong>Built packages:</strong> when only a <code>.d.ts</code> is shipped, the props come from it, and the defaults from the compiled <code>.js</code>, <code>.mjs</code> or <code>.cjs</code> beside it.</li>
+</ul>
+<h3 id="vue">Vue</h3>
+<ul>
+<li><strong><code>&lt;script setup&gt;</code>:</strong> <code>defineProps&lt;Props&gt;()</code>, with defaults from <code>withDefaults(..., {...})</code> or from destructuring <code>defineProps</code>; and runtime props, as an array or an object with <code>default</code>. Kebab-case names are camelized.</li>
+<li><strong>Options API:</strong> <code>props</code> in <code>export default {...}</code> or <code>defineComponent({...})</code>.</li>
+<li><strong>Built packages:</strong> <code>DefineComponent&lt;ExtractPropTypes&lt;...&gt;&gt;</code> in the <code>.d.ts</code>. Defaults come only from <code>@default</code> tags, since the compiled code isn't read.</li>
+</ul>
+<h3 id="angular">Angular</h3>
+<ul>
+<li><strong>Inputs:</strong> <code>@Input()</code>, with an alias as a string or <code>{ alias }</code>, and the signal forms <code>input()</code>, <code>input.required()</code> and <code>model()</code>. An aliased input is listed by its alias, which is the name templates use.</li>
+<li><strong>Defaults:</strong> the field's initial value, or the literal passed to <code>input()</code>.</li>
+<li><strong>Built packages:</strong> the inputs listed in <code>static ɵcmp</code> in the <code>.d.ts</code>, with defaults from the class fields or constructor in the <code>.js</code> beside it.</li>
+</ul>
+<h3 id="web-components">Web components</h3>
+<p>Everything comes from the Custom Elements Manifest: the entry's <code>manifest</code>, or the one the package names in <code>customElements</code>.</p>
+<ul>
+<li><strong>Props</strong> are the declaration's attributes, by attribute name, and then its public fields that have no attribute, by field name.</li>
+<li><strong>Defaults and deprecations</strong> come from the attribute, or from the field it's tied to with <code>fieldName</code>.</li>
+</ul>
+<h2 id="how-a-prop-is-matched">How a prop is matched</h2>
+<p>For each <code>ds</code> instance, the scan looks up the component in the packages of the instance's entry. Each prop the instance sets is then checked:</p>
+<ul>
+<li><strong>Default:</strong> the value is a literal equal to the definition's default. In HTML, where every attribute is a string, <code>size=&quot;2&quot;</code> matches a default of <code>2</code>.</li>
+<li><strong>Deprecated:</strong> the definition has a deprecation for it.</li>
+</ul>
+<p>Some props aren't checked: spreads (<code>{...props}</code>), event bindings (<code>@click</code>, <code>(click)</code>) and Lit event listeners. Binding prefixes are dropped first, so Lit's <code>?disabled</code> and <code>.value</code> check <code>disabled</code> and <code>value</code>.</p>
+<p>A value that isn't a literal, such as <code>variant={kind}</code>, is never marked as a default: the scan can't tell what it holds.</p>
+<h2 id="the-file">The file</h2>
+<p><code>ds-definitions.json</code> lists, for each package, the definitions of its components. Each definition matches the contract's <a href="contract.html#definition">definition schema</a>:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;description&quot;: &quot;Design system component definitions: each component's props, defaults and deprecations. Generated by init from the installed design system packages; don't edit it. Run init --definitions-only to refresh it.&quot;,
+  &quot;packages&quot;: {
+    &quot;@failte/ds-react&quot;: [
+      {
+        &quot;component&quot;: &quot;Button&quot;,
+        &quot;package&quot;: &quot;@failte/ds-react&quot;,
+        &quot;props&quot;: [
+          { &quot;name&quot;: &quot;variant&quot;, &quot;default&quot;: &quot;solid&quot; },
+          { &quot;name&quot;: &quot;size&quot;, &quot;default&quot;: &quot;md&quot; },
+          { &quot;name&quot;: &quot;disabled&quot; },
+          { &quot;name&quot;: &quot;onClick&quot; },
+          { &quot;name&quot;: &quot;children&quot; }
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<p>A deprecated prop has <code>&quot;deprecated&quot;</code>, holding the tag's message or <code>&quot;&quot;</code>. The scan reads the file beside the config it uses, the same way as <a href="scan.html#which-config-each-repo-uses">the catalog</a>.</p>
+<h2 id="keep-the-file-up-to-date">Keep the file up to date</h2>
+<p>Write the file again after upgrading the design system:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --definitions-only
+</code></pre>
+<p>It replaces the file, and changes nothing else. A full <code>init</code> also replaces it, even when it keeps an existing catalog. <code>init --no-catalog</code> doesn't read the packages, so it leaves the file alone.</p>
+<h2 id="options">Options</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--definitions-only</code></td>
+<td>Write <code>ds-definitions.json</code> from the entries in an existing <code>ds-scanner.config.json</code>, replacing it. Can't be used with <code>--ds</code>, <code>--force</code>, <code>--no-catalog</code> or <code>--catalog-only</code>.</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>With <code>--definitions-only</code>: stop when the config has unknown keys, instead of warning.</td>
+</tr>
+<tr>
+<td><code>--dir &lt;path&gt;</code></td>
+<td>The repo to read. Defaults to the current folder.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With <code>--definitions-only</code>, the exit code is <code>0</code> when the file was written and <code>1</code> when it wasn't.</p>
+<h2 id="review-the-result">Review the result</h2>
+<ul>
+<li><strong>Count the components.</strong> The number <code>init</code> prints should be close to the number of components in the catalog, plus subcomponents. Each package's components are listed in the file.</li>
+<li><strong>Read the notes under <code>Check:</code>.</strong> They name the packages that aren't installed and the components whose props couldn't be read.</li>
+<li><strong>Check one known default.</strong> Pick a prop you know has a default, such as a button's <code>variant</code>, and look it up in the file. If the default is missing, see <a href="#limits">Limits</a>.</li>
+<li><strong>Look for warnings in the scan.</strong> A scan warns about each component it finds that isn't in the file.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<p><strong>Write the definitions for a repo set up before this feature:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --definitions-only
+</code></pre>
+<p><strong>Fail in CI when the config has a typo:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --definitions-only --strict
+</code></pre>
+<p><strong>Find the props set to their default in a scan:</strong></p>
+<pre tabindex="0"><code class="language-bash">grep '&quot;defaultProps&quot;' results/*/instances.jsonl
+</code></pre>
+<p><strong>Count uses of deprecated props by component:</strong></p>
+<pre tabindex="0"><code class="language-bash">grep -h '&quot;deprecatedProps&quot;' results/*/instances.jsonl | jq -r '.component' | sort | uniq -c
+</code></pre>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Only literal defaults count.</strong> A default computed in code is left out, and so is an instance value that isn't a literal.</li>
+<li><strong>Only the code beside a <code>.d.ts</code> is read.</strong> A package that ships one bundle, such as <code>dist/index.js</code> for many <code>.d.ts</code> files, has no defaults unless its types carry <code>@default</code> tags. Angular's <code>fesm</code> bundles aren't beside the <code>.d.ts</code>, for the same reason.</li>
+<li><strong>Code compiled to ES5 isn't read for defaults.</strong> Defaults there are spread through generated code.</li>
+<li><strong>Built Vue packages get defaults only from <code>@default</code> tags.</strong></li>
+<li><strong>Deprecated components</strong> aren't marked here; that's US-36.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>No ds-definitions.json beside the config, so default and deprecated props aren't marked. Run hydrometer init --definitions-only to write it.</code></strong>
+The scan found design system instances, but there's no definitions file beside the config. Run the command it gives, in the folder that has the config.</p>
+<p><strong><code>ds-definitions.json isn't valid JSON (&lt;reason&gt;), so default and deprecated props aren't marked.</code> or <code>... has no &quot;packages&quot; object ...</code></strong>
+The file was edited or cut short. Write it again with <code>hydrometer init --definitions-only</code>.</p>
+<h3 id="components-that-arent-in-the-file">Components that aren't in the file</h3>
+<p><strong><code>platforms.&lt;entry&gt;: &lt;Component&gt; isn't in ds-definitions.json, so its default and deprecated props aren't marked. Run hydrometer init --definitions-only to refresh it.</code></strong>
+The scan found a component the file has nothing for. Usually the file is older than the package, so refresh it. If the warning stays, <code>init</code> couldn't read the component's props: look for its note.</p>
+<p><strong><code>Could not read the props of &lt;components&gt; in &lt;package&gt;, so they aren't in ds-definitions.json and scans warn about them.</code></strong>
+<code>init</code> found the components but not their props, for example because the props type is built in a way it doesn't follow. Scans count these components, and warn that their props aren't marked.</p>
+<p><strong><code>&lt;package&gt; is not installed, so its definitions are not in ds-definitions.json. Install dependencies and run &lt;command&gt;.</code></strong>
+Install the repo's dependencies, then run the command it gives.</p>
+<p><strong><code>--definitions-only always replaces ds-definitions.json, so it doesn't take --force.</code></strong>
+Drop <code>--force</code>.</p>
+<p><strong><code>--definitions-only uses the packages in ds-scanner.config.json, so it doesn't take --ds. Edit the config to change them.</code></strong>
+<code>--definitions-only</code> works from the existing config. Edit its <code>packages</code>, then run it again.</p>
+<p><strong><code>--definitions-only and --no-catalog can't be used together.</code></strong> or <strong><code>--catalog-only and --definitions-only can't be used together.</code></strong>
+Pick one. To write both the catalog and the definitions for an existing config, run <code>--catalog-only</code>, then <code>--definitions-only</code>.</p>
+<p><strong>A prop you know has a default isn't in <code>defaultProps</code>.</strong>
+Check, in order: the instance's value is a literal; the prop has a <code>default</code> in the file; and the values are equal, including type (<code>&quot;2&quot;</code> isn't <code>2</code> outside HTML). If the file has no default, see <a href="#limits">Limits</a>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

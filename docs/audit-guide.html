@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Run a design system audit · Hydrometer</title>
+<meta name="description" content="This guide takes you from installing Hydrometer to handing a client an audit of how their design system is used. It's the path through the feature guides: what to run, in what order, what the output means, and what to tell the client. Each step links to the feature guide that covers it in depth.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/audit-guide.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html" aria-current="page">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="run-a-design-system-audit">Run a design system audit</h1>
+<p>This guide takes you from installing Hydrometer to handing a client an audit of how their design system is used. It's the path through the feature guides: what to run, in what order, what the output means, and what to tell the client. Each step links to the feature guide that covers it in depth.</p>
+<p>You'll end with an HTML report for each of the client's repos, one for all of them together, and the results files behind them.</p>
+<p>Every command and output on this page comes from a real run. The client here has five repos, one per app, using a design system called <code>@failte</code>: <code>web-react</code>, <code>mobile-rn</code>, <code>web-vue</code>, <code>web-angular</code> and <code>web-components</code>. They're Hydrometer's sample repos, and a test reruns this page's commands against them and checks the output still matches.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#1-install-hydrometer">1. Install Hydrometer</a></li>
+<li><a href="#2-set-up-a-repo-with-init">2. Set up a repo with <code>init</code></a></li>
+<li><a href="#3-review-the-catalog">3. Review the catalog</a></li>
+<li><a href="#4-scan-one-repo">4. Scan one repo</a></li>
+<li><a href="#5-scan-every-repo">5. Scan every repo</a></li>
+<li><a href="#6-read-the-results-folder">6. Read the results folder</a></li>
+<li><a href="#7-write-the-report">7. Write the report</a></li>
+<li><a href="#what-to-tell-the-client">What to tell the client</a></li>
+<li><a href="#glossary">Glossary</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later,</strong> and access to the Hydrometer package. See <a href="install.html#before-you-start">Install Hydrometer</a>.</li>
+<li><strong>A clone of each of the client's repos,</strong> side by side in one folder. This page runs every command from that folder. Hydrometer reads the files on your machine and never runs their code or sends them anywhere; see <a href="scan.html#working-offline">Working offline</a>.</li>
+<li><strong>Each repo's dependencies installed,</strong> with <code>npm install</code> or the repo's own package manager. <code>init</code> reads the design system's packages in <code>node_modules</code> to list its components.</li>
+<li><strong>The design system's latest versions,</strong> such as <code>5.1.0</code> for its React package, to measure how far each repo is behind. Ask the design system team, or check its changelog.</li>
+</ul>
+<h2 id="1-install-hydrometer">1. Install Hydrometer</h2>
+<pre tabindex="0"><code class="language-bash">npm install -g @hydrometer-rob/hydrometer
+</code></pre>
+<p>This installs two commands that do the same thing: <code>hydrometer</code> and the short form <code>hydro</code>. For now the package is private: its owner has to give you access before you can install it. See <a href="install.html">Install Hydrometer</a> for getting access, <code>npx</code>, and checking what you installed.</p>
+<h2 id="2-set-up-a-repo-with-init">2. Set up a repo with <code>init</code></h2>
+<p>Each repo needs a config, <code>ds-scanner.config.json</code>, that says which packages are the design system's. <code>init</code> writes it. Run it on one repo first, without naming the design system, and it lists the packages that could be:</p>
+<pre tabindex="0"><code class="language-console">$ hydrometer init --dir web-react
+Candidate design system packages:
+  * 1. @failte/ds-react  used by (root)
+  * 2. @failte/ds-wc     used by (root)
+    3. framer-motion     used by (root)
+    4. react-select      used by (root)
+  * looks like a design system package
+
+Name yours with --ds &lt;package...&gt;, for example:
+  hydrometer init --ds @failte/ds-react @failte/ds-wc
+</code></pre>
+<p>The packages marked <code>*</code> look like a design system's. Name the client's with <code>--ds</code>:</p>
+<pre tabindex="0"><code class="language-console">$ hydrometer init --dir web-react --ds @failte/ds-react @failte/ds-wc
+
+Detected 2 platforms:
+  React           @failte/ds-react  in (root)
+  Web Components  @failte/ds-wc     in (root)
+
+Drafted ds-components.json with 8 components.
+Wrote ds-definitions.json with the definitions of 12 components.
+
+Check:
+  - Add the latest version of @failte/ds-react, @failte/ds-wc to designSystem.latestVersions to measure version drift.
+
+Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan web-react
+</code></pre>
+<p><code>init</code> found two platforms in the repo: React, from <code>@failte/ds-react</code>, and web components, from <code>@failte/ds-wc</code>, used in the same app. It wrote three files into the repo:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+<th>In depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds-scanner.config.json</code></td>
+<td>The design system's packages on each platform, and where to look.</td>
+<td><a href="init.html#the-config-file-it-writes">Set up a repo with <code>hydrometer init</code></a></td>
+</tr>
+<tr>
+<td><code>ds-components.json</code></td>
+<td>The catalog: each component of the design system, and its name on each platform.</td>
+<td><a href="catalog.html">Review the component catalog</a></td>
+</tr>
+<tr>
+<td><code>ds-definitions.json</code></td>
+<td>Each component's props, defaults and deprecated props.</td>
+<td><a href="definitions.html">Read design system definitions</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Its last line under <strong>Check</strong> is the latest versions, which you'll add in <a href="#4-scan-one-repo">step 4</a>.</p>
+<h2 id="3-review-the-catalog">3. Review the catalog</h2>
+<p>The catalog lets the results count one component across platforms: a React <code>Button</code> and a <code>failte-button</code> web component are both the design system's Button. <code>init</code> drafted it from the packages:</p>
+<pre tabindex="0"><code class="language-console">$ cat web-react/ds-components.json
+{
+  &quot;description&quot;: &quot;Component catalog: one canonical component, and its name on each platform. Drafted by init from the design system packages; review it before scanning.&quot;,
+  &quot;components&quot;: [
+    {
+      &quot;canonical&quot;: &quot;Button&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Button&quot;,
+        &quot;web-components&quot;: &quot;failte-button&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Card&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Card&quot;,
+        &quot;web-components&quot;: &quot;failte-card&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Modal&quot;,
+      &quot;subcomponents&quot;: [&quot;Modal.Header&quot;, &quot;Modal.Body&quot;],
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Modal&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;TextField&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;TextField&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Alert&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Alert&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Tabs&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Tabs&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Badge&quot;,
+      &quot;platforms&quot;: {
+        &quot;web-components&quot;: &quot;failte-badge&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Tooltip&quot;,
+      &quot;platforms&quot;: {
+        &quot;web-components&quot;: &quot;failte-tooltip&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<p>Check that:</p>
+<ul>
+<li><strong>Each component is one design system component,</strong> with its <code>canonical</code> name the one the design system team uses.</li>
+<li><strong>Names on different platforms that are the same component share one entry.</strong> <code>init</code> matches names such as <code>Button</code> and <code>failte-button</code>; it can't match names that differ more, such as <code>TextField</code> and <code>failte-input</code>. Merge those entries by hand.</li>
+<li><strong>Nothing is missing.</strong> A component that's not in the catalog is still counted, but it's marked <code>&quot;inCatalog&quot;: false</code> and not grouped with its other platforms.</li>
+</ul>
+<p>See <a href="catalog.html#review-the-draft">Review the draft</a> and <a href="catalog.html#how-names-are-matched-across-platforms">How names are matched across platforms</a>.</p>
+<h2 id="4-scan-one-repo">4. Scan one repo</h2>
+<p>Scan the repo you set up:</p>
+<pre tabindex="0"><code class="language-console">$ hydrometer scan web-react
+Scanning 1 repo into scan-results.
+
+web-react: 16 files, 1 ignored (react 16, web-components 16), component share 77.4%
+  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+  web-components: 2 instances (2 ds; 1 file with syntax errors), component share 100.0%
+  @failte/ds-react 4.2.0 in the repo root: no latest version to compare with.
+  @failte/ds-wc 1.3.0 in the repo root: no latest version to compare with.
+  1 file has syntax errors; see diagnostics.jsonl.
+  Warning: Has uncommitted changes, so the results may not match commit 91959b06baa5.
+  Warning: designSystem.latestVersions has no version for @failte/ds-react, so its drift isn't measured.
+  Warning: designSystem.latestVersions has no version for @failte/ds-wc, so its drift isn't measured.
+
+Repos adopting the design system: 1 of 1.
+Most reached: Alert 1, Badge 1, Button 1, Card 1, Modal 1; see summary.json.
+Unused components: Tabs, Tooltip; see summary.json.
+Unused on some platforms: failte-button on web-components, failte-card on web-components; see summary.json.
+
+Scanned 1 repo. Results are in scan-results.
+</code></pre>
+<p>Read it from the top:</p>
+<ul>
+<li><strong><code>web-react: 16 files, 1 ignored ...</code></strong> The files read, and those left out, such as tests. Each platform's count is in brackets. A platform with <code>0</code> files usually means its <code>paths</code> match nothing.</li>
+<li><strong><code>component share 77.4%</code></strong> The part of the repo's UI built from the design system. See <a href="#glossary">Glossary</a>.</li>
+<li><strong><code>react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; ...)</code></strong> Every component use on the React platform, by where the component comes from. These are the numbers the report is built on.</li>
+<li><strong><code>@failte/ds-react 4.2.0 in the repo root: no latest version to compare with.</code></strong> The installed version, but no drift, because the config has no latest version yet.</li>
+<li><strong><code>1 file has syntax errors</code></strong> Hydrometer still read that file and counted its components, marked <code>recovered</code>. See <a href="#what-to-tell-the-client">What to tell the client</a>.</li>
+<li><strong><code>Has uncommitted changes</code></strong> <code>init</code>'s three files aren't committed, so the results can't be traced to the commit exactly. Commit the config, or tell the client the results are of their code plus the config.</li>
+</ul>
+<p>The terminal line by line is in <a href="scan.html#the-terminal">The terminal</a>.</p>
+<p>Now add the latest versions to the config, under <code>designSystem.latestVersions</code>, so the scan measures how far behind the repo is:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+  &quot;designSystem&quot;: {
+    &quot;latestVersions&quot;: {
+      &quot;@failte/ds-react&quot;: &quot;5.1.0&quot;,
+      &quot;@failte/ds-wc&quot;: &quot;1.3.0&quot;
+    }
+  },
+  &quot;platforms&quot;: {
+    &quot;react&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-react&quot;]
+    },
+    &quot;web-components&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-wc&quot;],
+      &quot;manifest&quot;: &quot;node_modules/@failte/ds-wc/custom-elements.json&quot;,
+      &quot;tagPrefix&quot;: &quot;failte-&quot;
+    }
+  }
+}
+</code></pre>
+<p>Then set up each of the other repos the same way, with <code>init</code>, a review of its catalog and its latest versions. Here, they're already set up. See <a href="scan.html#versions">Versions</a> for how drift is measured.</p>
+<h2 id="5-scan-every-repo">5. Scan every repo</h2>
+<p>Name every repo in one scan. The last lines then sum up across them:</p>
+<pre tabindex="0"><code class="language-console">$ hydrometer scan web-react mobile-rn web-vue web-angular web-components
+Scanning 5 repos into scan-results.
+
+web-react: 16 files, 1 ignored (react 16, web-components 16), component share 77.4%
+  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+  web-components: 2 instances (2 ds; 1 file with syntax errors), component share 100.0%
+  @failte/ds-react 4.2.0 in the repo root: 1 major behind 5.1.0.
+  @failte/ds-wc 1.3.0 in the repo root: up to date.
+  1 file has syntax errors; see diagnostics.jsonl.
+  Warning: Has uncommitted changes, so the results may not match commit 91959b06baa5.
+mobile-rn: 9 files (react-native 9), component share 100.0%
+  react-native: 12 instances (11 ds, 1 local), component share 100.0%
+  @failte/ds-native 3.0.0 in the repo root: up to date.
+web-vue: 13 files (vue 13, web-components 13), component share 86.7%
+  vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
+  vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+  web-components: 1 instance (1 ds; 1 file with syntax errors), component share 100.0%
+  @failte/ds-vue 2.1.0 in the repo root: 3 minors behind 2.4.0.
+  @failte/ds-wc 1.3.0 in the repo root: up to date.
+  1 file has syntax errors; see diagnostics.jsonl.
+web-angular: 11 files (angular 11, web-components 11), component share 85.7%
+  angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
+  web-components: 1 instance (1 ds; 1 file with syntax errors), component share 100.0%
+  @failte/ds-angular 2.0.3 in the repo root: 2 majors behind 4.0.0.
+  @failte/ds-wc 1.1.0 in the repo root: 2 minors behind 1.3.0.
+  1 file has syntax errors; see diagnostics.jsonl.
+web-components: 8 files (web-components 8), component share 90.0%
+  web-components: 10 instances (8 ds, 1 local, 1 third-party), component share 90.0%
+  @failte/ds-wc 1.0.0 in the repo root: 3 minors behind 1.3.0.
+
+Repos adopting the design system: 5 of 5.
+Most reached: Button 5, Card 5, Badge 4, Alert 2, Modal 2; see summary.json.
+Unused components: Banner, Tabs, Tooltip; see summary.json.
+
+Scanned 5 repos. Results are in scan-results.
+</code></pre>
+<ul>
+<li><strong>Each repo's version lines</strong> now give its drift, such as <code>1 major behind 5.1.0</code> or <code>up to date</code>.</li>
+<li><strong><code>Repos adopting the design system: 5 of 5.</code></strong> The repos using at least one design system component.</li>
+<li><strong><code>Most reached: Button 5, Card 5, ...</code></strong> The components used by the most repos.</li>
+<li><strong><code>Unused components: Banner, Tabs, Tooltip</code></strong> Components no repo uses: candidates to promote, or to retire.</li>
+</ul>
+<p>A repo that fails, such as one with a broken config, says why and is left out of the totals; the others are still scanned. See <a href="scan.html#review-the-results">Review the results</a>.</p>
+<h2 id="6-read-the-results-folder">6. Read the results folder</h2>
+<p>Results go to <code>scan-results/</code>, one folder per repo, and <code>summary.json</code> across them:</p>
+<pre tabindex="0"><code class="language-console">$ ls scan-results scan-results/web-react
+scan-results:
+mobile-rn
+summary.json
+web-angular
+web-components
+web-react
+web-vue
+
+scan-results/web-react:
+diagnostics.jsonl
+files.jsonl
+instances.jsonl
+snapshot.json
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it holds</th>
+<th>In depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>summary.json</code></td>
+<td>Repos adopting, version drift, reach, unused components and prop usage, across the repos.</td>
+<td><a href="scan.html#summaryjson"><code>summary.json</code></a></td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;/snapshot.json</code></td>
+<td>The repo's totals: instances by source, component share, versions, reach.</td>
+<td><a href="scan.html#snapshotjson"><code>snapshot.json</code></a></td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;/instances.jsonl</code></td>
+<td>Every instance: file, line, component, source and props.</td>
+<td><a href="scan.html#instancesjsonl"><code>instances.jsonl</code></a></td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;/files.jsonl</code></td>
+<td>Every file read, and the platform it was read for.</td>
+<td><a href="scan.html#filesjsonl"><code>files.jsonl</code></a></td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;/diagnostics.jsonl</code></td>
+<td>Warnings, such as files with syntax errors and files that couldn't be read.</td>
+<td><a href="scan.html#diagnosticsjsonl"><code>diagnostics.jsonl</code></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The report in the next step is built from these files. Keep them with the report: they're the evidence behind each number.</p>
+<h2 id="7-write-the-report">7. Write the report</h2>
+<pre tabindex="0"><code class="language-console">$ hydrometer report scan-results
+Wrote 6 reports of the scan of 17 Dec 2026, 01:41 UTC:
+  scan-results/reports/2026-12-17T014106Z.html (49 KB)
+  scan-results/reports/2026-12-17T014106Z-mobile-rn.html (15 KB)
+  scan-results/reports/2026-12-17T014106Z-web-angular.html (19 KB)
+  scan-results/reports/2026-12-17T014106Z-web-components.html (16 KB)
+  scan-results/reports/2026-12-17T014106Z-web-react.html (24 KB)
+  scan-results/reports/2026-12-17T014106Z-web-vue.html (20 KB)
+History of 1 scan: scan-results/reports/history.html
+</code></pre>
+<p>Open the first report, the one for the whole scan, in a browser. It links to each repo's report. Each report is one HTML file that works offline, so you can send it to the client as it is. Reports are never overwritten: a later scan gets its own, and <code>history.html</code> lists them all, so the client can see change over time. See <a href="report.html">Write reports with <code>hydrometer report</code></a>.</p>
+<h2 id="what-to-tell-the-client">What to tell the client</h2>
+<p>Most numbers are exact counts. These need a sentence of context:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means</th>
+<th>What to tell the client</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unresolved instances</strong> (<code>1 unresolved</code>)</td>
+<td>A component chosen while the code runs, such as <code>const Comp = flag ? Card : Alert</code>. Hydrometer reads code without running it, so it can't know which.</td>
+<td>They're left out of component share, not counted as design system or not. A few are normal; many mean the share is less certain.</td>
+</tr>
+<tr>
+<td><strong>Files with syntax errors and their recovered instances</strong> (<code>1 recovered; 1 file with syntax errors</code>)</td>
+<td>Hydrometer couldn't fully parse a file, usually syntax its parser doesn't know, such as Flow. It still counted the components it found, marked <code>recovered</code>.</td>
+<td>The counts include them. Where the share of recovered instances is large, the numbers for those files may be incomplete. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</td>
+</tr>
+<tr>
+<td><strong>Files that couldn't be read</strong> (<code>2 files couldn't be read</code>)</td>
+<td>Files that aren't UTF-8 text, or that the account running the scan can't read. They're skipped.</td>
+<td>Their components aren't counted. Name the files, from <code>diagnostics.jsonl</code>. See <a href="parsing.html#files-that-cant-be-read">Files that can't be read</a>.</td>
+</tr>
+<tr>
+<td><strong>Version drift without latest versions</strong> (<code>no latest version to compare with</code>)</td>
+<td>The config has no latest version for a package.</td>
+<td>Drift isn't measured for it. Add the version and scan again rather than report it without.</td>
+</tr>
+<tr>
+<td><strong>Default and deprecated props without <code>ds-definitions.json</code></strong></td>
+<td>Without the definitions, props set to their default value and deprecated props can't be told apart.</td>
+<td>The prop numbers are missing, not zero. Run <code>hydrometer init --definitions-only</code> and scan again. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td><strong>Components missing from the catalog</strong> (<code>&quot;inCatalog&quot;: false</code>)</td>
+<td>A design system component the catalog doesn't list. It's counted, but not grouped with its other platforms.</td>
+<td>Its reach may be split across names. Add it to the catalog and scan again. See <a href="catalog.html">Review the component catalog</a>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The report shows a note wherever a number is missing, and says why. See <a href="report.html#when-numbers-are-missing">When numbers are missing</a>.</p>
+<h2 id="glossary">Glossary</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Instance</strong></td>
+<td>One use of a component in the code, such as one <code>&lt;Button&gt;</code> tag.</td>
+</tr>
+<tr>
+<td><strong>Source</strong></td>
+<td>Where an instance's component comes from: <code>ds</code>, the design system; <code>local</code>, the repo itself; <code>third-party</code>, another package; or <code>unresolved</code>, not known without running the code. See <a href="react.html">Count React components</a>.</td>
+</tr>
+<tr>
+<td><strong>Entry</strong></td>
+<td>One item under <code>platforms</code> in the config, such as <code>react</code>. The terminal and the results count each entry apart.</td>
+</tr>
+<tr>
+<td><strong>Catalog</strong></td>
+<td><code>ds-components.json</code>: the design system's components, each with one canonical name and its name on each platform.</td>
+</tr>
+<tr>
+<td><strong>Catalog entry</strong></td>
+<td>One component in the catalog, such as Button, with <code>react: Button</code> and <code>web-components: failte-button</code>.</td>
+</tr>
+<tr>
+<td><strong>Component share</strong></td>
+<td>The part of a repo's UI built from the design system: design system instances and uses of wrappers, out of every instance but unresolved ones. See <a href="scan.html#component-share">Component share</a>.</td>
+</tr>
+<tr>
+<td><strong>Reach</strong></td>
+<td>Which repos use each design system component. Button with a reach of 5 is used in all five repos.</td>
+</tr>
+<tr>
+<td><strong>Repos adopting</strong></td>
+<td>The repos with at least one design system instance, out of the repos scanned.</td>
+</tr>
+<tr>
+<td><strong>Version drift</strong></td>
+<td>How far a repo's installed design system version is behind the latest: majors or minors behind, or up to date.</td>
+</tr>
+<tr>
+<td><strong>Wrapper</strong></td>
+<td>A repo's own component whose root is a design system component, such as a <code>PrimaryButton</code> that renders <code>&lt;Button&gt;</code>. Its uses count toward component share. See <a href="wrappers.html">Count wrapper components</a>.</td>
+</tr>
+<tr>
+<td><strong>Recovered</strong></td>
+<td>An instance from a file with syntax errors. It's counted, but less certain.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>init</code> lists candidate packages and stops.</strong> It needs to know which packages are the design system's. Run it again with <code>--ds</code> and the packages it marked <code>*</code>. See <a href="init.html#choose-the-design-system-packages">Choose the design system packages</a> and <a href="init.html#troubleshooting">Troubleshooting in <code>init</code></a>.</p>
+<p><strong><code>init</code> says a package is not installed, and doesn't write <code>ds-components.json</code>.</strong> The repo's dependencies aren't installed, so the design system's components can't be read. Run <code>npm install</code> in the repo, then <code>init</code> again with <code>--force</code>. See <a href="init.html#troubleshooting">Troubleshooting in <code>init</code></a>.</p>
+<p><strong>A platform has <code>0</code> files, or far fewer instances than expected.</strong> Its <code>paths</code> match nothing, or the design system's package name is missing from <code>packages</code>, so its components count as <code>third-party</code>. See <a href="scan.html#troubleshooting">Troubleshooting in <code>scan</code></a>.</p>
+<p><strong>Many files have syntax errors.</strong> The repo probably uses syntax the parser doesn't support, such as Flow. The instances are still counted, marked <code>recovered</code>. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a> and <a href="parsing.html#troubleshooting">Troubleshooting in how Hydrometer reads JavaScript and TypeScript</a>.</p>
+<p><strong><code>no latest version to compare with</code>.</strong> Add the package's latest version to <code>designSystem.latestVersions</code> in the repo's config. See <a href="scan.html#versions">Versions</a> and <a href="scan.html#troubleshooting">Troubleshooting in <code>scan</code></a>.</p>
+<p><strong><code>Has uncommitted changes</code>.</strong> The repo has changes that aren't committed, such as <code>init</code>'s files. The results still count what's on disk. Commit, or say so in the audit. See <a href="scan.html#review-the-results">Review the results</a> and <a href="scan.html#troubleshooting">Troubleshooting in <code>scan</code></a>.</p>
+<p><strong>The report already exists, and nothing was written.</strong> Each scan gets one set of reports. Scan again for new numbers, or pass <code>--force</code> to write new reports of the same scan. See <a href="report.html#troubleshooting">Troubleshooting in <code>report</code></a>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

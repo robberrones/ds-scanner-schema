@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Scan repos with hydrometer scan · Hydrometer</title>
+<meta name="description" content="hydrometer scan scans one or more repos, from local folders, git URLs or a mix of both, and writes each repo's results to its own folder. It reads each repo's config, works out which files each platform in the config covers, counts every component instance in them, and records the repo's commit so the results can be traced back to the code.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/scan.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html" aria-current="page">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="scan-repos-with-hydrometer-scan">Scan repos with <code>hydrometer scan</code></h1>
+<p><code>hydrometer scan</code> scans one or more repos, from local folders, git URLs or a mix of both, and writes each repo's results to its own folder. It reads each repo's config, works out which files each platform in the config covers, counts every component instance in them, and records the repo's commit so the results can be traced back to the code.</p>
+<blockquote>
+<p><strong>Status:</strong> every platform is counted; see <a href="react.html">Count React components</a>, <a href="react-native.html">Count React Native components</a>, <a href="vue.html">Count Vue components</a>, <a href="angular.html">Count Angular components</a> and <a href="web-components.html">Count web components</a>. The result files, <code>snapshot.json</code> and <code>summary.json</code>, have JSON Schemas, and <code>--json</code> prints them for scripts.</p>
+</blockquote>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-you-can-scan">What you can scan</a></li>
+<li><a href="#options-and-exit-codes">Options and exit codes</a></li>
+<li><a href="#which-config-each-repo-uses">Which config each repo uses</a></li>
+<li><a href="#which-files-each-platform-covers">Which files each platform covers</a></li>
+<li><a href="#scanning-git-urls">Scanning git URLs</a></li>
+<li><a href="#working-offline">Working offline</a></li>
+<li><a href="#the-results-folder">The results folder</a></li>
+<li><a href="#review-the-results">Review the results</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later.</strong></li>
+<li><strong>A config for each repo, or one for all of them.</strong> Write one with <a href="init.html"><code>hydrometer init</code></a>, or pass your own with <code>--config</code>. See <a href="#which-config-each-repo-uses">Which config each repo uses</a>.</li>
+<li><strong><code>ds-definitions.json</code> beside the config, for default and deprecated props.</strong> <code>init</code> writes it. Without it the scan still runs, but <code>defaultProps</code> and <code>deprecatedProps</code> aren't filled. See <a href="definitions.html">Read design system definitions</a>.</li>
+<li><strong>git, for git URLs.</strong> Cloning uses the <code>git</code> on your PATH and the sign-in you already have for it: SSH keys or a credential helper. Scanning local folders works without git, but then the commit isn't recorded.</li>
+</ul>
+<p><code>scan</code> reads files only and never runs a repo's code. It works offline: its only network traffic is cloning the git URLs you pass. See <a href="#working-offline">Working offline</a>.</p>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Make sure the repo has a config. In this repo, <code>samples/</code> already has one.</p>
+</li>
+<li>
+<p>Scan the repo:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">Scanning 1 repo into scan-results.
+
+samples: 42 files, 1 ignored (react 13, react-native 6, vue 10, angular 8, web-components 42), component share 85.4%
+  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+  react-native: 12 instances (11 ds, 1 local), component share 100.0%
+  vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
+  vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+  angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
+  web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
+  @failte/ds-native 3.0.0 in apps/mobile-rn: up to date.
+  @failte/ds-angular 2.0.3 in apps/web-angular: 2 majors behind 4.0.0.
+  @failte/ds-wc 1.1.0 in apps/web-angular: 2 minors behind 1.3.0.
+  @failte/ds-wc 1.0.0 in apps/web-components: 3 minors behind 1.3.0.
+  @failte/ds-react 4.2.0 in apps/web-react: 1 major behind 5.1.0.
+  @failte/ds-wc 1.3.0 in apps/web-react: up to date.
+  @failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.
+  @failte/ds-wc 1.3.0 in apps/web-vue: up to date.
+  3 files have syntax errors; see diagnostics.jsonl.
+
+Repos adopting the design system: 1 of 1.
+Most reached: Alert 1, Badge 1, Button 1, Card 1, Heading 1; see summary.json.
+Unused components: Banner, Tabs, Tooltip; see summary.json.
+
+Scanned 1 repo. Results are in scan-results.
+</code></pre>
+<p>The line for each repo gives the number of files the config covers and the number left out by <a href="#files-left-out">ignore rules</a>, then the number each platform covers. The one ignored file here is <code>apps/web-react/src/components/Button.test.tsx</code>. A file can count toward several platforms: in <code>samples/</code>, the <code>web-components</code> entry covers <code>apps/**</code>, so every app's files count for it too.</p>
+<p>Under it, each platform that counts gives its instances by source, Vue says its tags are written both ways, and one line sums up the files with syntax errors. After every repo, a few lines sum up the scan: how many repos use the design system, the components used by the most repos, and the components no repo uses. With one repo, every used component reaches 1; scan several repos to compare. See <a href="#the-terminal">The terminal</a>.</p>
+</li>
+<li>
+<p>Open <code>scan-results/samples/</code>. It holds <code>snapshot.json</code>, <code>files.jsonl</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code>. Beside it, <code>scan-results/summary.json</code> covers every repo of the scan. See <a href="#the-results-folder">The results folder</a>.</p>
+</li>
+</ol>
+<h2 id="what-you-can-scan">What you can scan</h2>
+<p>Pass any number of folders and git URLs, in any order:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ../mobile https://github.com/failte/storefront.git git@github.com:failte/admin.git
+</code></pre>
+<p>Each argument is:</p>
+<ul>
+<li><strong>A folder</strong> if one exists at that path. The folder is the repo's root: its config and every path in the config are taken from there. It can be a whole repo or one folder inside a repo, like <code>samples</code> here.</li>
+<li><strong>A git URL</strong> if it starts with <code>https://</code> or <code>ssh://</code>, or has the form <code>user@host:path</code>, such as <code>git@github.com:failte/web.git</code>.</li>
+</ul>
+<p>Anything else, including <code>http://</code> URLs and files, is refused. Every argument is checked before anything is scanned, so a typo stops the run before it starts:</p>
+<pre tabindex="0"><code class="language-text">$ hydrometer scan samples nope
+nope is not a folder or a git URL.
+Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
+</code></pre>
+<p>Repos are scanned one after the other, in the order given.</p>
+<h2 id="options-and-exit-codes">Options and exit codes</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--config &lt;file&gt;</code></td>
+<td>The config for every repo. Without it, each repo uses the <code>ds-scanner.config.json</code> at its root.</td>
+</tr>
+<tr>
+<td><code>--out &lt;folder&gt;</code></td>
+<td>Where results go, one folder per repo. Defaults to <code>scan-results</code> in the current folder. Created if it doesn't exist.</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Fail a repo whose config has unknown keys, instead of warning. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Print the summary and every repo's snapshot to stdout as one JSON document, for scripts. Everything else goes to stderr. The files are written as usual. See <a href="#--json"><code>--json</code></a>.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show help for <code>scan</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="exit-codes">Exit codes</h3>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Every repo was scanned. Warnings in the diagnostics don't change this.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>At least one repo failed. The others were still scanned, and each failed repo's <code>snapshot.json</code> says why.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Nothing was scanned: an argument or option was wrong, or the <code>--config</code> file can't be used. The reason is printed to stderr.</td>
+</tr>
+<tr>
+<td><code>130</code></td>
+<td>The scan was interrupted with Ctrl-C. Temporary clones were removed. (<code>143</code> for <code>SIGTERM</code>, <code>129</code> for <code>SIGHUP</code>.)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="which-config-each-repo-uses">Which config each repo uses</h2>
+<p><strong>With <code>--config</code>,</strong> that file is used for every repo. This suits a consultant auditing client repos that have no config of their own:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan https://github.com/failte/web.git https://github.com/failte/mobile.git --config failte.json
+</code></pre>
+<p>The file is read and checked once, before anything is scanned. If it can't be used, the scan stops with exit code 1.</p>
+<p><strong>Without <code>--config</code>,</strong> each repo uses the <code>ds-scanner.config.json</code> at its root. A repo without one fails, and the others carry on:</p>
+<pre tabindex="0"><code class="language-text">bare: failed. bare has no ds-scanner.config.json. Pass --config &lt;file&gt;, or run init in the repo.
+</code></pre>
+<p><strong>Paths in the config are relative to the root of the repo being scanned,</strong> wherever the config file is. This applies to <code>paths</code> and <code>manifest</code>. With <code>--config</code>, write them for the repos, not for the folder the config is in.</p>
+<h3 id="what-is-checked">What is checked</h3>
+<p>Before a repo is scanned, its config is checked for what a scan needs. All problems are reported at once, each with its line and column. To check a config without scanning, and to fix misspelled keys, use <a href="config.html"><code>hydrometer config</code></a>.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The file exists and can be read.</td>
+<td><code>&lt;file&gt;: not found.</code></td>
+</tr>
+<tr>
+<td>It is valid JSON and a JSON object.</td>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: is not valid JSON. ...</code></td>
+</tr>
+<tr>
+<td>It has a <code>platforms</code> object with at least one entry.</td>
+<td><code>&lt;file&gt;: has no &quot;platforms&quot;. Run init to write one.</code></td>
+</tr>
+<tr>
+<td>Each entry name uses lowercase letters, digits, hyphens and dots, and starts with a letter.</td>
+<td><code>&quot;React_Legacy&quot; isn't a valid entry name. ...</code></td>
+</tr>
+<tr>
+<td>An entry that isn't named after a platform has an <code>adapter</code>, and <code>adapter</code> is a platform. See <a href="#entries-and-adapters">Entries and adapters</a>.</td>
+<td><code>platforms.legacy needs an &quot;adapter&quot;, because legacy is not a platform. ...</code></td>
+</tr>
+<tr>
+<td>An entry named after a platform doesn't name a different <code>adapter</code>.</td>
+<td><code>platforms.react uses the vue adapter, but react is a platform name. ...</code></td>
+</tr>
+<tr>
+<td>Each entry has <code>packages</code> (a non-empty list) or <code>manifest</code>. Web component entries can have a <code>manifest</code> alone.</td>
+<td><code>platforms.vue needs &quot;packages&quot; or &quot;manifest&quot;.</code></td>
+</tr>
+<tr>
+<td><code>packages</code>, <code>paths</code>, <code>globalComponents</code> and <code>scan.ignore</code> are lists of strings, <code>manifest</code> is a path or a list of paths, and <code>tagPrefix</code> is a string.</td>
+<td><code>platforms.vue.paths must be a list of strings.</code></td>
+</tr>
+<tr>
+<td>Every key is one the <a href="config.html#every-config-key">config schema</a> knows. An unknown key is a warning, or a problem with <code>--strict</code>.</td>
+<td><code>platforms.react has an unknown key &quot;pahts&quot;, which is ignored. Did you mean &quot;paths&quot;?</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>For example:</p>
+<pre tabindex="0"><code class="language-text">bare: failed. bare/ds-scanner.config.json has 4 problems:
+  - bare/ds-scanner.config.json:3:5: platforms.reactt needs an &quot;adapter&quot;, because reactt is not a platform. Did you mean &quot;react&quot;? Otherwise, set &quot;adapter&quot; to one of: react, react-native, vue, angular, web-components.
+  - bare/ds-scanner.config.json:3:5: platforms.reactt needs &quot;packages&quot; or &quot;manifest&quot;.
+  - bare/ds-scanner.config.json:4:23: platforms.vue.paths must be a list of strings.
+  - bare/ds-scanner.config.json:4:5: platforms.vue needs &quot;packages&quot; or &quot;manifest&quot;.
+  To use the suggestion, run: hydrometer config bare/ds-scanner.config.json --fix
+</code></pre>
+<p>Most terminals and editors open <code>file:line:column</code> as a link. For a git URL, the file is shown as <code>ds-scanner.config.json</code>, and the repo's name at the start of the line says which repo it's in.</p>
+<p>Keys that a scan doesn't use yet, such as <code>designSystem</code>, are accepted. Keys the schema doesn't know are reported with a suggestion. By default they're warnings, printed under the repo and recorded in <code>diagnostics.jsonl</code>, and the scan goes on without them. When a local config has suggestions, the last line under the repo gives the command that applies them. See <a href="config.html#unknown-keys-warn-fail-or-fix">Unknown keys: warn, fail or fix</a>.</p>
+<p>Some keys are reserved for later versions: <code>tokens</code>, <code>ownership</code>, <code>repos.discover</code> and <code>output.publish</code>. A config that sets one still works, and the key is ignored with a warning:</p>
+<pre tabindex="0"><code class="language-text">tok: 1 file (react 1)
+  Warning: tok/ds-scanner.config.json:5:3: &quot;tokens&quot; is reserved for a later version and is ignored.
+</code></pre>
+<p>With <code>--config</code>, the warning is printed once, before the first repo, and recorded in every repo's <code>diagnostics.jsonl</code>. Without it, the warning is printed under the repo whose config sets the key.</p>
+<h3 id="entries-and-adapters">Entries and adapters</h3>
+<p>Each entry under <code>platforms</code> is scanned by an adapter: <code>react</code>, <code>react-native</code>, <code>vue</code>, <code>angular</code> or <code>web-components</code>. The entry's name is what the results and the catalog use to refer to it.</p>
+<p><strong>An entry named after a platform uses that platform's adapter.</strong> This is what <code>init</code> writes, and covers most repos:</p>
+<pre tabindex="0"><code class="language-json">&quot;react&quot;: { &quot;packages&quot;: [&quot;@failte/ds-react&quot;], &quot;paths&quot;: [&quot;apps/web-react/**&quot;] }
+</code></pre>
+<p><strong>Any other name needs an <code>adapter</code>.</strong> Use this to scan one platform more than once, such as two major versions of the React package, or two React apps you want counted apart:</p>
+<pre tabindex="0"><code class="language-json">&quot;platforms&quot;: {
+  &quot;react&quot;: { &quot;packages&quot;: [&quot;@failte/ds-react&quot;], &quot;paths&quot;: [&quot;apps/web/**&quot;] },
+  &quot;react-v2.3.4&quot;: {
+    &quot;adapter&quot;: &quot;react&quot;,
+    &quot;packages&quot;: [&quot;@failte/ds-react-legacy&quot;],
+    &quot;paths&quot;: [&quot;apps/admin/**&quot;]
+  }
+}
+</code></pre>
+<p>The rules for entries:</p>
+<ul>
+<li>Names use lowercase letters, digits, hyphens and dots, start with a letter, and end with a letter or digit. <code>react-v2.3.4</code>, <code>web-legacy</code> and <code>vue2</code> are fine. <code>React_Legacy</code>, <code>2-web</code> and <code>web..legacy</code> aren't, and the message suggests a name that is.</li>
+<li>An entry named after a platform can leave out <code>adapter</code>, or set it to the same platform. It can't use another platform's adapter: <code>&quot;react&quot;: { &quot;adapter&quot;: &quot;vue&quot; }</code> is refused, because the results would say React where they mean Vue.</li>
+<li><code>adapter</code> must be a platform. Misspellings such as <code>&quot;reac&quot;</code> are refused.</li>
+<li><code>init</code> only writes entries named after platforms. Add other entries by hand.</li>
+</ul>
+<p>Messages show an entry whose name has a dot in bracket form, as in <code>platforms[&quot;react-v2.3.4&quot;].adapter</code>, so it isn't mistaken for a nested key.</p>
+<p><strong>Two entries with the same adapter can cover the same file,</strong> such as two design system packages used in one React app. Each instance is still counted once: a design system instance goes to the entry whose <code>packages</code> it comes from, and any other instance goes to the first of those entries in config order.</p>
+<h2 id="which-files-each-platform-covers">Which files each platform covers</h2>
+<p>A scan lists every file in the repo and gives each one to the config entries that cover it:</p>
+<ul>
+<li><strong>An entry with <code>paths</code></strong> covers the files that match at least one of its patterns.</li>
+<li><strong>An entry without <code>paths</code></strong> covers every file in the repo.</li>
+<li><strong>A file can belong to several entries.</strong> Each one scans it with its own adapter: a React app that uses web components is covered by both <code>react</code> and <code>web-components</code>. A tag that another framework counts as its own component, such as a Vue <code>FailteButton</code> written <code>&lt;failte-button&gt;</code>, isn't also counted as a web component; see <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a>.</li>
+<li><strong>A file no entry covers</strong> is left out of the results.</li>
+</ul>
+<p>Some files are never read:</p>
+<ul>
+<li>anything in a <code>node_modules</code> or <code>.git</code> folder, at any depth;</li>
+<li>the results folder, when it's inside the repo;</li>
+<li>symbolic links, which are not followed.</li>
+</ul>
+<h3 id="files-left-out">Files left out</h3>
+<p>Tests, stories and build output don't ship to users, so they're left out of every scan by default. These patterns always apply:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Leaves out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>**/*.test.*</code></td>
+<td>Test files, such as <code>Button.test.tsx</code>, in any folder.</td>
+</tr>
+<tr>
+<td><code>**/*.spec.*</code></td>
+<td>Spec files, such as the <code>.spec.ts</code> file Angular CLI writes next to each component.</td>
+</tr>
+<tr>
+<td><code>**/*.stories.*</code></td>
+<td>Storybook stories, such as <code>Button.stories.tsx</code> or <code>Card.stories.mdx</code>.</td>
+</tr>
+<tr>
+<td><code>**/dist/</code></td>
+<td>Every <code>dist</code> folder, at any depth.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>node_modules</code> is never read at all, as above.</p>
+<p><strong><code>scan.ignore</code> adds patterns</strong> to the defaults. It can't turn a default off. Write the patterns as you would for <code>paths</code> (see <a href="#patterns">Patterns</a>):</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;platforms&quot;: { &quot;react&quot;: { &quot;packages&quot;: [&quot;@failte/ui&quot;] } },
+  &quot;scan&quot;: { &quot;ignore&quot;: [&quot;**/__tests__/&quot;, &quot;**/*.e2e.*&quot;, &quot;generated/&quot;] }
+}
+</code></pre>
+<p>How ignoring works:</p>
+<ul>
+<li><strong>It comes before <code>paths</code>.</strong> An ignored file isn't given to any entry, even one whose <code>paths</code> match it.</li>
+<li><strong>A pattern ending in <code>/</code> or <code>/**</code> is a folder pattern.</strong> The scan doesn't go into a matching folder at all, so a big <code>dist</code> or <code>generated</code> folder costs nothing. Other patterns are checked against each file.</li>
+<li><strong>Ignored files are recorded.</strong> The number is on the repo's line in the terminal, and the paths are in <code>ignoredFiles</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>. A folder that wasn't walked is listed once, ending in <code>/</code>. Ignored files anywhere in the repo are listed, including ones no entry would have covered.</li>
+</ul>
+<p>Tests are recognized by name only: <code>.test.</code> and <code>.spec.</code> files. Test folders such as <code>__tests__</code>, <code>e2e</code> or <code>cypress</code> are scanned unless you add them to <code>scan.ignore</code>.</p>
+<h3 id="patterns">Patterns</h3>
+<p>Patterns are matched against a file's whole path from the repo root, with forward slashes, such as <code>apps/web-react/src/App.tsx</code>.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apps/web-react/**</code></td>
+<td>Everything under <code>apps/web-react/</code>, at any depth. Not <code>apps/web-react-old/</code>.</td>
+</tr>
+<tr>
+<td><code>apps/*/src/*.tsx</code></td>
+<td><code>.tsx</code> files directly in the <code>src</code> folder of any app. <code>*</code> stays within one folder.</td>
+</tr>
+<tr>
+<td><code>**/*.vue</code></td>
+<td>Every <code>.vue</code> file, at the root or in any folder.</td>
+</tr>
+<tr>
+<td><code>apps/{web,admin}/**</code></td>
+<td>Everything under <code>apps/web/</code> or <code>apps/admin/</code>.</td>
+</tr>
+<tr>
+<td><code>src/[ab].ts</code>, <code>src/[!ab].ts</code></td>
+<td><code>src/a.ts</code> or <code>src/b.ts</code>; any one-letter name except those.</td>
+</tr>
+<tr>
+<td><code>src/?.ts</code></td>
+<td><code>.ts</code> files in <code>src</code> with one-character names.</td>
+</tr>
+<tr>
+<td><code>src/</code></td>
+<td>Everything under <code>src/</code>, the same as <code>src/**</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A pattern without a folder, such as <code>*.tsx</code>, matches files at the repo root only. Use <code>**/*.tsx</code> for every folder.</p>
+<h2 id="scanning-git-urls">Scanning git URLs</h2>
+<p>Each git URL is cloned into a new temporary folder (<code>ds-scan-...</code> in your system's temporary folder) and scanned from there. The folder is deleted as soon as that repo is done, whether it succeeded or failed. If the scan is interrupted with Ctrl-C or stopped with <code>SIGTERM</code>, running clones are stopped and their folders are deleted before the process exits.</p>
+<p>The clone is as small and as safe as git allows:</p>
+<ul>
+<li><strong>Shallow:</strong> only the latest commit of the default branch, with no tags and no submodules. Scanning another branch or commit isn't supported yet.</li>
+<li><strong>Only https and ssh:</strong> git is told to refuse every other transport, including <code>file://</code> and <code>ext::</code>, which can run commands.</li>
+<li><strong>No code from the repo runs:</strong> git never clones a repo's hooks, submodules aren't fetched, and git's filesystem monitor is off.</li>
+<li><strong>No prompts:</strong> git and ssh never stop to ask for a password, a passphrase or a new host key. If sign-in is needed and your SSH keys or credential helper don't provide it, the clone fails with git's message, and the other repos carry on.</li>
+</ul>
+<p>To scan a private repo, make sure <code>git clone &lt;url&gt;</code> works for you without a prompt first. For example, add your SSH key to an agent with <code>ssh-add</code>, or sign in with your git host's command line tool. If you set <code>GIT_SSH_COMMAND</code>, <code>scan</code> uses yours as it is.</p>
+<p>User names and passwords in URLs, such as <code>https://user:token@github.com/...</code>, are removed before the URL is printed or written to the results.</p>
+<h2 id="working-offline">Working offline</h2>
+<p>A scan of local folders makes no network calls, so client code and results never leave your machine. Hydrometer, like <code>init</code> and <code>config</code>, has no network code at all and no runtime dependencies that could add some:</p>
+<ul>
+<li><strong>Cloning is the only network use.</strong> A git URL you pass in is cloned from that URL alone, over https or ssh, with no submodules or tags. Scan local folders, such as a clone you made yourself, to stay fully offline.</li>
+<li><strong>git runs only to read the local repo</strong> otherwise: the commit (<code>git rev-parse</code>), the origin remote (<code>git config --get remote.origin.url</code>) and uncommitted changes (<code>git status</code>). None of them reach the network.</li>
+<li><strong>No registry lookups.</strong> Installed versions come from lockfiles, and latest versions from <code>designSystem.latestVersions</code> in the config. Without <code>latestVersions</code>, the scan still runs and lists each app's versions, but measures no drift: each package gets the warning <code>designSystem.latestVersions has no version for &lt;package&gt;, so its drift isn't measured.</code> and its terminal line ends <code>no latest version to compare with.</code> See <a href="#versions">Versions</a>.</li>
+<li><strong>No telemetry.</strong> Nothing about a scan is sent anywhere.</li>
+<li><strong>Adapters run in process.</strong> The core can run an adapter in a separate process, over <a href="contract.html#the-out-of-process-protocol">the out-of-process protocol</a>, but a scan runs only the built-in adapters, in process, until a config can name an adapter's command (US-59). See <a href="adapters.html">List and check adapters</a>.</li>
+</ul>
+<p>A test keeps it that way: it fails if the CLI or its vendored parsers import a network module, call <code>fetch</code>, start a process other than git or an adapter, or run a git command that isn't local, and if anything but the protocol's own code starts an adapter's process. It also runs <code>init</code>, <code>config</code> and <code>scan</code> on the samples with every network call made to fail.</p>
+<h2 id="the-results-folder">The results folder</h2>
+<p>Each repo gets a folder under <code>--out</code>, named after the folder you passed or the repo name in the URL: <code>samples</code>, or <code>storefront</code> for <code>https://github.com/failte/storefront.git</code>. Characters other than letters, digits, <code>.</code>, <code>_</code> and <code>-</code> become <code>-</code>, and leading dots and hyphens are dropped. A second repo with the same name, ignoring case, gets <code>-2</code>, then <code>-3</code>.</p>
+<p>Each scan <strong>replaces</strong> a repo's earlier results. To protect other files, <code>scan</code> only replaces a folder that holds a <code>snapshot.json</code>, a <code>repo.json</code> from an older version of the scanner, or nothing. A <code>reports</code> folder is never a repo's: it holds the reports of <a href="report.html"><code>hydrometer report</code></a>, so a repo that would be named <code>reports</code> gets <code>reports-2</code>. Any other folder in the way is left alone, and that repo fails:</p>
+<pre tabindex="0"><code class="language-text">web: failed. /work/out/web already exists and doesn't hold scan results, so it was left alone. Choose another --out.
+</code></pre>
+<p>Every repo's folder holds four files, even when the repo failed. The one exception is a repo whose folder was left alone, as above: its failure is only printed.</p>
+<p>Beside the repo folders, <a href="#summaryjson"><code>summary.json</code></a> covers every repo of the scan. Each scan replaces it, so it only ever covers the repos of the last scan, even when the folder still holds older repos' results.</p>
+<h3 id="snapshotjson"><code>snapshot.json</code></h3>
+<p>What one scan found in one repo. Each scan writes a new one, so keep the snapshots of several scans, such as a nightly one, to see a repo change over time. From the quick start, shortened:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;schemaVersion&quot;: &quot;1.1&quot;,
+  &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
+  &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
+  &quot;name&quot;: &quot;samples&quot;,
+  &quot;input&quot;: &quot;samples&quot;,
+  &quot;source&quot;: &quot;folder&quot;,
+  &quot;config&quot;: &quot;samples/ds-scanner.config.json&quot;,
+  &quot;commit&quot;: &quot;0660ebe35dd718a5e241127931522335a19270c3&quot;,
+  &quot;remoteUrl&quot;: &quot;https://github.com/robberrones/ds-package-scanner.git&quot;,
+  &quot;pathInRepo&quot;: &quot;samples/&quot;,
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;files&quot;: 42,
+  &quot;entries&quot;: {
+    &quot;react&quot;: 13,
+    &quot;react-native&quot;: 6,
+    &quot;vue&quot;: 10,
+    &quot;angular&quot;: 8,
+    &quot;web-components&quot;: 42
+  },
+  &quot;instances&quot;: {
+    &quot;react&quot;: { &quot;ds&quot;: 18, &quot;local&quot;: 9, &quot;third-party&quot;: 2, &quot;unresolved&quot;: 1 },
+    &quot;react-native&quot;: { &quot;ds&quot;: 11, &quot;local&quot;: 1 },
+    &quot;vue&quot;: { &quot;ds&quot;: 11, &quot;local&quot;: 3, &quot;unresolved&quot;: 1 },
+    &quot;angular&quot;: { &quot;ds&quot;: 10, &quot;local&quot;: 2, &quot;third-party&quot;: 1 },
+    &quot;web-components&quot;: { &quot;ds&quot;: 12, &quot;local&quot;: 1, &quot;third-party&quot;: 1 }
+  },
+  &quot;componentShare&quot;: {
+    &quot;repo&quot;: { &quot;share&quot;: 0.854, &quot;designSystem&quot;: 70, &quot;counted&quot;: 82 },
+    &quot;entries&quot;: {
+      &quot;react&quot;: { &quot;share&quot;: 0.759, &quot;designSystem&quot;: 22, &quot;counted&quot;: 29 },
+      &quot;react-native&quot;: { &quot;share&quot;: 1, &quot;designSystem&quot;: 12, &quot;counted&quot;: 12 },
+      &quot;vue&quot;: { &quot;share&quot;: 0.857, &quot;designSystem&quot;: 12, &quot;counted&quot;: 14 },
+      &quot;angular&quot;: { &quot;share&quot;: 0.846, &quot;designSystem&quot;: 11, &quot;counted&quot;: 13 },
+      &quot;web-components&quot;: { &quot;share&quot;: 0.929, &quot;designSystem&quot;: 13, &quot;counted&quot;: 14 }
+    }
+  },
+  &quot;byCase&quot;: {
+    &quot;vue&quot;: { &quot;pascal&quot;: 10, &quot;kebab&quot;: 2 }
+  },
+  &quot;notCounted&quot;: {
+    &quot;react&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
+    &quot;react-native&quot;: { &quot;syntaxErrorFiles&quot;: 0, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
+    &quot;vue&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
+    &quot;angular&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
+    &quot;web-components&quot;: { &quot;syntaxErrorFiles&quot;: 3, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 }
+  },
+  &quot;versions&quot;: [
+    { &quot;package&quot;: &quot;@failte/ds-native&quot;, &quot;app&quot;: &quot;apps/mobile-rn&quot;, &quot;installed&quot;: &quot;3.0.0&quot;, &quot;from&quot;: &quot;apps/mobile-rn/package-lock.json&quot;, &quot;latest&quot;: &quot;3.0.0&quot;, &quot;majorsBehind&quot;: 0, &quot;minorsBehind&quot;: 0 },
+    { &quot;package&quot;: &quot;@failte/ds-angular&quot;, &quot;app&quot;: &quot;apps/web-angular&quot;, &quot;installed&quot;: &quot;2.0.3&quot;, &quot;from&quot;: &quot;apps/web-angular/package-lock.json&quot;, &quot;latest&quot;: &quot;4.0.0&quot;, &quot;majorsBehind&quot;: 2, &quot;minorsBehind&quot;: null },
+    { &quot;package&quot;: &quot;@failte/ds-wc&quot;, &quot;app&quot;: &quot;apps/web-angular&quot;, &quot;installed&quot;: &quot;1.1.0&quot;, &quot;from&quot;: &quot;apps/web-angular/package-lock.json&quot;, &quot;latest&quot;: &quot;1.3.0&quot;, &quot;majorsBehind&quot;: 0, &quot;minorsBehind&quot;: 2 },
+    ...
+  ],
+  &quot;ignoredFiles&quot;: [&quot;apps/web-react/src/components/Button.test.tsx&quot;],
+  &quot;reach&quot;: [
+    { &quot;canonical&quot;: &quot;Alert&quot;, &quot;platforms&quot;: [&quot;react&quot;, &quot;angular&quot;] },
+    { &quot;canonical&quot;: &quot;Badge&quot;, &quot;platforms&quot;: [&quot;web-components&quot;] },
+    { &quot;canonical&quot;: &quot;Button&quot;, &quot;platforms&quot;: [&quot;react&quot;, &quot;react-native&quot;, &quot;vue&quot;, &quot;angular&quot;, &quot;web-components&quot;] },
+    ...
+  ],
+  &quot;unused&quot;: {
+    &quot;components&quot;: [&quot;Banner&quot;, &quot;Tabs&quot;, &quot;Tooltip&quot;],
+    &quot;byPlatform&quot;: [...]
+  },
+  &quot;props&quot;: [...]
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schemaVersion</code></td>
+<td>The format's version, <code>1.1</code>. A new field raises the minor: <code>1.1</code> added <code>pathInRepo</code>. A change that can break a reader raises the major. See <a href="#the-schemas">The schemas</a>.</td>
+</tr>
+<tr>
+<td><code>scannedAt</code></td>
+<td>When the scan started, as an ISO time in UTC. Every repo of one scan, and its <code>summary.json</code>, has the same.</td>
+</tr>
+<tr>
+<td><code>scannerVersion</code></td>
+<td>The version of the scanner that wrote it.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The results folder's name.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>The folder or URL as you passed it, without any password.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>folder</code> or <code>git</code>.</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>The config used: the <code>--config</code> path as you typed it, the repo's own config file, or <code>null</code> if none was found.</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>The commit that was scanned, or <code>null</code> when the folder isn't in a git repo or git isn't installed. For a folder inside a bigger repo, such as <code>samples</code>, it's that repo's current commit.</td>
+</tr>
+<tr>
+<td><code>remoteUrl</code></td>
+<td>The repo's <code>origin</code> remote, without any password, or <code>null</code>. <a href="report.html#links-to-files">Reports</a> use it to link to files.</td>
+</tr>
+<tr>
+<td><code>pathInRepo</code></td>
+<td>The scanned folder's path in its git repo, ending in <code>/</code>, such as <code>samples/</code> for the samples in this repo, <code>&quot;&quot;</code> at the repo's root, or <code>null</code> outside a git repo. Reports put it before each file's path in their links. Added in <code>1.1</code>.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>ok</code> or <code>failed</code>.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Why the repo failed. Only there when <code>status</code> is <code>failed</code>.</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>The number of files covered by at least one entry.</td>
+</tr>
+<tr>
+<td><code>entries</code></td>
+<td>The number of files each config entry covers, keyed by entry name, in config order.</td>
+</tr>
+<tr>
+<td><code>instances</code></td>
+<td>Each counting entry's instances by <a href="react.html#where-each-component-comes-from">source</a>, keyed by entry name, in config order. Sources with none are left out. Entries whose platform isn't counted yet aren't listed. Empty when the repo failed.</td>
+</tr>
+<tr>
+<td><code>componentShare</code></td>
+<td>The repo's <a href="#component-share">component share</a> in <code>repo</code>, and each counting entry's in <code>entries</code>, keyed by entry name, in config order. Each has <code>share</code>, rounded to 3 decimals, and the <code>designSystem</code> and <code>counted</code> instances it's made from. <code>share</code> is <code>null</code> when nothing was counted. Not there when the repo failed.</td>
+</tr>
+<tr>
+<td><code>byCase</code></td>
+<td>For each entry with template tags, how many are written in PascalCase (<code>&lt;FailteModal&gt;</code>) and how many in kebab-case (<code>&lt;failte-modal&gt;</code>), keyed by entry name. Only Vue has them today. See <a href="vue.html#pascalcase-and-kebab-case-tags">PascalCase and kebab-case tags</a>. Empty when the repo failed.</td>
+</tr>
+<tr>
+<td><code>notCounted</code></td>
+<td>What each counting entry read with less certainty or couldn't read, keyed by entry name, in config order, zeros included. <code>syntaxErrorFiles</code>: files with <a href="parsing.html#files-with-syntax-errors">syntax errors</a> the framework itself rejects, which were still read. <code>markupProblemFiles</code>: files with markup the framework accepts but that is likely not what was meant, such as an element without its end tag, which were still read; see <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>. <code>recoveredInstances</code>: the entry's instances from both kinds of file, marked <code>&quot;recovered&quot;: true</code>. <code>unreadableFiles</code>: files that <a href="parsing.html#files-that-cant-be-read">couldn't be read</a>, and were skipped. A file read by two entries counts for both: in the samples, <code>web-components</code> covers every app and reads the React, Vue and Angular files with errors for tags. Its unresolved instances are in <code>instances</code>. Empty when the repo failed.</td>
+</tr>
+<tr>
+<td><code>versions</code></td>
+<td>Each app's version of each design system package, and how far it is behind. See <a href="#versions">Versions</a>. Empty when the repo failed.</td>
+</tr>
+<tr>
+<td><code>ignoredFiles</code></td>
+<td>The files left out by the default patterns and <code>scan.ignore</code>, sorted. A folder that wasn't walked ends in <code>/</code>. Empty when the repo failed. See <a href="#files-left-out">Files left out</a>.</td>
+</tr>
+<tr>
+<td><code>reach</code></td>
+<td>The design system components the repo uses, by canonical name, sorted, each with the <code>platforms</code> it uses them on, and <code>&quot;inCatalog&quot;: false</code> for one its catalog doesn't list. Counted as for <a href="#summaryjson">reach in <code>summary.json</code></a>. Empty when the repo failed.</td>
+</tr>
+<tr>
+<td><code>unused</code></td>
+<td>The repo's own unused components, as <a href="#summaryjson"><code>unused</code> in <code>summary.json</code></a> gives them across repos: <code>components</code>, the canonical names it doesn't use, and <code>byPlatform</code>, each catalog name it doesn't use on its platform.</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>The repo's own <a href="#prop-usage">prop usage</a>, as <code>props</code> in <code>summary.json</code> gives it across repos. Empty when the repo failed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A snapshot stands alone: its <code>reach</code>, <code>unused</code> and <code>props</code> cover only this repo, so a component another repo uses is still unused here. Scanning one repo gives the same numbers in its snapshot and in <code>summary.json</code>.</p>
+<p><code>snapshot.json</code> replaced <code>repo.json</code>, which older versions of the scanner wrote, with the same fields apart from the first three and the last three.</p>
+<h3 id="versions">Versions</h3>
+<p><code>versions</code> in <code>snapshot.json</code> gives each app's version of each design system package, and how far it is behind the latest version in the config. An app is a <code>package.json</code>, covered by an entry, that lists a design system package in <code>dependencies</code> or <code>devDependencies</code>. A design system package is one in any entry's <code>packages</code>, or the package a web component entry's manifest belongs to. An entry can cover several apps on different versions: in <code>samples/</code>, the <code>web-components</code> entry covers four apps, with <code>@failte/ds-wc</code> 1.3.0, 1.1.0 and 1.0.0.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>package</code></td>
+<td>The design system package.</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>The app's folder, relative to the repo root, or <code>.</code> for the root.</td>
+</tr>
+<tr>
+<td><code>installed</code></td>
+<td>The version installed, or allowed by the <code>package.json</code> range, or the range as written when it isn't a version, such as a git URL.</td>
+</tr>
+<tr>
+<td><code>from</code></td>
+<td>Where <code>installed</code> comes from: the lockfile's path, <code>package.json</code>, or <code>workspace</code> for a package from the same repo.</td>
+</tr>
+<tr>
+<td><code>latest</code></td>
+<td>The package's version in <code>designSystem.latestVersions</code>, or <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>majorsBehind</code></td>
+<td>How many majors <code>installed</code> is behind <code>latest</code>. <code>null</code> when drift isn't measured.</td>
+</tr>
+<tr>
+<td><code>minorsBehind</code></td>
+<td>How many minors behind, when the major matches. <code>null</code> when the major is behind, or drift isn't measured. Patches are ignored.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Where the installed version comes from.</strong> The nearest lockfile at or above the app's <code>package.json</code>, up to the repo root, is read for the app's own resolution, so an app in a workspace gets its own version, not the root's:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Lockfile</th>
+<th>Versions read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>package-lock.json</code>, <code>npm-shrinkwrap.json</code></td>
+<td>v1 to v3. An app's own copy, <code>apps/web/node_modules/&lt;package&gt;</code>, then the one hoisted to the root.</td>
+</tr>
+<tr>
+<td><code>pnpm-lock.yaml</code></td>
+<td>v5 to v9. The app's importer, or the project for a lockfile without importers.</td>
+</tr>
+<tr>
+<td><code>yarn.lock</code></td>
+<td>Classic (v1) and Berry. The entry for the range the app asks for.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Bun's lockfiles, <code>bun.lock</code> and <code>bun.lockb</code>, aren't read: they get a warning and the version comes from the range. A package linked from the same repo, such as <code>workspace:*</code> or <code>link:</code>, takes its version from its own <code>package.json</code>, and <code>from</code> is <code>workspace</code>.</p>
+<p><strong>Without a lockfile entry,</strong> the version is the lowest the <code>package.json</code> range allows, such as 4.2.0 for <code>^4.2.0</code>, and <code>from</code> is <code>package.json</code>. The installed version may be newer, so the app gets a warning.</p>
+<p><strong>The latest versions come from the config,</strong> in <code>designSystem.latestVersions</code>. The scan never calls the npm registry, so update them when the design system releases. A package with no latest version, or a version that can't be compared, such as a git URL or a tag, has no drift and gets a warning. A version newer than <code>latestVersions</code> counts as up to date, with a warning that <code>latestVersions</code> may be out of date.</p>
+<p><code>summary.json</code> counts, for each package across the repos, the apps up to date, minors behind, majors behind and not measured. See <a href="#summaryjson"><code>summary.json</code></a>.</p>
+<h3 id="component-share">Component share</h3>
+<p>Component share is the part of a repo's UI built from the design system:</p>
+<pre tabindex="0"><code class="language-text">component share = (design system instances + uses of wrappers) / counted instances
+</code></pre>
+<ul>
+<li><strong>Design system instances</strong> have <code>source</code> <code>ds</code>. <strong>Uses of wrappers</strong> are <code>local</code> instances with <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>.</li>
+<li><strong>Counted instances</strong> are every instance except <code>unresolved</code> ones, whose component isn't known. Third-party instances count, and so do <code>recovered</code> ones.</li>
+<li><strong>A wrapper's own root counts too.</strong> The <code>&lt;Button&gt;</code> inside <code>PrimaryButton</code> is a <code>ds</code> instance, so one use of <code>PrimaryButton</code> adds two design system instances.</li>
+<li><strong>Per entry and per repo.</strong> Each counting entry gets its own share, and the repo's share is over all its instances. An instance counts for the entry that counted it: a web component tag in a React file counts for the web components entry.</li>
+</ul>
+<p>In the samples, the React entry counts 29 instances besides its 1 unresolved one, and 22 of them are design system instances or uses of wrappers, so its share is 22 / 29 = 0.759, shown as 75.9%.</p>
+<p><strong>To combine repos, add the counts, not the shares.</strong> Two repos with 1 of 2 and 90 of 100 have 91 of 102 together, 0.892, not the average of 0.5 and 0.9.</p>
+<h3 id="summaryjson"><code>summary.json</code></h3>
+<p>Repos adopting, version drift, reach, unused components and prop usage, across the repos of the scan. It starts with the same <code>schemaVersion</code>, <code>scannedAt</code> and <code>scannerVersion</code> as each <a href="#snapshotjson"><code>snapshot.json</code></a>. This is a scan of the five sample repos built by <code>samples/scripts/build-repos.mjs</code> (see One repo per app), shortened:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;schemaVersion&quot;: &quot;1.1&quot;,
+  &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
+  &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
+  &quot;repos&quot;: {
+    &quot;scanned&quot;: 5,
+    &quot;failed&quot;: 0,
+    &quot;adopting&quot;: 5
+  },
+  &quot;versions&quot;: [
+    { &quot;package&quot;: &quot;@failte/ds-angular&quot;, &quot;apps&quot;: 1, &quot;upToDate&quot;: 0, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1, &quot;notMeasured&quot;: 0 },
+    { &quot;package&quot;: &quot;@failte/ds-native&quot;, &quot;apps&quot;: 1, &quot;upToDate&quot;: 1, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 0, &quot;notMeasured&quot;: 0 },
+    { &quot;package&quot;: &quot;@failte/ds-react&quot;, &quot;apps&quot;: 1, &quot;upToDate&quot;: 0, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1, &quot;notMeasured&quot;: 0 },
+    { &quot;package&quot;: &quot;@failte/ds-vue&quot;, &quot;apps&quot;: 1, &quot;upToDate&quot;: 0, &quot;minorsBehind&quot;: 1, &quot;majorsBehind&quot;: 0, &quot;notMeasured&quot;: 0 },
+    { &quot;package&quot;: &quot;@failte/ds-wc&quot;, &quot;apps&quot;: 4, &quot;upToDate&quot;: 2, &quot;minorsBehind&quot;: 2, &quot;majorsBehind&quot;: 0, &quot;notMeasured&quot;: 0 }
+  ],
+  &quot;reach&quot;: [
+    {
+      &quot;canonical&quot;: &quot;Button&quot;,
+      &quot;repos&quot;: 5,
+      &quot;reposUsing&quot;: [&quot;mobile-rn&quot;, &quot;web-angular&quot;, &quot;web-components&quot;, &quot;web-react&quot;, &quot;web-vue&quot;],
+      &quot;byPlatform&quot;: {
+        &quot;react&quot;: [&quot;web-react&quot;],
+        &quot;react-native&quot;: [&quot;mobile-rn&quot;],
+        &quot;vue&quot;: [&quot;web-vue&quot;],
+        &quot;angular&quot;: [&quot;web-angular&quot;],
+        &quot;web-components&quot;: [&quot;web-components&quot;]
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Badge&quot;,
+      &quot;repos&quot;: 4,
+      &quot;reposUsing&quot;: [&quot;web-angular&quot;, &quot;web-components&quot;, &quot;web-react&quot;, &quot;web-vue&quot;],
+      &quot;byPlatform&quot;: {
+        &quot;web-components&quot;: [&quot;web-angular&quot;, &quot;web-components&quot;, &quot;web-react&quot;, &quot;web-vue&quot;]
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Tabs&quot;,
+      &quot;repos&quot;: 0,
+      &quot;reposUsing&quot;: [],
+      &quot;byPlatform&quot;: {}
+    }
+  ],
+  &quot;unused&quot;: {
+    &quot;components&quot;: [&quot;Banner&quot;, &quot;Tabs&quot;, &quot;Tooltip&quot;],
+    &quot;byPlatform&quot;: [
+      { &quot;platform&quot;: &quot;react-native&quot;, &quot;component&quot;: &quot;Banner&quot;, &quot;canonical&quot;: &quot;Banner&quot; },
+      { &quot;platform&quot;: &quot;react&quot;, &quot;component&quot;: &quot;Tabs&quot;, &quot;canonical&quot;: &quot;Tabs&quot; },
+      { &quot;platform&quot;: &quot;vue&quot;, &quot;component&quot;: &quot;FailteTabs&quot;, &quot;canonical&quot;: &quot;Tabs&quot; },
+      { &quot;platform&quot;: &quot;angular&quot;, &quot;component&quot;: &quot;ftng-tabs&quot;, &quot;canonical&quot;: &quot;Tabs&quot; },
+      { &quot;platform&quot;: &quot;web-components&quot;, &quot;component&quot;: &quot;failte-tooltip&quot;, &quot;canonical&quot;: &quot;Tooltip&quot; }
+    ]
+  },
+  &quot;props&quot;: [
+    {
+      &quot;canonical&quot;: &quot;Button&quot;,
+      &quot;instances&quot;: 26,
+      &quot;spreads&quot;: 1,
+      &quot;props&quot;: [
+        {
+          &quot;name&quot;: &quot;variant&quot;,
+          &quot;set&quot;: 12,
+          &quot;byPlatform&quot;: { &quot;react&quot;: 4, &quot;vue&quot;: 3, &quot;angular&quot;: 3, &quot;web-components&quot;: 2 },
+          &quot;expressions&quot;: 0,
+          &quot;setToDefault&quot;: 3,
+          &quot;values&quot;: [
+            { &quot;value&quot;: &quot;primary&quot;, &quot;count&quot;: 6, &quot;setToDefault&quot;: 2 },
+            { &quot;value&quot;: &quot;secondary&quot;, &quot;count&quot;: 5 },
+            { &quot;value&quot;: &quot;solid&quot;, &quot;count&quot;: 1, &quot;setToDefault&quot;: 1 }
+          ]
+        },
+        {
+          &quot;name&quot;: &quot;onClick&quot;,
+          &quot;set&quot;: 2,
+          &quot;byPlatform&quot;: { &quot;react&quot;: 1, &quot;vue&quot;: 1 },
+          &quot;expressions&quot;: 2,
+          &quot;setToDefault&quot;: 0,
+          &quot;values&quot;: []
+        }
+      ],
+      &quot;neverSet&quot;: [
+        { &quot;name&quot;: &quot;disabled&quot;, &quot;platforms&quot;: [&quot;react&quot;] },
+        { &quot;name&quot;: &quot;onPress&quot;, &quot;platforms&quot;: [&quot;react-native&quot;] },
+        { &quot;name&quot;: &quot;size&quot;, &quot;platforms&quot;: [&quot;react&quot;] }
+      ]
+    }
+  ]
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>schemaVersion</code>, <code>scannedAt</code>, <code>scannerVersion</code></td>
+<td>As in <a href="#snapshotjson"><code>snapshot.json</code></a>.</td>
+</tr>
+<tr>
+<td><code>repos.scanned</code></td>
+<td>The repos scanned successfully.</td>
+</tr>
+<tr>
+<td><code>repos.failed</code></td>
+<td>The repos that failed. They're left out of everything else in the file.</td>
+</tr>
+<tr>
+<td><code>repos.adopting</code></td>
+<td>The repos with at least one design system (<code>ds</code>) instance. Repos adopting is <code>adopting</code> of <code>scanned</code>.</td>
+</tr>
+<tr>
+<td><code>versions</code></td>
+<td>For each design system package, sorted by name: the <code>apps</code> using it across the repos, and how many are <code>upToDate</code>, <code>minorsBehind</code>, <code>majorsBehind</code> and <code>notMeasured</code>. See <a href="#versions">Versions</a>.</td>
+</tr>
+<tr>
+<td><code>reach</code></td>
+<td>One line per component, sorted by <code>repos</code>, most first, then by name.</td>
+</tr>
+<tr>
+<td><code>reach[].canonical</code></td>
+<td>The component's canonical name in the catalog.</td>
+</tr>
+<tr>
+<td><code>reach[].inCatalog</code></td>
+<td><code>false</code> for a design system component that isn't in its repo's catalog, listed under its own name. Not there otherwise.</td>
+</tr>
+<tr>
+<td><code>reach[].repos</code></td>
+<td>How many repos use it at least once.</td>
+</tr>
+<tr>
+<td><code>reach[].reposUsing</code></td>
+<td>Those repos, by results folder name, sorted.</td>
+</tr>
+<tr>
+<td><code>reach[].byPlatform</code></td>
+<td>The repos using it on each platform. Platforms no repo uses it on are left out.</td>
+</tr>
+<tr>
+<td><code>unused.components</code></td>
+<td>The canonical names no scanned repo uses, sorted.</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>Prop usage: one entry per design system component used at least once, sorted by <code>instances</code>, most first, then by name. See <a href="#prop-usage">Prop usage</a>.</td>
+</tr>
+<tr>
+<td><code>props[].canonical</code>, <code>props[].inCatalog</code></td>
+<td>The component, named as in <code>reach</code>. A subcomponent such as <code>Modal.Header</code> has an entry of its own, because its props aren't its component's.</td>
+</tr>
+<tr>
+<td><code>props[].instances</code></td>
+<td>Its design system instances across the repos.</td>
+</tr>
+<tr>
+<td><code>props[].spreads</code></td>
+<td>The instances with a spread, such as <code>{...props}</code>. A spread may set any prop, so the counts below may miss some.</td>
+</tr>
+<tr>
+<td><code>props[].props</code></td>
+<td>Each prop set at least once, sorted by <code>set</code>, most first, then by name.</td>
+</tr>
+<tr>
+<td><code>props[].props[].set</code></td>
+<td>The instances that set it.</td>
+</tr>
+<tr>
+<td><code>props[].props[].byPlatform</code></td>
+<td>Those instances on each platform. Platforms where no instance sets it are left out.</td>
+</tr>
+<tr>
+<td><code>props[].props[].expressions</code></td>
+<td>The instances that set it to an expression, such as <code>onClick={save}</code> or <code>:open=&quot;open&quot;</code>, whose value isn't known.</td>
+</tr>
+<tr>
+<td><code>props[].props[].setToDefault</code></td>
+<td>The instances that set it to the value the component already defaults to.</td>
+</tr>
+<tr>
+<td><code>props[].props[].values</code></td>
+<td>The five literal values set most, each with its <code>count</code>, and <code>setToDefault</code> when some of them set the default. Expressions aren't values.</td>
+</tr>
+<tr>
+<td><code>props[].neverSet</code></td>
+<td>The props the component's definitions give that no instance sets, with the <code>platforms</code> where none does. Left out when the component has no definitions.</td>
+</tr>
+<tr>
+<td><code>unused.byPlatform</code></td>
+<td>Each catalog name no scanned repo uses on its platform, with its <code>platform</code>, <code>component</code> and <code>canonical</code>, sorted by canonical name, then platform. It includes the names of every unused component, and also catches a component used on one platform but not another, such as <code>FailteModal</code> unused on <code>vue</code> while React's <code>Modal</code> is used.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>How reach is counted:</p>
+<ul>
+<li><strong>Repos, not instances.</strong> A repo with 40 <code>Button</code>s and one with 1 both count once.</li>
+<li><strong>Only design system instances.</strong> <code>local</code>, <code>third-party</code> and <code>unresolved</code> instances don't count. A wrapper such as <code>PrimaryButton</code> needs no counting of its own: the <code>Button</code> at its root is a design system instance in the same repo.</li>
+<li><strong>By canonical name.</strong> Each repo's catalog maps the names its entries use to canonical names, so React <code>Button</code>, Vue <code>FailteButton</code> and Angular <code>ftng-button</code> are all <code>Button</code>. A catalog's subcomponents, such as <code>Modal.Header</code>, count for their component. Two repos whose catalogs give a component different canonical names show it twice: give them the same catalog, or pass one config with <code>--config</code>.</li>
+<li><strong>Every catalog component is listed,</strong> with <code>0</code> when no repo uses it. A component no catalog lists is listed only when a repo uses it, marked <code>&quot;inCatalog&quot;: false</code>: add it to the catalog so it's grouped with its other platforms.</li>
+<li><strong>The instance's platform.</strong> A web component tag in a React app counts for <code>web-components</code>, so <code>Badge</code> reaches four repos on <code>web-components</code> above.</li>
+</ul>
+<p>How unused components are found:</p>
+<ul>
+<li><strong>Unused means unused in the repos of this scan.</strong> Scan some of a client's repos, and a component the others use is listed as unused. Scan every repo that might use the design system before acting on the list.</li>
+<li><strong>From the catalog.</strong> A component is unused when no repo uses it, under any of its names. A catalog name is unused on its platform when no repo uses the component on that platform. The platform is that of the name's entry in the repo's config: in a repo without a <code>vue</code> entry, the catalog's Vue names aren't listed.</li>
+<li><strong>Without a catalog, from <code>ds-definitions.json</code>.</strong> A repo without <code>ds-components.json</code> takes its components from the definitions <code>init</code> wrote for its entries' packages, under their own names, marked <code>&quot;inCatalog&quot;: false</code>. They can't be grouped across platforms, so React's <code>Tabs</code> and Vue's <code>FailteTabs</code> are two components. The repo gets one warning: <code>No ds-components.json beside the config, so unused components are taken from ds-definitions.json and aren't grouped across platforms. Run hydrometer init --catalog-only to draft a catalog.</code> A repo with neither file lists no components.</li>
+</ul>
+<h4 id="prop-usage">Prop usage</h4>
+<p>How prop usage is counted:</p>
+<ul>
+<li><strong>Only design system instances, by canonical name.</strong> As for reach, React <code>Button</code>, Vue <code>FailteButton</code> and Angular <code>ftng-button</code> are one component. A prop with the same name on several platforms is one prop, with its count on each in <code>byPlatform</code>, so <code>variant</code> above is set 4 times in React and 3 in Angular.</li>
+<li><strong>Props as the scan records them.</strong> A literal, such as <code>variant=&quot;primary&quot;</code>, <code>size={2}</code> or <code>disabled={false}</code>, is a value. Shorthand, such as <code>&lt;Button disabled&gt;</code>, is the value <code>true</code>. In HTML files and Lit templates <code>?disabled</code> and <code>.items</code> count as <code>disabled</code> and <code>items</code>, and attribute values are strings. Children aren't props. Instances in files with syntax errors count, as they do for reach.</li>
+<li><strong>Events are props as written.</strong> React's <code>onClick</code> and Vue's <code>@click</code>, recorded as <code>onClick</code>, count as <code>onClick</code>; Angular's <code>(click)</code> counts as <code>(click)</code>.</li>
+<li><strong>Defaults per platform.</strong> A component's default can differ by platform: <code>variant</code> defaults to <code>solid</code> in React and to <code>primary</code> in Angular and web components. So <code>setToDefault</code> is counted on each instance, against its own platform's definition, from its <code>defaultProps</code> (see <a href="definitions.html">reading design system definitions</a>). Above, 2 of the 6 <code>primary</code> values set the default, in Angular and web components, and the 4 in React and Vue don't. Without <code>ds-definitions.json</code>, <code>setToDefault</code> is always 0.</li>
+<li><strong>Never set means never set in this scan.</strong> <code>neverSet</code> lists a prop on the platforms the component is used on where no instance sets it, so <code>size</code> above is never set on React <code>Button</code>s. Like unused components, it covers only the repos of this scan, and a prop nobody sets may still be needed, for accessibility or a rare case. Scan every repo that might use the design system before removing one. <code>children</code> is left out, and a platform the component isn't used on at all is in <a href="#summaryjson"><code>unused.byPlatform</code></a> instead.</li>
+</ul>
+<p>Prop usage isn't printed in the terminal: read it here. The samples' prop usage, totalled from the hand-written markers, is in <code>samples/expected/summary.json</code>.</p>
+<h3 id="the-schemas">The schemas</h3>
+<p><code>snapshot.json</code>, <code>summary.json</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code> each have a JSON Schema in <code>packages/contract/schema/v1</code>, with what <code>--json</code> prints in <code>scan-output.json</code>. Validate the files against them before building on them, and check <code>schemaVersion</code> first: a reader written for <code>1.0</code> can read any <code>1.x</code>, ignoring fields it doesn't know. See <a href="contract.html#result-files">the adapter contract</a>.</p>
+<h3 id="--json"><code>--json</code></h3>
+<p><code>--json</code> prints one JSON document to stdout, for scripts: <code>summary</code>, the contents of <code>summary.json</code>, and <code>repos</code>, each repo's <code>snapshot.json</code> in the order passed, failed repos included. Instances and diagnostics aren't printed: read them from the results folder. A repo whose folder was left alone, because it didn't hold scan results, is printed as failed although nothing was written for it.</p>
+<p>Everything a person reads, the progress, the repo lines and the warnings, goes to stderr instead, and the exit codes don't change. The results folder is written as usual.</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples --json 2&gt;scan.log | jq '.repos[] | {name, share: .componentShare.repo.share}'
+</code></pre>
+<pre tabindex="0"><code class="language-json">{
+  &quot;name&quot;: &quot;samples&quot;,
+  &quot;share&quot;: 0.854
+}
+</code></pre>
+<p><code>scan.log</code> holds what the terminal would show, starting <code>Scanning 1 repo into scan-results.</code></p>
+<h3 id="filesjsonl"><code>files.jsonl</code></h3>
+<p>One line per covered file, sorted by path, with the entries that cover it:</p>
+<pre tabindex="0"><code class="language-json">{&quot;file&quot;:&quot;apps/web-react/src/components/PrimaryButton.tsx&quot;,&quot;entries&quot;:[&quot;react&quot;,&quot;web-components&quot;]}
+</code></pre>
+<h3 id="instancesjsonl"><code>instances.jsonl</code></h3>
+<p>One line per component instance, sorted by file, line and column. Each line is an <a href="contract.html#instance">instance</a> with the <code>repo</code> and <code>commit</code> added, so lines from several repos can be combined into one file:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;],&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;0660ebe35dd718a5e241127931522335a19270c3&quot;}
+</code></pre>
+<p>Empty when the repo failed, or when no entry's platform is counted yet. See <a href="react.html">Count React components</a> for what each field means for React.</p>
+<h3 id="diagnosticsjsonl"><code>diagnostics.jsonl</code></h3>
+<p>One line per thing worth knowing about the scan, each with a <code>level</code> (<code>error</code> or <code>warning</code>) and a <code>message</code>. Lines about a file also have <code>file</code>, and those about a place in it <code>line</code> and <code>column</code>; lines from an adapter have its <code>entry</code> and <code>adapter</code>. Each line matches the contract's <a href="contract.html#diagnostic">diagnostic schema</a>. Empty when there's nothing to report:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;Has uncommitted changes, so the results may not match commit 0660ebe35dd7.&quot;}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Level</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Not in a git repo, so the commit is unknown.</code></td>
+<td>warning</td>
+<td>The folder isn't tracked by git, so <code>commit</code> is <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>git is not installed, so the commit is unknown.</code></td>
+<td>warning</td>
+<td>A local folder was scanned without git on the PATH.</td>
+</tr>
+<tr>
+<td><code>Has uncommitted changes, so the results may not match commit &lt;commit&gt;.</code></td>
+<td>warning</td>
+<td>Files in the scanned folder differ from the commit. Only changes inside that folder count.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &quot;&lt;key&gt;&quot; is reserved for a later version and is ignored.</code></td>
+<td>warning</td>
+<td>The config sets a key a later version will use. See <a href="#what-is-checked">What is checked</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;object&gt; has an unknown key &quot;&lt;key&gt;&quot;, which is ignored. ...</code></td>
+<td>warning</td>
+<td>The config has a key the schema doesn't know, often a typo. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;parser message&gt; (&lt;n&gt; syntax errors). Instances in this file are counted but may be incomplete.</code></td>
+<td>warning</td>
+<td>The file has syntax errors. It was still read, and its instances have <code>&quot;recovered&quot;: true</code>. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;message&gt; (&lt;n&gt; markup problems). This isn't a syntax error, but instances in this file may be misread.</code></td>
+<td>warning</td>
+<td>The file has markup the framework accepts but that is likely not what was meant, such as an element without its end tag. It was still read, and its instances have <code>&quot;recovered&quot;: true</code>. See <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;: &lt;reason&gt;, so it was skipped.</code></td>
+<td>warning</td>
+<td>The file couldn't be read. See <a href="parsing.html#files-that-cant-be-read">Files that can't be read</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;&lt;Tag&gt;&gt; isn't imported or registered, so its &lt;n&gt; uses are counted as unresolved. ...</code></td>
+<td>warning</td>
+<td>A Vue component tag matches no import or registration. One per tag and entry, at its first use. See <a href="vue.html#tags-that-arent-imported-or-registered">Tags that aren't imported or registered</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;&lt;tag&gt;&gt; doesn't match a component, so its &lt;n&gt; uses are counted as unresolved. ...</code></td>
+<td>warning</td>
+<td>An Angular element tag matches no repo component, catalog entry or import. One per tag and entry, at its first use. See <a href="angular.html#tags-that-match-nothing">Tags that match nothing</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;&lt;tag&gt;&gt; starts with the design system's tag prefix but isn't in its manifest, so its &lt;n&gt; uses are counted as unresolved. ...</code></td>
+<td>warning</td>
+<td>A web component tag starts with <code>tagPrefix</code> but isn't in the manifest or the catalog. One per tag and entry, at its first use. See <a href="web-components.html#tags-that-start-with-the-prefix-but-arent-in-the-manifest">Tags that start with the prefix</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;manifest&gt;: &lt;reason&gt;, so the Custom Elements Manifest isn't used.</code>, <code>&lt;manifest&gt; isn't valid JSON (&lt;reason&gt;) ...</code> or <code>&lt;manifest&gt; defines no custom element tags.</code></td>
+<td>warning</td>
+<td>A web component entry's <code>manifest</code> can't be used. See <a href="web-components.html#the-manifest">The manifest</a>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt; has no Custom Elements Manifest and no catalog names, so no tag is counted as the design system's. ...</code></td>
+<td>warning</td>
+<td>A web component entry has nothing to match design system tags against. See <a href="web-components.html#the-manifest">The manifest</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: the template of &lt;selector&gt; isn't a plain string, so its tags aren't counted.</code></td>
+<td>warning</td>
+<td>An Angular <code>template</code> or <code>templateUrl</code> is built in code. See <a href="angular-parsing.html#templates-that-arent-read">Templates that aren't read</a>.</td>
+</tr>
+<tr>
+<td><code>ds-components.json isn't valid JSON (&lt;reason&gt;), so it isn't used.</code> or <code>... has no &quot;components&quot; list ...</code></td>
+<td>warning</td>
+<td>The catalog beside the config can't be used, so Angular tags are matched without it. See <a href="angular.html#how-a-tag-finds-its-component">How a tag finds its component</a>.</td>
+</tr>
+<tr>
+<td><code>No ds-definitions.json beside the config, so default and deprecated props aren't marked. ...</code></td>
+<td>warning</td>
+<td>The scan found design system instances but there's no definitions file. Run <code>hydrometer init --definitions-only</code>. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td><code>ds-definitions.json isn't valid JSON (&lt;reason&gt;) ...</code> or <code>... has no &quot;packages&quot; object ...</code></td>
+<td>warning</td>
+<td>The definitions file can't be used. Write it again with <code>hydrometer init --definitions-only</code>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;: &lt;Component&gt; isn't in ds-definitions.json, so its default and deprecated props aren't marked. ...</code></td>
+<td>warning</td>
+<td>A design system component was used but the definitions file has nothing for it, usually because the file is older than the package. One per component and entry. See <a href="definitions.html#components-that-arent-in-the-file">Components that aren't in the file</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;package.json&gt;: no lockfile gives the installed version of &lt;package&gt;, so the lowest version &quot;&lt;range&gt;&quot; allows, &lt;version&gt;, is used. ...</code></td>
+<td>warning</td>
+<td>No lockfile, or the lockfile has no entry for the app. See <a href="#versions">Versions</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;lockfile&gt; isn't read, so versions are taken from package.json ranges. ...</code> or <code>&lt;lockfile&gt; can't be read (&lt;reason&gt;) ...</code></td>
+<td>warning</td>
+<td>A Bun lockfile, or a lockfile that can't be parsed.</td>
+</tr>
+<tr>
+<td><code>designSystem.latestVersions has no version for &lt;package&gt;, so its drift isn't measured.</code></td>
+<td>warning</td>
+<td>Add the package's latest version to the config.</td>
+</tr>
+<tr>
+<td><code>... isn't a version that can be compared, so its drift isn't measured.</code></td>
+<td>warning</td>
+<td>The installed version, or the one in <code>latestVersions</code>, isn't <code>major.minor.patch</code>, such as a git URL.</td>
+</tr>
+<tr>
+<td><code>&lt;package.json&gt;: &lt;package&gt; &lt;version&gt; is newer than &lt;latest&gt; in designSystem.latestVersions, so it counts as up to date. ...</code></td>
+<td>warning</td>
+<td>Update <code>latestVersions</code>.</td>
+</tr>
+<tr>
+<td><code>No ds-components.json beside the config, so unused components are taken from ds-definitions.json and aren't grouped across platforms. ...</code></td>
+<td>warning</td>
+<td>The repo has no catalog. See <a href="#summaryjson"><code>summary.json</code></a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;: the template is written in &lt;lang&gt;, so its tags aren't counted.</code> or <code>... is loaded from &lt;src&gt; ...</code></td>
+<td>warning</td>
+<td>A Vue template isn't read. See <a href="vue-parsing.html#templates-that-arent-read">Templates that aren't read</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;file&gt;: the script is written in &lt;lang&gt;, so its imports aren't read.</code></td>
+<td>warning</td>
+<td>A Vue script block isn't read. See <a href="vue-parsing.html#scripts-that-arent-read">Scripts that aren't read</a>.</td>
+</tr>
+<tr>
+<td>The repo's <code>error</code></td>
+<td>error</td>
+<td>Why the repo failed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-terminal">The terminal</h3>
+<p>The repo's line gives its files, the files each entry covers and the repo's <a href="#component-share">component share</a>, as in <code>samples: 42 files, 1 ignored (react 13, ...), component share 85.4%</code>. Under it:</p>
+<ul>
+<li><strong>Each counting entry's instances by source and its component share,</strong> as in <code>react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%</code>. The same numbers are in <code>instances</code> in <code>snapshot.json</code>. When the entry has recovered instances, files with syntax errors or files with markup problems, they're added after the sources; see <code>notCounted</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>.</li>
+<li><strong>One line per app and design system package,</strong> giving its version and drift, as in <code>@failte/ds-react 4.2.0 in apps/web-react: 1 major behind 5.1.0.</code>, <code>@failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.</code> or <code>@failte/ds-wc 1.3.0 in apps/web-react: up to date.</code> A package without a latest version says <code>no latest version to compare with.</code>, and one that isn't a version says <code>drift not measured.</code> The same numbers are in <code>versions</code> in <code>snapshot.json</code>.</li>
+<li><strong>A line for an entry whose tags are written both ways,</strong> as in <code>vue: tags are written both ways (10 PascalCase, 2 kebab-case).</code> The same numbers are in <code>byCase</code> in <code>snapshot.json</code>.</li>
+<li><strong>One line for Vue component tags that aren't imported or registered,</strong> naming them: <code>3 Vue component tags aren't imported or registered (RouterLink, RouterView, FailteTooltip); see diagnostics.jsonl.</code></li>
+<li><strong>One line for Angular tags that don't match a component,</strong> naming them: <code>2 Angular tags don't match a component (x-chart, sl-dialog); see diagnostics.jsonl.</code></li>
+<li><strong>One line for web component tags that start with the design system's prefix but aren't in its manifest,</strong> naming them: <code>1 web component tag starts with the design system's prefix but isn't in its manifest (failte-buton); see diagnostics.jsonl.</code></li>
+<li><strong>One line for all the files with syntax errors,</strong> however many there are, each counted once even when several entries read it: <code>3 files have syntax errors; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, a second line adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></li>
+<li><strong>One line for all the files with markup problems:</strong> <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code></li>
+<li><strong>One line for files that couldn't be read:</strong> <code>2 files couldn't be read; see diagnostics.jsonl.</code></li>
+<li><strong>Every other warning,</strong> one per line. Warnings about a <code>--config</code> file are printed once, before the first repo.</li>
+</ul>
+<p>Warnings about one file are only in <code>diagnostics.jsonl</code>, so a repo with many of them doesn't flood the terminal. None of them change the exit code.</p>
+<p>After every repo, two lines sum up the scan, from <a href="#summaryjson"><code>summary.json</code></a>:</p>
+<ul>
+<li><strong>Repos adopting:</strong> <code>Repos adopting the design system: 5 of 5.</code> Failed repos aren't counted, and the line says how many there were: <code>4 of 4. 1 failed repo isn't counted.</code></li>
+<li><strong>The five components used by the most repos:</strong> <code>Most reached: Button 5, Card 5, Badge 4, Alert 2, Modal 2; see summary.json.</code> Left out when no repo uses a design system component.</li>
+<li><strong>The components no repo uses:</strong> <code>Unused components: Banner, Tabs, Tooltip; see summary.json.</code> Left out when every component is used.</li>
+<li><strong>The names unused on a platform, for components used elsewhere:</strong> <code>Unused on some platforms: FailteModal on vue; see summary.json.</code> Left out when there are none.</li>
+</ul>
+<p>Prop usage isn't printed: see <a href="#prop-usage">Prop usage</a> in <code>summary.json</code>.</p>
+<h2 id="review-the-results">Review the results</h2>
+<ol>
+<li><strong>Check the exit code and the failed lines.</strong> Each failed repo has a line on stderr saying why, and the same text in its <code>snapshot.json</code>. Fix it and scan that repo again: its results are replaced.</li>
+<li><strong>Check the counts per platform.</strong> A platform with <code>0</code> files usually means its <code>paths</code> don't match anything. Patterns are relative to the repo root, not to the config file.</li>
+<li><strong>Check <code>files.jsonl</code> for files that shouldn't be there,</strong> such as a docs site or a playground. Narrow the entry's <code>paths</code>. For tests or generated code that the defaults miss, such as a <code>__tests__</code> folder, add a pattern to <code>scan.ignore</code>.</li>
+<li><strong>Check <code>ignoredFiles</code> in <code>snapshot.json</code> for files that should be there.</strong> A broad <code>scan.ignore</code> pattern can leave out real code: <code>**/dist/</code> also catches a source folder that happens to be called <code>dist</code>.</li>
+<li><strong>Read the warnings.</strong> Results from a folder with uncommitted changes can't be traced back to a commit.</li>
+<li><strong>Check the instance counts.</strong> A platform with <code>0</code> instances, or far fewer than expected, usually means its <code>paths</code> or <code>packages</code> are off. Many <code>third-party</code> instances from your own design system mean its package name is missing from <code>packages</code>. See <a href="react.html#troubleshooting">Troubleshooting in Count React components</a>.</li>
+<li><strong>Check the files with syntax errors.</strong> Their instances are counted but less certain. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</li>
+<li><strong>Check <code>summary.json</code> for components marked <code>&quot;inCatalog&quot;: false</code>.</strong> They aren't grouped with their other platforms until the catalog lists them. See <a href="#summaryjson"><code>summary.json</code></a>.</li>
+</ol>
+<h2 id="examples">Examples</h2>
+<p><strong>Audit client repos with one config, writing to a folder per client:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan https://github.com/failte/web.git git@github.com:failte/mobile.git \
+  --config ~/audits/failte/ds-scanner.config.json --out ~/audits/failte/results
+</code></pre>
+<p><strong>Scan the repo you're in:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan .
+</code></pre>
+<p><strong>Scan two apps of a monorepo separately, each with its own config:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan apps/web apps/admin
+</code></pre>
+<p>Each folder needs its own <code>ds-scanner.config.json</code>, with paths relative to that folder.</p>
+<p><strong>Leave out end-to-end tests and generated code as well as the defaults:</strong></p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;platforms&quot;: { &quot;angular&quot;: { &quot;packages&quot;: [&quot;@failte/ds-angular&quot;], &quot;paths&quot;: [&quot;apps/admin/**&quot;] } },
+  &quot;scan&quot;: { &quot;ignore&quot;: [&quot;apps/admin/e2e/&quot;, &quot;apps/admin/src/generated/&quot;] }
+}
+</code></pre>
+<p><strong>Use the exit code in a script:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile --out results
+case $? in
+  0) echo &quot;All repos scanned&quot; ;;
+  2) echo &quot;Some repos failed; see results/*/snapshot.json&quot; ;;
+  *) echo &quot;Scan did not run&quot; ;;
+esac
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>&lt;argument&gt; is not a folder or a git URL.</code></strong>
+The path doesn't exist, or the URL isn't one <code>scan</code> accepts. Check the spelling. Use <code>https://</code> rather than <code>http://</code>, and for scp-style URLs include the user, as in <code>git@github.com:failte/web.git</code>.</p>
+<p><strong><code>&lt;argument&gt; is a file, not a folder.</code></strong>
+Pass the repo's folder, not a file in it.</p>
+<p><strong><code>Name at least one folder or git URL to scan.</code></strong>
+Add the repos to scan after <code>scan</code>.</p>
+<p><strong><code>Unknown option for scan: &lt;option&gt;</code>, <code>--config needs a value.</code>, <code>--out needs a value.</code></strong>
+Check the option's spelling, and give a value right after <code>--config</code> and <code>--out</code>.</p>
+<p><strong><code>&lt;file&gt;: not found.</code> or <code>&lt;file&gt;: could not be read (...)</code>, with exit code 1</strong>
+The <code>--config</code> file doesn't exist or can't be read. The path is relative to the current folder.</p>
+<p><strong><code>&lt;repo&gt; has no ds-scanner.config.json. Pass --config &lt;file&gt;, or run init in the repo.</code></strong>
+The repo has no config at its root. Write one with <code>hydrometer init --dir &lt;repo&gt;</code>, or pass one with <code>--config</code>.</p>
+<p><strong><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: is not valid JSON. ...</code></strong>
+The config has a syntax error, such as a trailing comma. The position points at it, and the message says what to change. See <a href="config.html#troubleshooting">the config guide</a> for each message.</p>
+<p><strong><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: ... has an unknown key &quot;&lt;key&gt;&quot; ...</code></strong>
+A warning, or with <code>--strict</code> a problem: the key is misspelled or doesn't belong there. Run <code>hydrometer config &lt;file&gt; --fix</code> to apply the suggestions, or fix it by hand. See <a href="config.html#unknown-keys-warn-fail-or-fix">Unknown keys: warn, fail or fix</a>.</p>
+<p><strong><code>&lt;file&gt;: has no &quot;platforms&quot;. Run init to write one.</code>, <code>&quot;platforms&quot; must be an object.</code>, <code>&quot;platforms&quot; has no entries.</code></strong>
+The config doesn't say what to scan. Add at least one entry under <code>platforms</code>, or start from <code>hydrometer init</code>.</p>
+<p><strong><code>&quot;&lt;name&gt;&quot; isn't a valid entry name. Use lowercase letters, digits, hyphens and dots, starting with a letter, such as &quot;&lt;suggestion&gt;&quot;.</code></strong>
+Rename the entry. The suggestion lowercases the name, replaces other characters with hyphens, and trims anything before the first letter or after the last letter or digit. See <a href="#entries-and-adapters">Entries and adapters</a>.</p>
+<p><strong><code>platforms.&lt;name&gt; needs an &quot;adapter&quot;, because &lt;name&gt; is not a platform. Use one of: ...</code>, or <code>... Did you mean &quot;&lt;platform&gt;&quot;? Otherwise, set &quot;adapter&quot; to one of: ...</code></strong>
+Either the name is a misspelled platform, such as <code>reactt</code>, or it's a second entry for a platform. Fix the spelling, which <code>hydrometer config --fix</code> does when there's a suggestion, or add <code>&quot;adapter&quot;: &quot;react&quot;</code> (or the platform it scans). A platform that already has an entry is never suggested.</p>
+<p><strong><code>platforms.&lt;name&gt; uses the &lt;adapter&gt; adapter, but &lt;name&gt; is a platform name. Give the entry another name, such as &quot;&lt;name&gt;-&lt;adapter&gt;&quot;, or remove &quot;adapter&quot;.</code></strong>
+An entry named after one platform can't be scanned as another. Rename it, or remove <code>adapter</code> if the name is right.</p>
+<p><strong><code>platforms.&lt;name&gt;.adapter must be one of: ...</code>, sometimes with <code>Did you mean &quot;&lt;platform&gt;&quot;?</code></strong>
+<code>adapter</code> is misspelled or isn't a platform.</p>
+<p><strong><code>&lt;file&gt;: &quot;&lt;key&gt;&quot; is reserved for a later version and is ignored.</code></strong>
+A warning, not an error: the scan runs. Remove the key to silence it.</p>
+<p><strong><code>platforms.&lt;name&gt; needs &quot;packages&quot; or &quot;manifest&quot;.</code></strong>
+Name the design system packages for the entry, or for web components, the Custom Elements Manifest.</p>
+<p><strong><code>platforms.&lt;name&gt;.&lt;key&gt; must be a list of strings.</code>, <code>... must be a path or a list of paths.</code>, <code>... must be a string.</code>, <code>scan.ignore must be a list of strings.</code>, <code>platforms.&lt;name&gt; must be an object.</code>, <code>&lt;file&gt;: must be a JSON object.</code></strong>
+A value has the wrong type. For example, write <code>&quot;paths&quot;: [&quot;src/**&quot;]</code>, not <code>&quot;paths&quot;: &quot;src/**&quot;</code>.</p>
+<p><strong><code>Could not clone &lt;url&gt;: remote: Repository not found.</code></strong>
+The URL is wrong, or you don't have access. Private repos on some hosts say &quot;not found&quot; rather than &quot;access denied&quot;. Check that <code>git clone &lt;url&gt;</code> works for you.</p>
+<p><strong><code>Could not clone &lt;url&gt;: fatal: could not read Username for '...': terminal prompts disabled</code></strong>
+The repo needs a sign-in and git would have asked for a password, which <code>scan</code> doesn't allow. Set up a credential helper or use an SSH URL with your key loaded.</p>
+<p><strong><code>Could not clone &lt;url&gt;: ... Permission denied (publickey).</code> or <code>Host key verification failed.</code></strong>
+SSH sign-in failed. Load your key with <code>ssh-add</code>, or connect once with <code>ssh -T git@&lt;host&gt;</code> to accept the host's key, then scan again.</p>
+<p><strong><code>git is not installed or not on the PATH. Install git to scan git URLs.</code></strong>
+Install git, or clone the repo another way and scan the folder.</p>
+<p><strong><code>&lt;folder&gt; already exists and doesn't hold scan results, so it was left alone. Choose another --out.</code></strong>
+A folder with that repo's name is already in the results folder, and it isn't from an earlier scan. Pass another <code>--out</code>, or move the folder.</p>
+<p><strong>A platform covers 0 files.</strong>
+Its <code>paths</code> match nothing. Patterns are relative to the root of the repo being scanned, and are matched against the whole path. See <a href="#patterns">Patterns</a>.</p>
+<p><strong>Test files are still in <code>files.jsonl</code>.</strong>
+Only <code>*.test.*</code> and <code>*.spec.*</code> files are left out by default. Add the repo's test folders, such as <code>**/__tests__/</code> or <code>**/e2e/</code>, to <code>scan.ignore</code>. See <a href="#files-left-out">Files left out</a>.</p>
+<p><strong>A file is missing from <code>files.jsonl</code>.</strong>
+Look for it in <code>ignoredFiles</code> in <code>snapshot.json</code>, or for a folder above it ending in <code>/</code>. If a default pattern caught it, such as a source folder named <code>dist</code>, move or rename the folder: <code>scan.ignore</code> adds patterns but can't remove the defaults. Otherwise the entry's <code>paths</code> don't match it. See <a href="#patterns">Patterns</a>.</p>
+<p><strong><code>package.json</code> and other non-code files are in <code>files.jsonl</code>.</strong>
+Expected for now: every file under an entry's <code>paths</code> is listed. The adapters will only read the file types they understand.</p>
+<p><strong>Temporary clones are left behind.</strong>
+They're removed after each repo, and on Ctrl-C, <code>SIGTERM</code> and <code>SIGHUP</code>. A process that's killed outright (<code>kill -9</code>) can't clean up: delete the <code>ds-scan-*</code> folders in your system's temporary folder.</p>
+<p><strong><code>defaultProps</code> and <code>deprecatedProps</code> are missing, with a warning about <code>ds-definitions.json</code>.</strong>
+The definitions file is missing, can't be read, or is older than the design system package. Run <code>hydrometer init --definitions-only</code> beside the config, then scan again. See <a href="definitions.html#troubleshooting">Read design system definitions</a>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

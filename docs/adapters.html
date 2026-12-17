@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>List and check adapters with hydrometer adapters · Hydrometer</title>
+<meta name="description" content="An adapter reads one platform's code and reports each component use it finds. Hydrometer has five built in: React, React Native, Vue, Angular and Web Components. Each adapter states the version of the adapter contract it was written for, and the core checks that version before giving it any file, so an adapter built for a different contract fails clearly instead of producing wrong numbers.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/adapters.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html" aria-current="page">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="list-and-check-adapters-with-hydrometer-adapters">List and check adapters with <code>hydrometer adapters</code></h1>
+<p>An adapter reads one platform's code and reports each component use it finds. Hydrometer has five built in: React, React Native, Vue, Angular and Web Components. Each adapter states the version of the <a href="contract.html">adapter contract</a> it was written for, and the core checks that version before giving it any file, so an adapter built for a different contract fails clearly instead of producing wrong numbers.</p>
+<p><code>hydrometer adapters</code> lists the adapters this version can run and whether the core accepts each one. <code>hydrometer adapter-host</code> runs a built-in adapter as a separate process that speaks the <a href="contract.html#the-out-of-process-protocol">out-of-process protocol</a>, the way an adapter written in another language will.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#options-and-exit-codes">Options and exit codes</a></li>
+<li><a href="#how-versions-are-checked">How versions are checked</a></li>
+<li><a href="#adapters-in-a-separate-process">Adapters in a separate process</a></li>
+<li><a href="#run-a-built-in-adapter-with-adapter-host">Run a built-in adapter with <code>adapter-host</code></a></li>
+<li><a href="#the---json-output">The <code>--json</code> output</a></li>
+<li><a href="#review-the-result">Review the result</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later.</strong></li>
+<li><strong>Nothing else.</strong> <code>adapters</code> reads nothing from your repos. <code>adapter-host</code> reads only the files the core names in its calls.</li>
+</ul>
+<blockquote>
+<p><strong>Status:</strong> The built-in adapters are the only ones a scan runs today. A config can't yet name an adapter that isn't built in, so the version check passes for every scan, and the out-of-process protocol is used by <code>adapter-host</code> and the tests. Naming an adapter's command in the config is US-59. The <a href="contract.html#conformance">conformance suite</a> checks that every built-in adapter gives the same events in and out of process.</p>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>List the adapters:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer adapters
+</code></pre>
+<pre tabindex="0"><code class="language-text">This version of hydrometer implements contract 1.4.0. Built-in adapters:
+
+Adapter         Platform        Version  Contract  Status
+react           react           0.0.0    1.4.0     accepted
+react-native    react-native    0.0.0    1.4.0     accepted
+vue             vue             0.0.0    1.4.0     accepted
+angular         angular         0.0.0    1.4.0     accepted
+web-components  web-components  0.0.0    1.4.0     accepted
+</code></pre>
+</li>
+<li>
+<p>Check that every line says <code>accepted</code>. The command exits with code 1 when one doesn't.</p>
+</li>
+<li>
+<p>For scripts, print the same list as JSON:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer adapters --json
+</code></pre>
+</li>
+</ol>
+<h2 id="options-and-exit-codes">Options and exit codes</h2>
+<pre tabindex="0"><code class="language-text">hydrometer adapters [options]
+hydrometer adapter-host &lt;adapter&gt;
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Command and option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>adapters</code></td>
+<td>List the adapters this version can run.</td>
+</tr>
+<tr>
+<td><code>adapters --json</code></td>
+<td>Print the list as JSON. See <a href="#the---json-output">The <code>--json</code> output</a>.</td>
+</tr>
+<tr>
+<td><code>adapter-host &lt;adapter&gt;</code></td>
+<td>Serve a built-in adapter over the out-of-process protocol on stdin and stdout: <code>react</code>, <code>react-native</code>, <code>vue</code>, <code>angular</code> or <code>web-components</code>.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show help for the command.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>adapters</code>:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Every adapter is accepted.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>An adapter is refused, or an option was wrong.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>adapter-host</code>:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The core sent <code>done</code>.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>The core closed stdin without sending <code>done</code>, sent a line that isn't JSON, or the adapter name was wrong. The reason is printed to stderr.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="how-versions-are-checked">How versions are checked</h2>
+<p>The core implements one contract version, <code>1.4.0</code> today, from <code>packages/contract/contract.json</code>. Each adapter states the version it was written for: built-in adapters in their code, an adapter in a separate process in its <a href="contract.html#the-out-of-process-protocol"><code>hello</code></a>. The core compares them before it gives the adapter any file.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>The adapter's version</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same major and minor as the core, such as <code>1.4.0</code></td>
+<td>Runs.</td>
+</tr>
+<tr>
+<td>An older minor of the same major, such as <code>1.0.0</code></td>
+<td>Runs. A minor version only adds optional fields and calls, so the adapter's events are still valid.</td>
+</tr>
+<tr>
+<td>A newer minor of the same major, such as <code>1.5.0</code></td>
+<td>Runs, with a warning in the terminal and <code>diagnostics.jsonl</code>. Fields in its events that this core doesn't know are kept as they are, in <code>instances.jsonl</code>, without being checked.</td>
+</tr>
+<tr>
+<td>A different major, such as <code>2.0.0</code> or <code>0.9.0</code></td>
+<td>Refused. The scan stops with exit code 1 before any file is read.</td>
+</tr>
+<tr>
+<td>Not a semver version, such as <code>1.4</code>, <code>v1.4.0</code> or <code>latest</code></td>
+<td>Refused, the same way.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>An adapter in a separate process is also refused when its <code>hello</code> doesn't match <code>message-hello.json</code>, such as one without <code>extensions</code>: the core can't tell which files to give it. Fields a <code>hello</code> has that the schema doesn't list are allowed, for adapters on a newer minor version.</p>
+<p>A refused adapter stops the whole scan rather than failing one repo, because every repo it scans would get numbers the core can't trust. A prerelease, such as <code>1.4.0-beta.1</code>, is compared by its major and minor like any other version.</p>
+<p>The messages:</p>
+<pre tabindex="0"><code class="language-text">The swiftui adapter was written for contract 2.1.0, and this version of the scanner implements contract 1.4.0. Their major versions differ, so its results can't be trusted. Upgrade the scanner, or use a version of the adapter written for contract 1.x.
+</code></pre>
+<pre tabindex="0"><code class="language-text">The test adapter's contract version, &quot;latest&quot;, isn't a version like 1.4.0, so it can't be checked. This version of the scanner implements contract 1.4.0.
+</code></pre>
+<pre tabindex="0"><code class="language-text">Warning: The test adapter was written for contract 1.99.0, newer than this version of the scanner's 1.4.0. It runs, and fields this version doesn't know are kept as they are. Upgrade the scanner to check them.
+</code></pre>
+<h2 id="adapters-in-a-separate-process">Adapters in a separate process</h2>
+<p>An adapter in a separate process gets exactly the calls an in-process adapter gets, as JSON lines on its stdin and stdout: a <code>collect</code> call for every file, every file's facts, then a <code>scanFile</code> call for every file, with the resolver's answers when it asks. The messages, their order and an example session are in <a href="contract.html#the-out-of-process-protocol">the adapter contract</a>. The core starts one process for each config entry, in the repo's root folder, and ends it with <code>done</code>.</p>
+<p>The core checks everything the adapter sends against the contract's schemas, which ship with the CLI:</p>
+<ul>
+<li>
+<p><strong>An invalid instance or diagnostic</strong> isn't counted. The rest of the file's results are, and each invalid one becomes an error in <code>diagnostics.jsonl</code> that names the file and what's wrong:</p>
+<pre tabindex="0"><code class="language-text">src/a.tsx: the test adapter sent an invalid instance, which isn't counted: /line must be at least 1.
+</code></pre>
+</li>
+<li>
+<p><strong>A message that breaks the protocol</strong> fails the repo: a line on stdout that isn't JSON, a message of a type an adapter doesn't send, a reply to a call the core didn't make, or a <code>resolve</code> sent outside <code>scanFile</code>.</p>
+</li>
+<li>
+<p><strong>A process that exits before <code>done</code></strong> fails the repo, with the last part of its stderr in the error.</p>
+</li>
+<li>
+<p><strong>A reply that takes more than 60 seconds</strong> fails the repo, and the process is stopped.</p>
+</li>
+<li>
+<p><strong>An <code>error</code> message</strong> fails the repo with the adapter's message, as an exception from an in-process adapter would.</p>
+</li>
+</ul>
+<p>A failed repo is reported as any other: <code>failed</code> in its <code>snapshot.json</code>, with the error, and the scan exits with code 2. The other repos are still scanned.</p>
+<h2 id="run-a-built-in-adapter-with-adapter-host">Run a built-in adapter with <code>adapter-host</code></h2>
+<p><code>adapter-host</code> serves one built-in adapter over the protocol. It's how the tests check that the five built-in adapters give the same results in and out of process, and a working adapter to compare yours with.</p>
+<p>It says <code>hello</code> as soon as it starts, then answers the core's calls. You can drive it by hand. In a folder with <code>src/A.tsx</code>:</p>
+<pre tabindex="0"><code class="language-tsx">import { Button } from '@failte/ds-react';
+
+export const A = () =&gt; &lt;Button variant=&quot;solid&quot; /&gt;;
+</code></pre>
+<p>send it the request, the facts, one call and <code>done</code>:</p>
+<pre tabindex="0"><code class="language-bash">printf '%s\n' \
+  '{&quot;type&quot;:&quot;request&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;context&quot;:{&quot;root&quot;:&quot;.&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;packages&quot;:[&quot;@failte/ds-react&quot;],&quot;options&quot;:{}}}' \
+  '{&quot;type&quot;:&quot;facts&quot;,&quot;facts&quot;:[]}' \
+  '{&quot;type&quot;:&quot;scanFile&quot;,&quot;id&quot;:1,&quot;file&quot;:{&quot;path&quot;:&quot;src/A.tsx&quot;,&quot;absolutePath&quot;:&quot;src/A.tsx&quot;}}' \
+  '{&quot;type&quot;:&quot;done&quot;}' \
+  | hydrometer adapter-host react
+</code></pre>
+<pre tabindex="0"><code class="language-text">{&quot;type&quot;:&quot;hello&quot;,&quot;name&quot;:&quot;react&quot;,&quot;version&quot;:&quot;0.0.0&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;extensions&quot;:[&quot;.js&quot;,&quot;.jsx&quot;,&quot;.mjs&quot;,&quot;.cjs&quot;,&quot;.ts&quot;,&quot;.tsx&quot;,&quot;.mts&quot;,&quot;.cts&quot;],&quot;collect&quot;:false}
+{&quot;type&quot;:&quot;scanned&quot;,&quot;id&quot;:1,&quot;instances&quot;:[{&quot;component&quot;:&quot;Button&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;src/A.tsx&quot;,&quot;line&quot;:3,&quot;column&quot;:24,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;variant&quot;:&quot;solid&quot;}}],&quot;diagnostics&quot;:[]}
+</code></pre>
+<p>When a file imports from another repo file, the adapter asks the core where it leads with <code>resolve</code>, and waits for <code>resolved</code>. By hand, you answer those yourself, so files that import only from packages are the easiest to try.</p>
+<p>Nothing but protocol messages goes to stdout. Errors go to stderr.</p>
+<h2 id="the---json-output">The <code>--json</code> output</h2>
+<pre tabindex="0"><code class="language-json">{
+  &quot;contractVersion&quot;: &quot;1.4.0&quot;,
+  &quot;adapters&quot;: [
+    {
+      &quot;name&quot;: &quot;react&quot;,
+      &quot;platform&quot;: &quot;react&quot;,
+      &quot;version&quot;: &quot;0.0.0&quot;,
+      &quot;contractVersion&quot;: &quot;1.4.0&quot;,
+      &quot;builtIn&quot;: true,
+      &quot;accepted&quot;: true
+    }
+  ]
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contractVersion</code></td>
+<td>The contract version the core implements.</td>
+</tr>
+<tr>
+<td><code>adapters[].name</code></td>
+<td>The adapter's name, as config entries name it in <code>adapter</code>.</td>
+</tr>
+<tr>
+<td><code>adapters[].platform</code></td>
+<td>The platform its instances belong to.</td>
+</tr>
+<tr>
+<td><code>adapters[].version</code></td>
+<td>The adapter's own version. A built-in adapter's is the CLI's.</td>
+</tr>
+<tr>
+<td><code>adapters[].contractVersion</code></td>
+<td>The contract version the adapter was written for.</td>
+</tr>
+<tr>
+<td><code>adapters[].builtIn</code></td>
+<td><code>true</code> for the adapters that ship with the CLI.</td>
+</tr>
+<tr>
+<td><code>adapters[].accepted</code></td>
+<td>Whether the core runs it. See <a href="#how-versions-are-checked">How versions are checked</a>.</td>
+</tr>
+<tr>
+<td><code>adapters[].message</code></td>
+<td>Why it's refused, or the warning it runs with. Left out when there's nothing to say.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="review-the-result">Review the result</h2>
+<ul>
+<li><strong>Every adapter you need is listed and accepted.</strong> After upgrading Hydrometer, run <code>hydrometer adapters</code> before an audit.</li>
+<li><strong>The contract version matches what your adapter says.</strong> An adapter author can compare <code>contractVersion</code> at the top with their adapter's <code>hello</code>.</li>
+<li><strong>A scan's <code>diagnostics.jsonl</code> has no <code>invalid instance</code> errors.</strong> Each one is a use of a component that wasn't counted.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<p><strong>Check the adapters in CI before an audit run:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer adapters --json &gt; adapters.json || { echo &quot;An adapter is refused&quot;; exit 1; }
+</code></pre>
+<p><strong>List the platforms that are accepted, with jq:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer adapters --json | jq -r '.adapters[] | select(.accepted) | .platform'
+</code></pre>
+<p><strong>Watch a built-in adapter's messages during a scan.</strong> This session was recorded by putting a small relay, which logs every line in both directions, between the core and <code>adapter-host</code>. Here is the Vue adapter scanning a <code>.vue</code> file that imports <code>FailteCard</code> from a barrel; <code>collect</code> runs on both files first, and the adapter asks the resolver twice while it reads <code>App.vue</code>:</p>
+<pre tabindex="0"><code class="language-text">adapter: {&quot;type&quot;:&quot;hello&quot;,&quot;name&quot;:&quot;vue&quot;,&quot;version&quot;:&quot;0.0.0&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;extensions&quot;:[&quot;.js&quot;,&quot;.jsx&quot;,&quot;.mjs&quot;,&quot;.cjs&quot;,&quot;.ts&quot;,&quot;.tsx&quot;,&quot;.mts&quot;,&quot;.cts&quot;,&quot;.vue&quot;],&quot;collect&quot;:true}
+core:    {&quot;type&quot;:&quot;request&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;context&quot;:{&quot;root&quot;:&quot;/repo&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;packages&quot;:[&quot;@failte/ds-vue&quot;],&quot;options&quot;:{},&quot;catalogNames&quot;:[],&quot;customElements&quot;:[]}}
+core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:1,&quot;file&quot;:{&quot;path&quot;:&quot;src/App.vue&quot;,&quot;absolutePath&quot;:&quot;/repo/src/App.vue&quot;}}
+adapter: {&quot;type&quot;:&quot;collected&quot;,&quot;id&quot;:1,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:2,&quot;file&quot;:{&quot;path&quot;:&quot;src/ui/index.ts&quot;,&quot;absolutePath&quot;:&quot;/repo/src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;collected&quot;,&quot;id&quot;:2,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;facts&quot;,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;scanFile&quot;,&quot;id&quot;:3,&quot;file&quot;:{&quot;path&quot;:&quot;src/App.vue&quot;,&quot;absolutePath&quot;:&quot;/repo/src/App.vue&quot;}}
+adapter: {&quot;type&quot;:&quot;resolve&quot;,&quot;id&quot;:1,&quot;call&quot;:&quot;import&quot;,&quot;fromFile&quot;:&quot;src/App.vue&quot;,&quot;specifier&quot;:&quot;./ui&quot;}
+core:    {&quot;type&quot;:&quot;resolved&quot;,&quot;id&quot;:1,&quot;result&quot;:{&quot;kind&quot;:&quot;file&quot;,&quot;file&quot;:&quot;src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;resolve&quot;,&quot;id&quot;:2,&quot;call&quot;:&quot;export&quot;,&quot;file&quot;:&quot;src/ui/index.ts&quot;,&quot;name&quot;:&quot;FailteCard&quot;}
+core:    {&quot;type&quot;:&quot;resolved&quot;,&quot;id&quot;:2,&quot;result&quot;:{&quot;kind&quot;:&quot;package&quot;,&quot;package&quot;:&quot;@failte/ds-vue&quot;,&quot;subpath&quot;:&quot;&quot;,&quot;name&quot;:&quot;FtCard&quot;,&quot;via&quot;:[&quot;src/ui/index.ts&quot;]}}
+adapter: {&quot;type&quot;:&quot;scanned&quot;,&quot;id&quot;:3,&quot;instances&quot;:[{&quot;component&quot;:&quot;FtCard&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;src/App.vue&quot;,&quot;line&quot;:6,&quot;column&quot;:3,&quot;syntax&quot;:&quot;template&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Plans&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;src/ui/index.ts&quot;],&quot;case&quot;:&quot;pascal&quot;}],&quot;diagnostics&quot;:[]}
+core:    {&quot;type&quot;:&quot;scanFile&quot;,&quot;id&quot;:4,&quot;file&quot;:{&quot;path&quot;:&quot;src/ui/index.ts&quot;,&quot;absolutePath&quot;:&quot;/repo/src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;scanned&quot;,&quot;id&quot;:4,&quot;instances&quot;:[],&quot;diagnostics&quot;:[]}
+core:    {&quot;type&quot;:&quot;done&quot;}
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>The &lt;adapter&gt; adapter was written for contract 2.1.0, and this version of the scanner implements contract 1.4.0. Their major versions differ, ...</code></strong> The adapter and the core disagree on what an event is. Use a version of the adapter written for the core's major version, or upgrade Hydrometer when the adapter is newer. Nothing was scanned.</p>
+<p><strong><code>The &lt;adapter&gt; adapter's contract version, &quot;...&quot;, isn't a version like 1.4.0, so it can't be checked.</code></strong> The adapter's <code>contractVersion</code> must be a full semver version, <code>MAJOR.MINOR.PATCH</code>, without a leading <code>v</code>.</p>
+<p><strong><code>The &lt;adapter&gt; adapter sent an invalid hello, so it can't be run: must have extensions.</code></strong> The adapter's first message is missing a field, or has one of the wrong type; the text after the colon says which. See <a href="contract.html#the-out-of-process-protocol">the protocol</a> for what <code>hello</code> holds. Nothing was scanned.</p>
+<p><strong><code>Warning: The &lt;adapter&gt; adapter was written for contract 1.x.0, newer than this version of the scanner's ...</code></strong> The scan ran. The adapter may report fields this core doesn't check, which are kept in <code>instances.jsonl</code>, so those lines may not match this version's <code>instance.json</code> schema. Upgrade Hydrometer to check them.</p>
+<p><strong><code>&lt;file&gt;: the &lt;adapter&gt; adapter sent an invalid instance, which isn't counted: ...</code></strong> The adapter reported a use of a component that doesn't match <a href="contract.html#instance">the instance schema</a>; the text after the colon says which field. The rest of the file was counted. For an adapter you maintain, check the event against the schema; see <a href="contract.html#troubleshooting">the contract's troubleshooting</a>.</p>
+<p><strong><code>The &lt;adapter&gt; adapter exited with code 3 before it finished. Its stderr: ...</code></strong> The adapter's process crashed. Its stderr, after the message, says why. The repo is marked failed.</p>
+<p><strong><code>The &lt;adapter&gt; adapter didn't answer scanFile for &lt;file&gt; within 60 seconds.</code></strong> The adapter hung, or took too long on one file. The repo is marked failed. Try the file on its own with the adapter's own tools.</p>
+<p><strong><code>The &lt;adapter&gt; adapter wrote a line that isn't JSON to stdout: ... Only protocol messages may go to stdout; logs belong on stderr.</code></strong> The adapter printed a log line to stdout, where the core reads messages. Send logs to stderr.</p>
+<p><strong><code>The &lt;adapter&gt; adapter failed on &lt;file&gt;: ...</code></strong> The adapter answered a call with an <code>error</code> message. Its message follows.</p>
+<p><strong><code>Couldn't start the &lt;adapter&gt; adapter: &lt;program&gt; wasn't found.</code></strong> The adapter's program isn't installed or isn't on <code>PATH</code>.</p>
+<p><strong><code>The core closed stdin without sending done.</code></strong> From <code>adapter-host</code>: whatever was sending it messages stopped before <code>done</code>. When you drive it by hand, end with <code>{&quot;type&quot;:&quot;done&quot;}</code>.</p>
+<p><strong><code>There's no built-in adapter named &lt;name&gt;.</code></strong> <code>adapter-host</code> serves only the built-in adapters: <code>react</code>, <code>react-native</code>, <code>vue</code>, <code>angular</code> and <code>web-components</code>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

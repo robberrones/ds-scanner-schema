@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>How Hydrometer reads JavaScript and TypeScript · Hydrometer</title>
+<meta name="description" content="Hydrometer reads a repo's JavaScript and TypeScript with one parser, the TypeScript 6.0.3 parser bundled inside the CLI. Every built-in adapter and the component catalog read code with it, so a file is read the same way whichever platform it belongs to. Nothing is installed alongside it: the CLI has no runtime dependencies.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/parsing.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html" aria-current="page">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="how-hydrometer-reads-javascript-and-typescript">How Hydrometer reads JavaScript and TypeScript</h1>
+<p>Hydrometer reads a repo's JavaScript and TypeScript with one parser, the TypeScript 6.0.3 parser bundled inside the CLI. Every built-in adapter and the component catalog read code with it, so a file is read the same way whichever platform it belongs to. Nothing is installed alongside it: the CLI has no runtime dependencies.</p>
+<p>This page is for consultants reading scan results and for engineers wondering why a file was read the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#which-files-are-read">Which files are read</a></li>
+<li><a href="#files-with-syntax-errors">Files with syntax errors</a></li>
+<li><a href="#files-that-cant-be-read">Files that can't be read</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Code is read, never run.</strong> The parser builds a tree of each file's text. It doesn't type-check, run the code, or need the repo to compile. It doesn't need the repo's own TypeScript version either, though syntax newer than the bundled parser is reported as an error; see <a href="#real-errors-and-newer-syntax">Real errors, and newer syntax</a>.</li>
+<li><strong>Nothing to configure.</strong> There are no parser options. Which folders are read is set by each entry's <code>paths</code> and by <code>scan.ignore</code>; see <a href="scan.html#files-left-out">Files left out</a>.</li>
+<li><strong>Vue files</strong> are read with Vue's own template parser and this parser together; see <a href="vue-parsing.html">How Hydrometer reads Vue files</a>.</li>
+<li><strong>Angular templates</strong> are read with the HTML parser from Angular's compiler; see <a href="angular-parsing.html">How Hydrometer reads Angular templates</a>.</li>
+<li><strong>HTML files and Lit <code>html</code> templates</strong> are read with the same HTML parser, as plain HTML; see <a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a>.</li>
+<li><strong>Adapters written in other languages</strong> bring their own parser and follow the same rules for syntax errors and unreadable files.</li>
+</ul>
+<blockquote>
+<p><strong>Status:</strong> <a href="catalog.html"><code>hydrometer init</code></a> reads design system packages with the parser, and <a href="scan.html"><code>hydrometer scan</code></a> counts components on every platform with it; see <a href="react.html">Count React components</a>, <a href="react-native.html">Count React Native components</a>, <a href="vue.html">Count Vue components</a>, <a href="angular.html">Count Angular components</a> and <a href="web-components.html">Count web components</a>.</p>
+</blockquote>
+<h2 id="which-files-are-read">Which files are read</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Read as</th>
+<th>JSX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.js</code>, <code>.mjs</code>, <code>.cjs</code></td>
+<td>JavaScript</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>.jsx</code></td>
+<td>JavaScript</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>.ts</code>, <code>.mts</code>, <code>.cts</code></td>
+<td>TypeScript</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>.tsx</code></td>
+<td>TypeScript</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>.d.ts</code>, <code>.d.mts</code>, <code>.d.cts</code></td>
+<td>TypeScript declarations</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>JSX is read in every JavaScript file, as bundlers such as Vite and webpack do, so older React apps with JSX in <code>.js</code> files are read in full.</p>
+<p>In a <code>.ts</code> file, <code>&lt;Button /&gt;</code> is a syntax error, because TypeScript reads <code>&lt;</code> there as the start of a cast such as <code>&lt;any&gt;value</code>. TypeScript itself rejects JSX in <code>.ts</code> files, so this only happens in a file that wouldn't build.</p>
+<p>Which extensions an adapter reads is up to the adapter. The React adapter, for example, reads all of these except declarations, because declarations describe components and never use them. The catalog reads declarations to find what a design system package exports.</p>
+<h2 id="files-with-syntax-errors">Files with syntax errors</h2>
+<p><strong>A syntax error never drops a file.</strong> The parser recovers from the error and keeps reading, and the components after the error are almost always still found. A file with errors is read and its instances are counted.</p>
+<p>In committed code, a syntax error usually means one of these, not broken code. The team's own build would fail on broken code.</p>
+<ul>
+<li><strong>Syntax the parser doesn't know:</strong> Flow types such as <code>{| a: string |}</code>, or a Babel plugin such as the pipeline operator <code>x |&gt; f</code>.</li>
+<li><strong>A file that isn't really JavaScript:</strong> a template with placeholders such as <code>{{ CONFIG }}</code>.</li>
+<li><strong>Work in progress:</strong> a local folder scanned with unsaved or half-finished changes, or leftover git merge markers (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>).</li>
+</ul>
+<p>Hydrometer's tests check that every component after each of those errors is still found. The same goes for a missing <code>}</code>, a stray character, an unclosed string, and a tag left open, such as <code>&lt;Card&gt;</code> with no <code>&lt;/Card&gt;</code>.</p>
+<p><strong>What can be off.</strong> Near the error, the parser can only guess what was meant. After a tag left open, such as <code>&lt;Card&gt;</code> with no <code>&lt;/Card&gt;</code>, the rest of the file can be read as that tag's children: components there are still found with the right file, line, props and source, but a <code>createElement</code> call or a local component declared there can be missed. A prop next to a stray character may be missing. In a merge conflict, only the first side, above <code>=======</code>, is read. So:</p>
+<ul>
+<li>
+<p>Every instance from a file with syntax errors has <code>&quot;recovered&quot;: true</code> in <code>instances.jsonl</code>. They're counted in every total; the flag says they're less certain.</p>
+</li>
+<li>
+<p>The file gets one warning in <code>diagnostics.jsonl</code>, at its earliest error:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/legacy.js:3:19: Expression expected. (2 syntax errors). Instances in this file are counted but may be incomplete.&quot;,&quot;file&quot;:&quot;apps/web/src/legacy.js&quot;,&quot;line&quot;:3,&quot;column&quot;:19}
+</code></pre>
+</li>
+<li>
+<p>Each entry's line in the terminal adds its recovered instances and files with syntax errors, as in <code>react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors)</code>, and <code>snapshot.json</code> gives them in <code>notCounted</code>; see <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>. Then the terminal prints one line for the repo, not one per file: <code>3 files have syntax errors; see diagnostics.jsonl.</code>, and one for markup problems: <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, it adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></p>
+</li>
+<li>
+<p>None of this changes the exit code.</p>
+</li>
+</ul>
+<p>Lines and columns count from 1, as editors do. A byte order mark at the start of a file isn't counted.</p>
+<h3 id="real-errors-and-newer-syntax">Real errors, and newer syntax</h3>
+<p>A syntax error Hydrometer reports is one TypeScript's own parser reports: the parser is TypeScript's, not a copy. Type errors aren't syntax errors and are never reported. The same goes for Vue's and Angular's templates, read with their own parsers.</p>
+<p>Markup the framework accepts but that is likely not what was meant, such as an Angular element without its end tag or any broken HTML, which browsers accept, isn't a syntax error. It gets its own warning, ending <code>This isn't a syntax error, but instances in this file may be misread.</code>, and is counted under <code>markupProblemFiles</code>, not <code>syntaxErrorFiles</code>. See <a href="vue-parsing.html#markup-problems">Markup problems</a> for Vue, <a href="angular-parsing.html#files-with-syntax-errors">Files with syntax errors</a> for Angular and <a href="web-components-parsing.html#files-with-syntax-errors">Files with syntax errors</a> for HTML and Lit.</p>
+<p>The parser is TypeScript 6.0.3. Syntax added to TypeScript or JavaScript after it is reported as an error, even though the repo's own TypeScript builds it. If the first warnings point at syntax that's new, that's the cause: the instances are still counted, marked <code>recovered</code>.</p>
+<p>The samples' syntax errors are there on purpose, to check recovery, and each is also a real error. A test parses every sample app file with TypeScript, Vue's and Angular's own parsers, separately from Hydrometer, and checks that the files they reject are exactly the files marked <code>recovered=true</code> and the files Hydrometer reports.</p>
+<h2 id="files-that-cant-be-read">Files that can't be read</h2>
+<p>Only a file that can't be read at all is skipped. The reasons are:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>permission denied</code></td>
+<td>The account running the scan can't read the file.</td>
+</tr>
+<tr>
+<td><code>not UTF-8 text</code></td>
+<td>The file isn't UTF-8, for example a UTF-16 file saved by some Windows editors, or a binary file with a <code>.js</code> name.</td>
+</tr>
+<tr>
+<td><code>the file does not exist</code></td>
+<td>The file was removed while the scan ran.</td>
+</tr>
+<tr>
+<td><code>it is a folder</code></td>
+<td>A folder's name ends in one of the extensions above, such as <code>vendor.js/</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each skipped file gets a warning in <code>diagnostics.jsonl</code> with its <code>file</code> and the reason, and the scan goes on:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/legacy.js: not UTF-8 text, so it was skipped.&quot;,&quot;file&quot;:&quot;apps/web/src/legacy.js&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;}
+</code></pre>
+<p>The terminal sums them up in one line per repo, such as <code>2 files couldn't be read; see diagnostics.jsonl.</code> The exit code doesn't change.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>A Flow codebase.</strong> Most files in a repo start with <code>// @flow</code> and use exact object types. Every file with Flow-only syntax has errors, but its components are still counted, marked <code>&quot;recovered&quot;: true</code>. Because a quarter or more of the files have errors, the terminal adds the hint about unsupported syntax, which tells you the counts are complete but less certain than usual.</p>
+<p><strong>A merge left half done.</strong> One file still has <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines. The components above <code>=======</code> are counted, the ones between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> aren't, and the rest of the file is read as usual. The file's warning points at the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> line. Fix the merge and scan again for exact counts.</p>
+<p><strong>JSX in a <code>.ts</code> file.</strong> <code>export const A = () =&gt; &lt;Button /&gt;;</code> in <code>a.ts</code> has syntax errors, and <code>Button</code> isn't found. Rename the file to <code>.tsx</code>, which the project would need anyway for TypeScript to build it.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>A file's components are missing.</strong> Check that its extension is in <a href="#which-files-are-read">Which files are read</a> and that the adapter reads it. Then check that it isn't left out by <code>scan.ignore</code>; see <a href="scan.html#files-left-out">Files left out</a>.</p>
+<p><strong>Many files have syntax errors.</strong> Look at the first few warnings in <code>diagnostics.jsonl</code>. If they point at type annotations or unusual operators, the repo uses Flow or a Babel plugin. The counts include those files, so treat recovered instances as close but not exact.</p>
+<p><strong><code>not UTF-8 text</code>.</strong> Re-save the file as UTF-8 in your editor. If it's a generated or binary file, add it to <code>scan.ignore</code>.</p>
+<p><strong><code>permission denied</code>.</strong> Run the scan as an account that can read the repo, or check the file's permissions with <code>ls -l</code>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Write an adapter against the contract · Hydrometer</title>
+<meta name="description" content="An adapter reads one platform's code and reports what it finds: each component use as an instance, each design system component's props as a definition, and anything worth knowing as a diagnostic. The contract defines those events as JSON Schemas, so an adapter can be written in any language, and checked, without reading the core's code. Adapters that run in process get TypeScript types for the calls the core makes; adapters in a separate process get the same calls as JSON lines, through the out-of-process protocol.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/contract.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html" aria-current="page">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="write-an-adapter-against-the-contract">Write an adapter against the contract</h1>
+<p>An adapter reads one platform's code and reports what it finds: each component use as an <code>instance</code>, each design system component's props as a <code>definition</code>, and anything worth knowing as a <code>diagnostic</code>. The contract defines those events as JSON Schemas, so an adapter can be written in any language, and checked, without reading the core's code. Adapters that run in process get TypeScript types for the calls the core makes; adapters in a separate process get the same calls as JSON lines, through <a href="#the-out-of-process-protocol">the out-of-process protocol</a>.</p>
+<p>The contract lives in <code>packages/contract</code>. This page is for adapter authors, and for anyone reading <code>instances.jsonl</code> or <code>diagnostics.jsonl</code>. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#the-schemas">The schemas</a></li>
+<li><a href="#instance">Instance</a></li>
+<li><a href="#a-line-of-instancesjsonl">A line of <code>instances.jsonl</code></a></li>
+<li><a href="#definition">Definition</a></li>
+<li><a href="#diagnostic">Diagnostic</a></li>
+<li><a href="#how-the-core-runs-an-adapter">How the core runs an adapter</a></li>
+<li><a href="#the-resolver">The resolver</a></li>
+<li><a href="#the-out-of-process-protocol">The out-of-process protocol</a></li>
+<li><a href="#conformance">Conformance</a></li>
+<li><a href="#versions">Versions</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Read the code, never run it.</strong> Adapters build what they report from the files' text. The built-in JavaScript adapters use the shared parser described in <a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a>.</li>
+<li><strong>Know the config.</strong> An adapter works on one config entry under <code>platforms</code> at a time, with that entry's <code>packages</code> and options. See <a href="config.html#every-config-key">Every config key</a>.</li>
+<li><strong>A JSON Schema validator</strong> for checking your events, such as Ajv for JavaScript. The schemas use JSON Schema 2020-12.</li>
+</ul>
+<blockquote>
+<p><strong>Status:</strong> The contract is in place, and all five built-in adapters use it. The core checks every adapter's contract version, and can run an adapter in a separate process over <a href="#the-out-of-process-protocol">the out-of-process protocol</a>; <code>hydrometer adapter-host</code> serves the built-in adapters that way. A config can't yet name an adapter that isn't built in: that's US-59. See <a href="adapters.html">List and check adapters</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Open the instance schema, <code>packages/contract/schema/v1/instance.json</code>. Every field has a description.</p>
+</li>
+<li>
+<p>Write one instance by hand for a component use in your platform. This is <code>&lt;Button variant=&quot;solid&quot;&gt;</code> on line 19 of <code>samples/apps/web-react/src/App.tsx</code>, as the React adapter will report it:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Button&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/App.tsx&quot;,&quot;line&quot;:19,&quot;column&quot;:9,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;variant&quot;:&quot;solid&quot;}}
+</code></pre>
+</li>
+<li>
+<p>Check it against the schema. With Ajv:</p>
+<pre tabindex="0"><code class="language-js">import { Ajv2020 } from 'ajv/dist/2020.js';
+const ajv = new Ajv2020({ allowUnionTypes: true });
+const validate = ajv.compile(instanceSchema);
+validate(instance) || console.log(validate.errors);
+</code></pre>
+</li>
+<li>
+<p>For an adapter that runs in process, implement the <code>Adapter</code> type from <code>packages/contract/index.d.ts</code>. See <a href="#how-the-core-runs-an-adapter">How the core runs an adapter</a>. For one in a separate process, in any language, read and write the messages in <a href="#the-out-of-process-protocol">The out-of-process protocol</a>, and compare yours with <code>hydrometer adapter-host</code>.</p>
+</li>
+</ol>
+<h2 id="the-schemas">The schemas</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Schema</th>
+<th>What it describes</th>
+<th><code>$id</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>instance.json</code></td>
+<td>One component use, as an adapter reports it.</td>
+<td><code>https://robberrones.github.io/ds-scanner-schema/contract/v1/instance.json</code></td>
+</tr>
+<tr>
+<td><code>instances-line.json</code></td>
+<td>A line of <code>instances.jsonl</code>: an instance with <code>repo</code> and <code>commit</code>.</td>
+<td><code>…/contract/v1/instances-line.json</code></td>
+</tr>
+<tr>
+<td><code>definition.json</code></td>
+<td>A design system component's props, defaults and deprecations.</td>
+<td><code>…/contract/v1/definition.json</code></td>
+</tr>
+<tr>
+<td><code>diagnostic.json</code></td>
+<td>A line of <code>diagnostics.jsonl</code>.</td>
+<td><code>…/contract/v1/diagnostic.json</code></td>
+</tr>
+<tr>
+<td><code>snapshot.json</code></td>
+<td>A repo's <code>snapshot.json</code>: what one scan found in it.</td>
+<td><code>…/contract/v1/snapshot.json</code></td>
+</tr>
+<tr>
+<td><code>summary.json</code></td>
+<td>A scan's <code>summary.json</code>, across its repos. Also holds the definitions <code>snapshot.json</code> shares with it.</td>
+<td><code>…/contract/v1/summary.json</code></td>
+</tr>
+<tr>
+<td><code>scan-output.json</code></td>
+<td>What <code>scan --json</code> prints: <code>summary</code> and every repo's snapshot in <code>repos</code>.</td>
+<td><code>…/contract/v1/scan-output.json</code></td>
+</tr>
+<tr>
+<td><code>message-*.json</code></td>
+<td>Each message of <a href="#the-out-of-process-protocol">the out-of-process protocol</a>, such as <code>message-hello.json</code>.</td>
+<td><code>…/contract/v1/message-hello.json</code></td>
+</tr>
+<tr>
+<td><code>message.json</code></td>
+<td>Any message of the protocol.</td>
+<td><code>…/contract/v1/message.json</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The schemas are published at their <code>$id</code> URLs when they change on <code>main</code>, next to the config schema. The URLs contain no product name, so they keep working if the product is renamed.</p>
+<p>All of them reject keys they don't list, so a misspelled field fails validation instead of being dropped.</p>
+<h3 id="result-files">Result files</h3>
+<p><code>snapshot.json</code> and <code>summary.json</code> aren't events adapters emit: the core writes them from the events, for reports, dashboards and scripts. They have their own format version, <code>schemaVersion</code>, at the top of each file: <code>1.1</code> today, which added <code>pathInRepo</code> to <code>snapshot.json</code>. A new field raises its minor; a reader written for <code>1.0</code> can read any <code>1.x</code> by ignoring fields it doesn't know. Every field is described in <a href="scan.html#snapshotjson">the scan guide</a>. A snapshot for a failed repo must have <code>error</code>, and one for a repo that didn't fail mustn't.</p>
+<h2 id="instance">Instance</h2>
+<p>One use of a component in a file. These fields are always present:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component</code></td>
+<td>The component, named by its export (<code>Card</code>, not the local alias <code>FailteCard</code>), or its tag (<code>failte-badge</code>). Subcomponents in full (<code>Modal.Header</code>). <code>null</code> when <code>source</code> is <code>unresolved</code>, and only then.</td>
+</tr>
+<tr>
+<td><code>entry</code></td>
+<td>The config entry under <code>platforms</code> the file belongs to.</td>
+</tr>
+<tr>
+<td><code>adapter</code></td>
+<td>The adapter that found it, such as <code>react</code>.</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td>The component's platform: <code>react</code>, <code>react-native</code>, <code>vue</code>, <code>angular</code> or <code>web-components</code>. Usually the entry's, but a web component tag in a React file has <code>web-components</code>.</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>ds</code> (a package in the entry's <code>packages</code>), <code>local</code> (declared in the repo), <code>third-party</code> (any other package) or <code>unresolved</code> (can't be known without running the code). A platform's own components, such as HTML elements or React Native's <code>View</code>, aren't instances.</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>Relative to the repo root, with forward slashes.</td>
+</tr>
+<tr>
+<td><code>line</code>, <code>column</code></td>
+<td>1-based, at the <code>&lt;</code> of a tag or the start of a call.</td>
+</tr>
+<tr>
+<td><code>syntax</code></td>
+<td><code>jsx</code>, <code>createElement</code>, <code>h</code> (a Vue render function), <code>template</code> (a Vue or Angular template) or <code>html</code> (an HTML file or a Lit <code>html</code> template).</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>The props as written. See below.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>These fields are present only when they apply:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alias</code></td>
+<td>The name used in the file, when it differs from <code>component</code>.</td>
+<td><code>&quot;DSButton&quot;</code> for <code>import { Button as DSButton }</code></td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>For a subcomponent, the component it belongs to.</td>
+<td><code>&quot;Modal&quot;</code> for <code>Modal.Header</code></td>
+</tr>
+<tr>
+<td><code>via</code></td>
+<td>The repo files the import passed through, in order.</td>
+<td><code>[&quot;apps/web-react/src/ui/index.ts&quot;]</code> for a barrel</td>
+</tr>
+<tr>
+<td><code>wraps</code></td>
+<td>For a local component whose root element is a design system component, that component.</td>
+<td><code>&quot;Button&quot;</code> for <code>PrimaryButton</code></td>
+</tr>
+<tr>
+<td><code>filePlatform</code></td>
+<td>The platform in a React Native file name: <code>ios</code>, <code>android</code>, <code>native</code> or <code>web</code>.</td>
+<td><code>&quot;ios&quot;</code> in <code>Profile.ios.tsx</code></td>
+</tr>
+<tr>
+<td><code>registered</code></td>
+<td>How a Vue component was registered when it isn't imported: <code>global</code> or <code>components-option</code>.</td>
+<td><code>&quot;global&quot;</code></td>
+</tr>
+<tr>
+<td><code>case</code></td>
+<td>How a Vue template tag is written: <code>kebab</code> or <code>pascal</code>.</td>
+<td><code>&quot;kebab&quot;</code> for <code>&lt;failte-modal&gt;</code></td>
+</tr>
+<tr>
+<td><code>defaultProps</code></td>
+<td>Props set to the value the component already defaults to. The core fills it from definitions; adapters leave it out.</td>
+<td><code>[&quot;variant&quot;]</code></td>
+</tr>
+<tr>
+<td><code>deprecatedProps</code></td>
+<td>Props the component marks deprecated. Filled by the core, like <code>defaultProps</code>.</td>
+<td><code>[&quot;kind&quot;]</code></td>
+</tr>
+<tr>
+<td><code>recovered</code></td>
+<td><code>true</code> when the file has syntax errors, or markup problems the framework accepts but that may be misread, so the instance may be incomplete. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Props.</strong> Each prop or attribute by name:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>In <code>props</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>variant=&quot;solid&quot;</code>, <code>size={2}</code>, <code>disabled={false}</code>, <code>icon={null}</code></td>
+<td><code>&quot;variant&quot;: &quot;solid&quot;</code>, <code>&quot;size&quot;: 2</code>, <code>&quot;disabled&quot;: false</code>, <code>&quot;icon&quot;: null</code></td>
+</tr>
+<tr>
+<td><code>disabled</code> (shorthand)</td>
+<td><code>&quot;disabled&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>onClick={() =&gt; go()}</code>, or any other expression</td>
+<td><code>&quot;onClick&quot;: {&quot;expression&quot;: true}</code>. The source text is never stored.</td>
+</tr>
+<tr>
+<td><code>{...props}</code></td>
+<td><code>&quot;...&quot;: true</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Children are not props.</p>
+<h2 id="a-line-of-instancesjsonl">A line of <code>instances.jsonl</code></h2>
+<p>Each line is an instance with two fields the core adds, so lines from several repos can be combined into one file without losing where each came from:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>repo</code></td>
+<td>The repo's name, as in its results folder.</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>The full commit hash that was scanned, or <code>null</code> when the repo isn't in git.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="definition">Definition</h2>
+<p>A design system component's props, as an adapter's <code>definitions</code> call reads them from the package's source, type declarations or Custom Elements Manifest. <code>init</code> writes them to <code>ds-definitions.json</code>, and scans read that file; see <a href="definitions.html">Read design system definitions</a>:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Alert&quot;,&quot;package&quot;:&quot;@failte/ds-react&quot;,&quot;props&quot;:[{&quot;name&quot;:&quot;tone&quot;,&quot;default&quot;:&quot;info&quot;},{&quot;name&quot;:&quot;kind&quot;,&quot;deprecated&quot;:&quot;Use tone.&quot;}]}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component</code></td>
+<td>Named as in an instance.</td>
+</tr>
+<tr>
+<td><code>package</code></td>
+<td>The package that exports it.</td>
+</tr>
+<tr>
+<td><code>props</code></td>
+<td>Each prop's <code>name</code>, with its <code>default</code> when it is a literal, and <code>deprecated</code> with the deprecation message (empty when there is none) when it is deprecated.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The core compares each instance's props with its component's definition to fill <code>defaultProps</code> and <code>deprecatedProps</code>, so every platform applies the same rule.</p>
+<h2 id="diagnostic">Diagnostic</h2>
+<p>A line of <code>diagnostics.jsonl</code>. Scans write these today, for example:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;Not in a git repo, so the commit is unknown.&quot;}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>level</code></td>
+<td><code>error</code> or <code>warning</code>.</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>A sentence for people. When it's about a place in a file, it starts with <code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: </code>.</td>
+</tr>
+<tr>
+<td><code>file</code>, <code>line</code>, <code>column</code></td>
+<td>Where, when it's about a place in a file. A <code>line</code> needs a <code>file</code>, and a <code>column</code> needs a <code>line</code>.</td>
+</tr>
+<tr>
+<td><code>entry</code>, <code>adapter</code></td>
+<td>The config entry and the adapter, when an adapter reported it.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The messages scans write are listed in <a href="scan.html#diagnosticsjsonl"><code>diagnostics.jsonl</code></a>.</p>
+<h2 id="how-the-core-runs-an-adapter">How the core runs an adapter</h2>
+<p>An in-process adapter implements <code>Adapter</code> from <code>index.d.ts</code>:</p>
+<pre tabindex="0"><code class="language-ts">interface Adapter {
+  name: string;
+  contractVersion: string;          // '1.4.0'
+  extensions: readonly string[];    // ['.tsx', '.ts', ...]
+  collect?(file: AdapterFile, context: EntryContext): JsonValue[] | Promise&lt;JsonValue[]&gt;;
+  scanFile(file: AdapterFile, context: ScanContext): FileResult | Promise&lt;FileResult&gt;;
+  definitions?(request: DefinitionRequest): Definition[] | Promise&lt;Definition[]&gt;;
+}
+</code></pre>
+<p>For each config entry, the core:</p>
+<ol>
+<li>Calls <code>collect</code> on every file, if the adapter has it. <code>collect</code> returns facts other files need, such as Vue components registered globally in <code>main.ts</code>. Facts are plain JSON, so they can cross worker threads and processes.</li>
+<li>Sorts the facts by file.</li>
+<li>Calls <code>scanFile</code> on each file, one at a time, with every file's facts in <code>context.facts</code> and a <a href="#the-resolver">resolver</a> in <code>context.resolver</code>. <code>scanFile</code> returns the file's instances and diagnostics.</li>
+<li>Sorts the instances and diagnostics by file, line and column.</li>
+</ol>
+<p>Each file is given as <code>path</code> (relative to the repo root, the instances' <code>file</code>) and <code>absolutePath</code> (for reading it). The context has the repo <code>root</code>, the <code>entry</code>, <code>adapter</code> and <code>platform</code>, the entry's <code>packages</code>, the entry's config as <code>options</code>, <code>catalogNames</code>: the names the catalog gives the entry's design system components, such as <code>ftng-card</code>, empty when there's no catalog, and <code>customElements</code>: the design system tags of every web component entry, from their manifests and the catalog. An adapter for a framework whose templates can hold custom elements leaves a tag in <code>customElements</code> to the Web Components adapter when it can't match it to a component of its own, as Vue and Angular do.</p>
+<p><strong>Definitions.</strong> <code>definitions</code> isn't part of a scan. <code>init</code> calls it once for each design system package of an entry the adapter counts, with the components it found among the package's exports:</p>
+<pre tabindex="0"><code class="language-ts">interface DefinitionRequest {
+  package: string;                  // '@failte/ds-react'
+  components: ComponentToRead[];
+}
+interface ComponentToRead {
+  component: string;                // 'Button', 'Modal.Header', 'ftng-button', 'failte-card'
+  file: string;                     // absolute path of the declaring file, or of a web component's manifest
+  declaration: string;              // its name in that file: 'Button', 'default', or a web component's tag
+}
+</code></pre>
+<p>It returns a <code>definition</code> for each component it could read, and leaves out the rest; <code>init</code> notes those under <strong>Check:</strong>. It must not run the package's code. Added in contract 1.1.0, so an adapter without it still works: its packages simply have no definitions.</p>
+<p><strong>One rule:</strong> neither call may depend on the order files come in, or on anything kept between calls. Everything an adapter knows about other files comes from facts and the resolver. That is what lets the core spread files across worker threads (US-15) without changing any adapter, and the tests check it: a test adapter scanned in all 24 orders of four files gives the same results every time.</p>
+<h2 id="the-resolver">The resolver</h2>
+<p>The core answers questions about other files, so adapters don't each reimplement module resolution:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Answers</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resolveImport(fromFile, specifier)</code></td>
+<td>Where an import leads: <code>{kind: &quot;file&quot;, file}</code> in the repo, or <code>{kind: &quot;package&quot;, package, subpath}</code>. Follows <code>tsconfig.json</code> and <code>jsconfig.json</code> paths. <code>undefined</code> when it can't be found.</td>
+<td><code>('src/App.tsx', './ui')</code> gives <code>{kind: &quot;file&quot;, file: &quot;src/ui/index.ts&quot;}</code></td>
+</tr>
+<tr>
+<td><code>resolveExport(file, name)</code></td>
+<td>Where a name a repo file exports is declared, after following re-exports: in a repo file or a package, with the name there and the files passed through as <code>via</code>. <code>undefined</code> when the file doesn't export it.</td>
+<td><code>('src/ui/index.ts', 'FailteCard')</code> gives <code>{kind: &quot;package&quot;, package: &quot;@failte/ds-react&quot;, subpath: &quot;&quot;, name: &quot;Card&quot;, via: [&quot;src/ui/index.ts&quot;]}</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>subpath</code> is <code>&quot;&quot;</code> for a package's root and <code>button</code> for <code>@failte/ds-react/button</code>. <code>via</code> is empty when the file declares the name itself, and becomes the instance's <code>via</code>.</p>
+<p>How the resolver decides where an import leads:</p>
+<ul>
+<li><strong><code>node_modules</code> is never read.</strong> A package is known by its import alone, so results are the same whether or not a repo's dependencies are installed.</li>
+<li><strong>The entry's own <code>packages</code> are always packages,</strong> even when their source is in the repo and a path alias or workspace would lead there.</li>
+<li><strong>A workspace package,</strong> one whose <code>package.json</code> is in the repo, leads to its source: its <code>source</code> field, then <code>exports</code>, <code>module</code>, <code>main</code> and <code>types</code>, then an <code>index</code> file in the package or its <code>src</code> folder. When none of those is in the repo, it leads to the package's <code>package.json</code>, so it still counts as the repo's own.</li>
+<li><strong>Platform files:</strong> in React Native entries, an import that finds no file also tries <code>.ios</code>, <code>.android</code>, <code>.native</code> and <code>.web</code>, in that order, so <code>./Profile</code> finds <code>Profile.ios.tsx</code>. A plain <code>Profile.tsx</code> wins.</li>
+<li><strong>Path aliases</strong> come from the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the importing file, including what it <code>extends</code> within the repo: <code>paths</code> first, then <code>baseUrl</code>.</li>
+<li><strong>Default exports</strong> are named by what they declare: <code>export default function Card()</code> and <code>export default Card</code> give <code>Card</code>. Only an anonymous default export, such as <code>export default () =&gt; null</code>, gives <code>default</code>.</li>
+</ul>
+<h2 id="the-out-of-process-protocol">The out-of-process protocol</h2>
+<p>An adapter in a separate process, written in any language, gets the same calls as one in process, as JSON messages: one object per line, read from stdin and written to stdout. stdout carries nothing else, so logs belong on stderr. Each message has a <code>type</code>, and <code>message.json</code> accepts any of them; each has its own schema, <code>message-&lt;type&gt;.json</code>.</p>
+<p>The core starts one process for each config entry, in the repo's root folder. <a href="adapters.html#how-versions-are-checked">How versions are checked</a> and what happens when an adapter breaks the protocol are in <a href="adapters.html#adapters-in-a-separate-process">List and check adapters</a>.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>From</th>
+<th>Fields</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hello</code></td>
+<td>adapter</td>
+<td><code>name</code>, <code>version</code> (its own), <code>contractVersion</code>, <code>platform</code>, <code>extensions</code>, and <code>collect</code> when it has a <code>collect</code> pass</td>
+<td>First, as soon as it starts. The core checks <code>contractVersion</code> before it sends anything.</td>
+</tr>
+<tr>
+<td><code>request</code></td>
+<td>core</td>
+<td><code>contractVersion</code> (the core's) and <code>context</code>: the entry context an in-process adapter gets as <code>EntryContext</code></td>
+<td>Once, before the first call.</td>
+</tr>
+<tr>
+<td><code>collect</code></td>
+<td>core</td>
+<td><code>id</code> and <code>file</code> (<code>path</code> and <code>absolutePath</code>)</td>
+<td>For every file, only when <code>hello</code> said <code>collect: true</code>.</td>
+</tr>
+<tr>
+<td><code>collected</code></td>
+<td>adapter</td>
+<td><code>id</code> and <code>facts</code>, plain JSON</td>
+<td>The reply to <code>collect</code>.</td>
+</tr>
+<tr>
+<td><code>facts</code></td>
+<td>core</td>
+<td><code>facts</code>: <code>{file, fact}</code> for every fact, sorted by file</td>
+<td>Once, after the last <code>collected</code> and before the first <code>scanFile</code>, even when there are none.</td>
+</tr>
+<tr>
+<td><code>scanFile</code></td>
+<td>core</td>
+<td><code>id</code> and <code>file</code></td>
+<td>For every file.</td>
+</tr>
+<tr>
+<td><code>resolve</code></td>
+<td>adapter</td>
+<td><code>id</code>, and <code>call: &quot;import&quot;</code> with <code>fromFile</code> and <code>specifier</code>, or <code>call: &quot;export&quot;</code> with <code>file</code> and <code>name</code></td>
+<td>While it handles <code>scanFile</code>, for each question for <a href="#the-resolver">the resolver</a>.</td>
+</tr>
+<tr>
+<td><code>resolved</code></td>
+<td>core</td>
+<td><code>id</code> and <code>result</code>: what the resolver gives, or <code>null</code> for undefined</td>
+<td>The reply to <code>resolve</code>.</td>
+</tr>
+<tr>
+<td><code>scanned</code></td>
+<td>adapter</td>
+<td><code>id</code>, <code>instances</code> and <code>diagnostics</code></td>
+<td>The reply to <code>scanFile</code>.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>adapter</td>
+<td><code>message</code>, and the <code>id</code> of the call it answers</td>
+<td>Instead of a reply, when a call fails, as an in-process adapter would throw. Without an <code>id</code>, the adapter can't go on.</td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td>core</td>
+<td></td>
+<td>Last. The adapter exits with code 0.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The core sends one call at a time and waits for its reply, so the calls, their order and the facts are exactly those an in-process adapter gets. Each side numbers its own calls from 1: the core its <code>collect</code> and <code>scanFile</code> calls, the adapter its <code>resolve</code> calls.</p>
+<p>The core checks every message against its schema. An invalid instance or diagnostic in <code>scanned</code> isn't counted and becomes an error in <code>diagnostics.jsonl</code>; anything else that breaks the protocol fails the repo. So does an adapter that exits before <code>done</code>, or doesn't reply within 60 seconds.</p>
+<p>A whole session, recorded from the built-in Vue adapter served by <code>hydrometer adapter-host vue</code>, reading a <code>.vue</code> file that imports <code>FailteCard</code> from a barrel:</p>
+<pre tabindex="0"><code class="language-text">adapter: {&quot;type&quot;:&quot;hello&quot;,&quot;name&quot;:&quot;vue&quot;,&quot;version&quot;:&quot;0.0.0&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;extensions&quot;:[&quot;.js&quot;,&quot;.jsx&quot;,&quot;.mjs&quot;,&quot;.cjs&quot;,&quot;.ts&quot;,&quot;.tsx&quot;,&quot;.mts&quot;,&quot;.cts&quot;,&quot;.vue&quot;],&quot;collect&quot;:true}
+core:    {&quot;type&quot;:&quot;request&quot;,&quot;contractVersion&quot;:&quot;1.4.0&quot;,&quot;context&quot;:{&quot;root&quot;:&quot;/repo&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;packages&quot;:[&quot;@failte/ds-vue&quot;],&quot;options&quot;:{},&quot;catalogNames&quot;:[],&quot;customElements&quot;:[]}}
+core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:1,&quot;file&quot;:{&quot;path&quot;:&quot;src/App.vue&quot;,&quot;absolutePath&quot;:&quot;/repo/src/App.vue&quot;}}
+adapter: {&quot;type&quot;:&quot;collected&quot;,&quot;id&quot;:1,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:2,&quot;file&quot;:{&quot;path&quot;:&quot;src/ui/index.ts&quot;,&quot;absolutePath&quot;:&quot;/repo/src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;collected&quot;,&quot;id&quot;:2,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;facts&quot;,&quot;facts&quot;:[]}
+core:    {&quot;type&quot;:&quot;scanFile&quot;,&quot;id&quot;:3,&quot;file&quot;:{&quot;path&quot;:&quot;src/App.vue&quot;,&quot;absolutePath&quot;:&quot;/repo/src/App.vue&quot;}}
+adapter: {&quot;type&quot;:&quot;resolve&quot;,&quot;id&quot;:1,&quot;call&quot;:&quot;import&quot;,&quot;fromFile&quot;:&quot;src/App.vue&quot;,&quot;specifier&quot;:&quot;./ui&quot;}
+core:    {&quot;type&quot;:&quot;resolved&quot;,&quot;id&quot;:1,&quot;result&quot;:{&quot;kind&quot;:&quot;file&quot;,&quot;file&quot;:&quot;src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;resolve&quot;,&quot;id&quot;:2,&quot;call&quot;:&quot;export&quot;,&quot;file&quot;:&quot;src/ui/index.ts&quot;,&quot;name&quot;:&quot;FailteCard&quot;}
+core:    {&quot;type&quot;:&quot;resolved&quot;,&quot;id&quot;:2,&quot;result&quot;:{&quot;kind&quot;:&quot;package&quot;,&quot;package&quot;:&quot;@failte/ds-vue&quot;,&quot;subpath&quot;:&quot;&quot;,&quot;name&quot;:&quot;FtCard&quot;,&quot;via&quot;:[&quot;src/ui/index.ts&quot;]}}
+adapter: {&quot;type&quot;:&quot;scanned&quot;,&quot;id&quot;:3,&quot;instances&quot;:[{&quot;component&quot;:&quot;FtCard&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;src/App.vue&quot;,&quot;line&quot;:6,&quot;column&quot;:3,&quot;syntax&quot;:&quot;template&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Plans&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;src/ui/index.ts&quot;],&quot;case&quot;:&quot;pascal&quot;}],&quot;diagnostics&quot;:[]}
+core:    {&quot;type&quot;:&quot;scanFile&quot;,&quot;id&quot;:4,&quot;file&quot;:{&quot;path&quot;:&quot;src/ui/index.ts&quot;,&quot;absolutePath&quot;:&quot;/repo/src/ui/index.ts&quot;}}
+adapter: {&quot;type&quot;:&quot;scanned&quot;,&quot;id&quot;:4,&quot;instances&quot;:[],&quot;diagnostics&quot;:[]}
+core:    {&quot;type&quot;:&quot;done&quot;}
+</code></pre>
+<p><code>definitions</code> isn't part of the protocol yet: <code>init</code> calls it on the built-in adapters only.</p>
+<p>The TypeScript types for each message, such as <code>HelloMessage</code> and <code>ScannedMessage</code>, are in <code>index.d.ts</code>, for adapters written in TypeScript that run on their own.</p>
+<h2 id="conformance">Conformance</h2>
+<p>The conformance suite, <code>packages/cli/test/conformance.test.ts</code>, holds each built-in adapter to the contract's promises. For the React, React Native, Vue, Angular and Web Components adapters, it reads the adapter's files in <code>samples/</code>, as a scan of the samples would give them, and checks:</p>
+<ul>
+<li><strong>In and out of process.</strong> The adapter runs in process, then as a separate process served by <code>hydrometer adapter-host</code>, over <a href="#the-out-of-process-protocol">the out-of-process protocol</a>. The facts <code>collect</code> gives for each file, and the instances and diagnostics <code>scanFile</code> gives for each file, must be identical, in the same order, compared as the JSON the protocol carries.</li>
+<li><strong>File order.</strong> The adapter runs in process again with its files in reverse order. Every file's facts, instances and diagnostics must be the same: an adapter may not depend on the order files come in, or on anything kept between calls. See <a href="#how-the-core-runs-an-adapter">One rule</a>.</li>
+</ul>
+<p>Each run gets a fresh resolver, and the same files, context and resolver a scan gives the adapter, through the core's own <code>runAdapter</code>.</p>
+<p>It runs with the other tests:</p>
+<pre tabindex="0"><code class="language-bash">npm test
+</code></pre>
+<p>or on its own:</p>
+<pre tabindex="0"><code class="language-bash">npx vitest run packages/cli/test/conformance.test.ts
+</code></pre>
+<pre tabindex="0"><code class="language-text"> ✓ packages/cli/test/conformance.test.ts (19 tests) 1580ms
+</code></pre>
+<p>Every pull request runs it, in the test workflow, with the build, the typecheck and the other tests on Node 22 and 24, and the pull request's check fails when it does.</p>
+<p><strong>Reading a difference.</strong> A failure names the adapter, how it was run, the file, and the first fact, instance or diagnostic that differs, with what the in-process run gave and what the other run gave. This one is from an <code>adapter-host</code> broken on purpose to drop each file's last instance:</p>
+<pre tabindex="0"><code class="language-text">Error: The react adapter in a separate process gave a different instance 14 of 14 for apps/web-react/src/App.tsx:
+  expected {&quot;component&quot;:&quot;Button&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/App.tsx&quot;,&quot;line&quot;:31,&quot;column&quot;:137,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{}}
+  got      (none)
+</code></pre>
+<ul>
+<li><strong><code>in a separate process</code></strong> means the adapter, or the protocol code in <code>packages/cli/src/contract/</code>, changes something on the way through: a field that doesn't survive JSON, such as <code>undefined</code> or a <code>Map</code>, or a call that depends on something the protocol doesn't carry.</li>
+<li><strong><code>with its files in reverse order</code></strong> means the adapter depends on file order, or keeps state between calls. Move what one file needs from another into a <code>collect</code> fact.</li>
+<li><strong><code>different facts from collect</code></strong> points at <code>collect</code>; <code>instance</code> and <code>diagnostic</code> point at <code>scanFile</code>.</li>
+</ul>
+<p>An adapter that isn't built in has no in-process twin to compare with. A check that any adapter's command can run, for adapters in other languages, is US-59.</p>
+<h2 id="versions">Versions</h2>
+<p>The contract version is <code>contractVersion</code> in <code>packages/contract/contract.json</code>, currently <code>1.4.0</code>, and an adapter states the version it was written for in its own <code>contractVersion</code>. The major version is also in each schema's <code>$id</code> (<code>contract/v1/</code>).</p>
+<ul>
+<li>A new optional field or call is a minor version. Adapters written for an older minor keep working. <code>1.1.0</code> added the optional <code>definitions</code> call, <code>1.2.0</code> the schemas for <code>snapshot.json</code>, <code>summary.json</code> and <code>scan --json</code>, <code>1.3.0</code> <code>pathInRepo</code> in <code>snapshot.json</code>, and <code>1.4.0</code> the out-of-process protocol.</li>
+<li>Anything that would make a valid event invalid, or a new required call, is a major version, with new schemas under <code>contract/v2/</code>. The <code>v1</code> schemas stay published.</li>
+</ul>
+<p>The core refuses an adapter whose major version differs from its own, or whose version isn't semver, and runs one on a newer minor with a warning. See <a href="adapters.html#how-versions-are-checked">How versions are checked</a>, and <code>hydrometer adapters</code> for the versions of the adapters this version runs.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>A design system component through a barrel.</strong> <code>samples/apps/web-react/src/pages/Settings.tsx</code> imports <code>FailteCard</code> from <code>../ui</code>, which re-exports <code>Card</code> from <code>@failte/ds-react</code>:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;]}
+</code></pre>
+<p><strong>A component that can't be known.</strong> <code>createElement(Comp, null, 'Dynamic content')</code> in <code>samples/apps/web-react/src/pages/Dynamic.tsx</code>, where <code>Comp</code> is chosen at runtime:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:null,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;unresolved&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Dynamic.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:10,&quot;syntax&quot;:&quot;createElement&quot;,&quot;props&quot;:{}}
+</code></pre>
+<p><strong>A Vue render function.</strong> <code>h(FailteCard)</code> in <code>samples/apps/web-vue/src/render/banner.ts</code> has <code>&quot;syntax&quot;: &quot;h&quot;</code>.</p>
+<p><strong>A React Native platform file.</strong> <code>&lt;Button&gt;</code> in <code>samples/apps/mobile-rn/src/screens/Profile.ios.tsx</code> has <code>&quot;filePlatform&quot;: &quot;ios&quot;</code>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>must NOT have unevaluated properties</code>.</strong> The event has a key the schema doesn't list. Check the spelling against the tables above: the names are camelCase, so <code>filePlatform</code>, not <code>file-platform</code>.</p>
+<p><strong><code>must be null</code> or <code>must be string</code> on <code>component</code>.</strong> <code>component</code> is <code>null</code> exactly when <code>source</code> is <code>unresolved</code>.</p>
+<p><strong><code>must match pattern</code> on <code>file</code> or <code>via</code>.</strong> Paths are relative to the repo root with forward slashes: <code>src/App.tsx</code>, not <code>/repo/src/App.tsx</code> or <code>src\App.tsx</code>.</p>
+<p><strong><code>must be equal to constant</code> on a prop.</strong> An expression is <code>{&quot;expression&quot;: true}</code>, with no other keys, and a spread is <code>&quot;...&quot;: true</code>. Arrays and objects as values aren't stored; report them as expressions.</p>
+<p><strong>Results differ between runs.</strong> The adapter depends on file order or keeps state between calls. Move what one file needs from another into a <code>collect</code> fact.</p>
+<p><strong>A scan says an adapter was refused, sent an invalid instance, crashed or didn't answer.</strong> See <a href="adapters.html#troubleshooting">the adapters guide's troubleshooting</a> for each message.</p>
+<p><strong><code>strict mode: use allowUnionTypes</code></strong> from Ajv. The schemas use union types such as <code>[&quot;string&quot;, &quot;null&quot;]</code>; pass <code>allowUnionTypes: true</code>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Count Vue components · Hydrometer</title>
+<meta name="description" content="When a config has an entry with the vue adapter, hydrometer scan counts every Vue component instance in the files that entry covers. It finds them in templates, in h() render functions and in JSX, however the component is registered: imported in &lt;script setup&gt;, listed in the Options API components option, or registered globally for the whole app. It records each instance's file, line, column, props, source and how its tag is written. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/vue.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html" aria-current="page">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="count-vue-components">Count Vue components</h1>
+<p>When a config has an entry with the <code>vue</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts every Vue component instance in the files that entry covers. It finds them in templates, in <code>h()</code> render functions and in JSX, however the component is registered: imported in <code>&lt;script setup&gt;</code>, listed in the Options API <code>components</code> option, or registered globally for the whole app. It records each instance's file, line, column, props, source and how its tag is written. The results go to <code>instances.jsonl</code>, with totals in <code>snapshot.json</code> and in the terminal.</p>
+<p>This page is for consultants and design system leads reading Vue results, and for anyone checking why a component was counted the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-is-counted">What is counted</a></li>
+<li><a href="#how-a-tag-finds-its-component">How a tag finds its component</a></li>
+<li><a href="#global-components">Global components</a></li>
+<li><a href="#tags-that-arent-imported-or-registered">Tags that aren't imported or registered</a></li>
+<li><a href="#how-components-are-named">How components are named</a></li>
+<li><a href="#pascalcase-and-kebab-case-tags">PascalCase and kebab-case tags</a></li>
+<li><a href="#props">Props</a></li>
+<li><a href="#files-with-problems">Files with problems</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A config with a Vue entry.</strong> <a href="init.html"><code>hydrometer init</code></a> writes one, such as <code>&quot;vue&quot;: { &quot;packages&quot;: [&quot;@failte/ds-vue&quot;], &quot;paths&quot;: [&quot;apps/web-vue/**&quot;] }</code>. An entry with another name needs <code>&quot;adapter&quot;: &quot;vue&quot;</code>; see <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</li>
+<li><strong>The design system packages in <code>packages</code>.</strong> They decide what counts as <code>ds</code>, as for React; see <a href="react.html#where-each-component-comes-from">Where each component comes from</a>.</li>
+<li><strong>Plugins that register components.</strong> If the app installs the design system with a plugin, such as <code>app.use(FailteDS)</code>, list the components it registers in <code>globalComponents</code>. See <a href="#global-components">Global components</a>.</li>
+<li><strong>No install needed.</strong> The scan never reads <code>node_modules</code>, so it gives the same results whether or not the repo's dependencies are installed.</li>
+</ul>
+<p>Vue 2 and Vue 3 apps are both read. How <code>.vue</code> files are split and parsed is in <a href="vue-parsing.html">How Hydrometer reads Vue files</a>.</p>
+<p>A local component whose template root is a design system component, such as <code>SaveButton</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Props set to their default, and deprecated props, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>. Web component tags in Vue files are counted by the Web Components adapter; see <a href="web-components.html">Count web components</a>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Scan the samples:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">samples: 42 files, 1 ignored (react 13, react-native 6, vue 10, angular 8, web-components 42), component share 85.4%
+  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+  react-native: 12 instances (11 ds, 1 local), component share 100.0%
+  vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
+  vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+  ...
+  3 files have syntax errors; see diagnostics.jsonl.
+</code></pre>
+</li>
+<li>
+<p>Open <code>scan-results/samples/instances.jsonl</code>. Each line is one instance. This is <code>&lt;failte-button&gt;</code> in <code>apps/web-vue/src/components/UserBadge.vue</code>, which the file registers in its <code>components</code> option:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;FailteButton&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-vue/src/components/UserBadge.vue&quot;,&quot;line&quot;:16,&quot;column&quot;:5,&quot;syntax&quot;:&quot;template&quot;,&quot;props&quot;:{&quot;variant&quot;:&quot;secondary&quot;},&quot;registered&quot;:&quot;components-option&quot;,&quot;case&quot;:&quot;kebab&quot;,&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;629bd4e0171c9092b9d857c2dfc52afb8f42f818&quot;}
+</code></pre>
+</li>
+<li>
+<p>Check the counts in <code>snapshot.json</code>:</p>
+<pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
+  &quot;vue&quot;: { &quot;ds&quot;: 11, &quot;local&quot;: 3, &quot;unresolved&quot;: 1 }
+},
+&quot;byCase&quot;: {
+  &quot;vue&quot;: { &quot;pascal&quot;: 10, &quot;kebab&quot;: 2 }
+}
+</code></pre>
+</li>
+</ol>
+<p>Every field of an instance is described in <a href="contract.html#instance">the adapter contract</a>.</p>
+<h2 id="what-is-counted">What is counted</h2>
+<p><strong>Files.</strong> The entry's <code>.vue</code> files, and its <code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.ts</code>, <code>.tsx</code>, <code>.mts</code> and <code>.cts</code> files for render functions, JSX and global registrations. Declaration files (<code>.d.ts</code>) are left out. Test, story and build files are left out by <a href="scan.html#files-left-out">the ignore rules</a>.</p>
+<p><strong>Instances.</strong> <code>line</code> and <code>column</code> count from 1, at the <code>&lt;</code> of the tag or the start of the call. Each case links to a line in the samples that shows it.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th><code>syntax</code></th>
+<th>Example</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A component tag in a <code>&lt;template&gt;</code></td>
+<td><code>template</code></td>
+<td><code>&lt;FailteCard title=&quot;Accounts&quot;&gt;</code></td>
+<td><code>App.vue:13</code></td>
+</tr>
+<tr>
+<td>An <code>h()</code> call, with <code>h</code> imported from <code>vue</code></td>
+<td><code>h</code></td>
+<td><code>h(FailteCard, { title: 'Promo' })</code></td>
+<td><code>banner.ts:5</code></td>
+</tr>
+<tr>
+<td>A JSX tag, in a <code>.jsx</code> or <code>.tsx</code> file or a <code>&lt;script lang=&quot;tsx&quot;&gt;</code> block</td>
+<td><code>jsx</code></td>
+<td><code>&lt;FailteButton variant=&quot;primary&quot; /&gt;</code></td>
+<td><code>Hero.tsx:4</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Tags are found wherever they are in a template:</p>
+<ul>
+<li>Inside <code>v-if</code>, as on the tag itself. Sample: <code>App.vue:21</code>.</li>
+<li>Inside <code>v-for</code>. Sample: <code>App.vue:14</code>.</li>
+<li>Inside another component's slot. Sample: <code>App.vue:14</code>.</li>
+<li>Inside nested <code>&lt;template&gt;</code> tags. Sample: <code>App.vue:20</code>.</li>
+</ul>
+<p><strong>Not counted:</strong></p>
+<ul>
+<li>Tags in HTML comments. Sample: <code>App.vue:25</code>.</li>
+<li>HTML and SVG elements, such as <code>&lt;div&gt;</code> and <code>&lt;circle&gt;</code>. Sample: <code>UserBadge.vue:14</code>.</li>
+<li>Vue's own components: <code>Transition</code>, <code>TransitionGroup</code>, <code>KeepAlive</code>, <code>Teleport</code> and <code>Suspense</code>, in either spelling, and any component imported from <code>vue</code>. Sample: <code>App.vue:24</code>.</li>
+<li><code>&lt;slot&gt;</code>, <code>&lt;template&gt;</code>, and <code>&lt;component&gt;</code> with no <code>is</code>. Sample: <code>SaveButton.vue:7</code>.</li>
+<li><code>h()</code> with a string, such as <code>h('div')</code>, and <code>h()</code> imported from another package. Sample: <code>banner.ts:8</code>.</li>
+</ul>
+<p><strong>Entries that cover the same file.</strong> When two entries with the <code>vue</code> adapter cover a file, each instance is still counted once. See <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</p>
+<h2 id="how-a-tag-finds-its-component">How a tag finds its component</h2>
+<p>A template tag is looked up in this order, as Vue looks it up. The first match wins.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Where</th>
+<th><code>registered</code></th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>An import or top-level declaration in <code>&lt;script setup&gt;</code>. When a file has <code>&lt;script setup&gt;</code>, its plain <code>&lt;script&gt;</code> block's imports count too.</td>
+<td>none</td>
+<td><code>import { FailteCard } from '@failte/ds-vue'</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The Options API <code>components</code> option, in <code>export default { components }</code>, <code>defineComponent({ components })</code> or Vue 2's <code>Vue.extend({ components })</code>, or in a class component's decorator, <code>@Component({ components })</code> or <code>@Options({ components })</code></td>
+<td><code>components-option</code></td>
+<td><code>components: { FailteButton }</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>A global registration found in the code: <code>app.component('Name', X)</code> or Vue 2's <code>Vue.component('Name', X)</code>, in any file of the entry</td>
+<td><code>global</code></td>
+<td><code>createApp(App).component('FailteButton', FailteButton)</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>The entry's <code>globalComponents</code> in the config, always <code>ds</code></td>
+<td><code>global</code></td>
+<td><code>&quot;globalComponents&quot;: [&quot;FailteTooltip&quot;]</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A file with only a plain <code>&lt;script&gt;</code>, as in the Options API, can't use its imports in the template without the <code>components</code> option, so its imports alone don't count. The same goes for a component returned from <code>setup()</code> in the Options API: Vue doesn't render it as a tag, only through <code>&lt;component :is&gt;</code>, so a tag for it is <code>unresolved</code>.</p>
+<p><strong>Vue 2 class components.</strong> Apps written with <code>vue-class-component</code> or <code>vue-property-decorator</code> register components in the class's decorator:</p>
+<pre tabindex="0"><code class="language-ts">@Component({ components: { FailteButton } })
+export default class UserBadge extends Vue {}
+</code></pre>
+<p><code>&lt;failte-button&gt;</code> in that file's template is <code>ds</code> with <code>registered: &quot;components-option&quot;</code>, as with <code>export default { components }</code>.</p>
+<p>Once a tag is matched, its import is followed as in React: aliases, namespace imports, re-exports, barrel files, path aliases and workspace packages give <code>source</code>, <code>component</code> and <code>via</code>. See <a href="react.html#where-each-component-comes-from">Where each component comes from</a>.</p>
+<p><strong><code>.vue</code> files.</strong> <code>import UserBadge from './components/UserBadge.vue'</code> is <code>local</code>, and the component is named after the file, <code>UserBadge</code>, as Vue names it. In a Vue entry, an import with no extension, such as <code>./components/UserBadge</code>, also finds <code>UserBadge.vue</code>.</p>
+<p><strong><code>&lt;component :is&gt;</code>.</strong> The component it renders is counted when it's known from the code:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>Counted as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;component is=&quot;FailteCard&quot;&gt;</code> or <code>:is=&quot;'failte-card'&quot;</code></td>
+<td>The tag <code>FailteCard</code>, looked up as above</td>
+</tr>
+<tr>
+<td><code>:is=&quot;FailteCard&quot;</code>, with <code>FailteCard</code> imported in <code>&lt;script setup&gt;</code></td>
+<td>That import</td>
+</tr>
+<tr>
+<td><code>:is=&quot;current&quot;</code>, <code>:is=&quot;flag ? A : B&quot;</code>, or any other value</td>
+<td><code>unresolved</code>, with <code>component: null</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>is</code> isn't a prop, and a <code>&lt;component&gt;</code> tag has no <code>case</code>.</p>
+<h2 id="global-components">Global components</h2>
+<p>Components registered for the whole app can be used in any template without an import. The scan finds them in two ways:</p>
+<ul>
+<li>
+<p><strong>In the code.</strong> Every <code>app.component('FailteButton', FailteButton)</code> or <code>Vue.component('FailteButton', FailteButton)</code> call in the entry's files, usually in <code>main.ts</code>. The second argument is followed like an import, so a local component registered globally is <code>local</code>.</p>
+</li>
+<li>
+<p><strong>From the config.</strong> A plugin, such as <code>app.use(FailteDS)</code>, registers its components inside the package, which the scan doesn't read. List them in the entry's <code>globalComponents</code>, in either spelling:</p>
+<pre tabindex="0"><code class="language-json">&quot;vue&quot;: {
+  &quot;packages&quot;: [&quot;@failte/ds-vue&quot;],
+  &quot;paths&quot;: [&quot;apps/web-vue/**&quot;],
+  &quot;globalComponents&quot;: [&quot;FailteTooltip&quot;, &quot;failte-badge&quot;]
+}
+</code></pre>
+<p>Names in <code>globalComponents</code> are always <code>ds</code>, named in PascalCase. Only list design system components there.</p>
+</li>
+</ul>
+<h2 id="tags-that-arent-imported-or-registered">Tags that aren't imported or registered</h2>
+<p>A component tag that matches nothing is counted as <code>unresolved</code>, with <code>component: null</code>. It usually means a plugin registered it. Leaving it out would hide the gap, so it's counted, and the scan says which tags they are:</p>
+<ul>
+<li>
+<p><strong>One warning per tag and entry</strong> in <code>diagnostics.jsonl</code>, at its first use, with how many times it's used:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/App.vue:12:5: &lt;RouterLink&gt; isn't imported or registered, so its 40 uses are counted as unresolved. If it's a design system component registered by a plugin, add it to globalComponents.&quot;,&quot;file&quot;:&quot;apps/web/src/App.vue&quot;,&quot;line&quot;:12,&quot;column&quot;:5,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;}
+</code></pre>
+</li>
+<li>
+<p><strong>One line per repo</strong> in the terminal:</p>
+<pre tabindex="0"><code class="language-text">3 Vue component tags aren't imported or registered (RouterLink, RouterView, FailteTooltip); see diagnostics.jsonl.
+</code></pre>
+</li>
+</ul>
+<p>For a design system component, such as <code>FailteTooltip</code>, add it to <code>globalComponents</code> and scan again. A third-party plugin's tags, such as <code>RouterLink</code> from Vue Router, stay <code>unresolved</code>, and their warning stays. That's expected: unresolved instances are left out of component share.</p>
+<p><code>&lt;component :is&gt;</code> with a value chosen at runtime is <code>unresolved</code> too, but gets no warning, because no config change can resolve it.</p>
+<p><strong>Web component tags aren't Vue's.</strong> A kebab-case tag that matches nothing, but is a design system tag of a web component entry, such as <code>&lt;failte-badge&gt;</code> from the Custom Elements Manifest, isn't counted by Vue and gets no warning. The Web Components adapter counts it, as Vue's <code>isCustomElement</code> option would treat it. A tag that is a Vue component, imported or registered, stays Vue's. See <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a>.</p>
+<h2 id="how-components-are-named">How components are named</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component</code></td>
+<td>The name the component is exported under where it's declared, or the <code>.vue</code> file's name.</td>
+<td><code>FailteModal</code>, for <code>&lt;failte-modal&gt;</code></td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>The name the template, <code>h()</code> call or JSX uses, in PascalCase, when it differs. A kebab-case spelling of the same name isn't an alias.</td>
+<td><code>Box</code>, for <code>&lt;Box&gt;</code> with <code>components: { Box: FailteCard }</code>; <code>DS.Modal</code> for a namespace import</td>
+</tr>
+<tr>
+<td><code>via</code></td>
+<td>The repo files the import passed through, in order.</td>
+<td><code>[&quot;apps/web/src/ui/index.ts&quot;]</code></td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>For a subcomponent, the component it belongs to.</td>
+<td><code>Modal</code> for <code>&lt;DS.Modal.Header&gt;</code></td>
+</tr>
+<tr>
+<td><code>registered</code></td>
+<td>How the component was registered, when it isn't imported in the file: <code>components-option</code> or <code>global</code>.</td>
+<td><code>global</code> for <code>FailteButton</code> in the sample's <code>App.vue</code></td>
+</tr>
+<tr>
+<td><code>case</code></td>
+<td>How a template tag is written: <code>pascal</code> or <code>kebab</code>.</td>
+<td><code>kebab</code> for <code>&lt;failte-modal&gt;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="pascalcase-and-kebab-case-tags">PascalCase and kebab-case tags</h2>
+<p>Vue lets a team write a component either way: <code>&lt;FailteModal&gt;</code> or <code>&lt;failte-modal&gt;</code>. Both are the same component and are counted together under <code>FailteModal</code>.</p>
+<p>Every template tag records which way it's written in <code>case</code>. A tag with neither, such as a lowercase one-word tag, has no <code>case</code>, and neither do <code>h()</code> calls, JSX and <code>&lt;component&gt;</code>. <code>snapshot.json</code> gives each Vue entry its count of each in <code>byCase</code>.</p>
+<p>When an entry uses both, the repo's lines in the terminal add one:</p>
+<pre tabindex="0"><code class="language-text">vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+</code></pre>
+<p>Mixed spelling isn't an error, but it's worth pointing out to a team: a codebase that sticks to one is easier to search. A repo that uses only kebab-case gets no line, because it's consistent.</p>
+<h2 id="props">Props</h2>
+<p>Template attributes are recorded as Vue passes them to the component, so a template, an <code>h()</code> call and JSX give the same names for the same props.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>In <code>props</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title=&quot;Accounts&quot;</code></td>
+<td><code>&quot;title&quot;: &quot;Accounts&quot;</code>: static values are always strings</td>
+</tr>
+<tr>
+<td><code>disabled</code>, with no value</td>
+<td><code>&quot;disabled&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>:count=&quot;3&quot;</code>, <code>:label=&quot;'x'&quot;</code>, <code>:on=&quot;true&quot;</code>, <code>:icon=&quot;null&quot;</code></td>
+<td>The literal: <code>3</code>, <code>&quot;x&quot;</code>, <code>true</code>, <code>null</code></td>
+</tr>
+<tr>
+<td><code>:user=&quot;user&quot;</code>, or any other expression, including Vue 2 filters</td>
+<td><code>{&quot;expression&quot;: true}</code>. The source text is never stored.</td>
+</tr>
+<tr>
+<td><code>v-bind=&quot;attrs&quot;</code>, <code>:[key]=&quot;value&quot;</code> or <code>v-on=&quot;handlers&quot;</code></td>
+<td><code>&quot;...&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>max-length=&quot;3&quot;</code></td>
+<td><code>&quot;maxLength&quot;: &quot;3&quot;</code>: names are camelCased, as Vue does</td>
+</tr>
+<tr>
+<td><code>@click=&quot;go&quot;</code>, <code>v-on:click=&quot;go&quot;</code></td>
+<td><code>&quot;onClick&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>@close.once</code>, with no handler</td>
+<td><code>&quot;onClose&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>v-model=&quot;name&quot;</code></td>
+<td><code>&quot;modelValue&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>v-model:title=&quot;t&quot;</code></td>
+<td><code>&quot;title&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>v-if</code>, <code>v-for</code>, <code>v-show</code>, <code>v-slot</code> and other directives</td>
+<td>Not props</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code>class</code>, <code>style</code>, <code>key</code> and <code>ref</code> are kept like any other attribute. Children and slots are never props. In <code>h()</code> calls and JSX, props follow the <a href="react.html#props">React rules</a>; a second argument to <code>h()</code> that is children, such as a string, an array or a slot function, gives no props.</p>
+<h2 id="files-with-problems">Files with problems</h2>
+<p>A file with syntax errors, in its template or any script, is still read. Every instance in it has <code>&quot;recovered&quot;: true</code>, and the file gets one warning at its first error. The sample file <code>apps/web-vue/src/components/PromoCard.vue</code> has a <code>&lt;p&gt;</code> with no end tag:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web-vue/src/components/PromoCard.vue:7:5: Element is missing end tag. (1 syntax error). Instances in this file are counted but may be incomplete.&quot;,&quot;file&quot;:&quot;apps/web-vue/src/components/PromoCard.vue&quot;,&quot;line&quot;:7,&quot;column&quot;:5,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;}
+</code></pre>
+<p>A file that can't be read is skipped with a warning. A template written in pug or loaded with <code>src</code>, and a script in a language such as CoffeeScript, aren't read, and the file gets a warning saying so. See <a href="vue-parsing.html#templates-that-arent-read">Templates that aren't read</a> and <a href="vue-parsing.html#scripts-that-arent-read">Scripts that aren't read</a>. None of these change the exit code.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>Three registration styles in one app.</strong> In the sample, <code>App.vue</code> imports <code>FailteCard</code> and <code>FailteModal</code> in <code>&lt;script setup&gt;</code>, <code>UserBadge.vue</code> lists <code>FailteButton</code> in its <code>components</code> option, and <code>main.ts</code> registers <code>FailteButton</code> for the whole app with <code>app.component()</code>. The tags in <code>App.vue</code> are <code>ds</code> with no <code>registered</code>, except <code>FailteButton</code>, which is <code>registered: &quot;global&quot;</code>. In <code>UserBadge.vue</code>, <code>&lt;failte-button&gt;</code> is <code>registered: &quot;components-option&quot;</code> with <code>case: &quot;kebab&quot;</code>.</p>
+<p><strong>A design system installed as a plugin.</strong> <code>main.ts</code> has <code>app.use(FailteDS)</code>, and templates use <code>&lt;FailteTooltip&gt;</code> with no import. The first scan counts them as <code>unresolved</code>, and the terminal lists <code>FailteTooltip</code> among the tags that aren't registered. Adding <code>&quot;globalComponents&quot;: [&quot;FailteTooltip&quot;]</code> to the entry makes them <code>ds</code> with <code>registered: &quot;global&quot;</code>.</p>
+<p><strong>A component chosen at runtime.</strong> In <code>components/DynamicPanel.vue</code>, <code>&lt;component :is=&quot;current&quot; /&gt;</code> renders whatever <code>current</code> holds. It's one <code>unresolved</code> instance with <code>component: null</code>, and no warning.</p>
+<p><strong>A render function and JSX.</strong> <code>render/banner.ts</code> calls <code>h(FailteCard, { title: 'Promo' }, ...)</code>, which is <code>ds</code> with <code>syntax: &quot;h&quot;</code> and <code>props: {&quot;title&quot;: &quot;Promo&quot;}</code>. <code>render/Hero.tsx</code> has <code>&lt;FailteButton variant=&quot;primary&quot;&gt;</code>, which is <code>ds</code> with <code>syntax: &quot;jsx&quot;</code>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>Many tags are <code>unresolved</code>, with warnings saying they aren't registered.</strong> Read the tag names in the terminal line. Design system components come from a plugin: add them to <code>globalComponents</code>. Router, i18n and other plugin tags stay unresolved, which is expected.</p>
+<p><strong>A component in <code>globalComponents</code> is still <code>unresolved</code>.</strong> Check the entry the file belongs to in <code>files.jsonl</code>: <code>globalComponents</code> is per entry. Names match in either spelling, so <code>FailteTooltip</code> covers <code>&lt;failte-tooltip&gt;</code>.</p>
+<p><strong>Components in an Options API file are <code>unresolved</code>.</strong> The file imports them in a plain <code>&lt;script&gt;</code> but doesn't list them in <code>components</code>, so Vue itself couldn't render them, unless they're registered globally by a plugin. Check the <code>components</code> option, or add the names to <code>globalComponents</code>.</p>
+<p><strong>A local component counts as <code>third-party</code>.</strong> Its import leads to a package that isn't in the repo. If it's a <code>.vue</code> file imported without its extension through a path alias, check that the alias is in the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the importing file.</p>
+<p><strong>Counts differ from a search for <code>&lt;FailteButton</code>.</strong> The scan also counts <code>&lt;failte-button&gt;</code>, <code>h(FailteButton)</code> and JSX, leaves out test and story files, and counts <code>&lt;FailteButton&gt;</code> once rather than per closing tag.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

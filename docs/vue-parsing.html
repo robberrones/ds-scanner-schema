@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>How Hydrometer reads Vue files · Hydrometer</title>
+<meta name="description" content="Hydrometer reads Vue single-file components (.vue files) with two parsers, both bundled inside the CLI:">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/vue-parsing.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html" aria-current="page">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="how-hydrometer-reads-vue-files">How Hydrometer reads Vue files</h1>
+<p>Hydrometer reads Vue single-file components (<code>.vue</code> files) with two parsers, both bundled inside the CLI:</p>
+<ul>
+<li><strong>The <code>&lt;template&gt;</code></strong> is read with Vue's own template parser, <code>@vue/compiler-dom</code> 3.5.47. It's the parser Vue's build tools use, so a template is split into tags the same way Vue splits it.</li>
+<li><strong>The <code>&lt;script&gt;</code> and <code>&lt;script setup&gt;</code> blocks</strong> are read with the TypeScript parser that reads every other JavaScript and TypeScript file. See <a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a>.</li>
+</ul>
+<p>Nothing is installed alongside them: the CLI still has no runtime dependencies. Vue's license ships next to the parser in <code>vendor/vue-compiler-dom-LICENSE.txt</code>.</p>
+<p>This page is for consultants reading scan results from Vue repos and for engineers wondering why a <code>.vue</code> file was read the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#what-is-read-from-a-vue-file">What is read from a .vue file</a></li>
+<li><a href="#attributes">Attributes</a></li>
+<li><a href="#positions">Positions</a></li>
+<li><a href="#vue-2-syntax">Vue 2 syntax</a></li>
+<li><a href="#templates-that-arent-read">Templates that aren't read</a></li>
+<li><a href="#scripts-that-arent-read">Scripts that aren't read</a></li>
+<li><a href="#files-with-syntax-errors">Files with syntax errors</a></li>
+<li><a href="#files-that-cant-be-read">Files that can't be read</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<blockquote>
+<p><strong>Status:</strong> this is the parser the Vue adapter uses. For what a scan counts in Vue files, see <a href="vue.html">Count Vue components</a>.</p>
+</blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Code is read, never run.</strong> Templates aren't compiled and scripts aren't type-checked. The repo doesn't need to build, and its own Vue version doesn't matter, except that template syntax newer than the bundled parser is reported as an error; see <a href="#files-with-syntax-errors">Files with syntax errors</a>.</li>
+<li><strong>Nothing to configure.</strong> There are no parser options. Which files are read is set by each entry's <code>paths</code> and by <code>scan.ignore</code>; see <a href="scan.html#files-left-out">Files left out</a>.</li>
+<li><strong>Vue 2 and Vue 3 are read the same way.</strong> See <a href="#vue-2-syntax">Vue 2 syntax</a>.</li>
+</ul>
+<h2 id="what-is-read-from-a-vue-file">What is read from a .vue file</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Read?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;template&gt;</code></td>
+<td>Yes, the first one</td>
+<td>Vue's template parser. Every tag is found, however deeply nested.</td>
+</tr>
+<tr>
+<td><code>&lt;template lang=&quot;html&quot;&gt;</code></td>
+<td>Yes</td>
+<td>The same as no <code>lang</code>.</td>
+</tr>
+<tr>
+<td><code>&lt;template lang=&quot;pug&quot;&gt;</code> or any other language</td>
+<td>No</td>
+<td>See <a href="#templates-that-arent-read">Templates that aren't read</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;template src=&quot;./card.html&quot;&gt;</code></td>
+<td>No</td>
+<td>See <a href="#templates-that-arent-read">Templates that aren't read</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;script&gt;</code>, <code>&lt;script setup&gt;</code></td>
+<td>Yes, each one</td>
+<td>As JavaScript with JSX, like a <code>.js</code> file.</td>
+</tr>
+<tr>
+<td><code>&lt;script lang=&quot;ts&quot;&gt;</code></td>
+<td>Yes</td>
+<td>As TypeScript.</td>
+</tr>
+<tr>
+<td><code>&lt;script lang=&quot;tsx&quot;&gt;</code>, <code>&lt;script lang=&quot;jsx&quot;&gt;</code></td>
+<td>Yes</td>
+<td>As TypeScript or JavaScript with JSX.</td>
+</tr>
+<tr>
+<td><code>&lt;script lang=&quot;coffee&quot;&gt;</code> or any other language</td>
+<td>No</td>
+<td>See <a href="#scripts-that-arent-read">Scripts that aren't read</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;script src=&quot;./x.js&quot;&gt;</code></td>
+<td>No</td>
+<td>The file it loads is read on its own, if an entry covers it.</td>
+</tr>
+<tr>
+<td><code>&lt;style&gt;</code>, custom blocks such as <code>&lt;i18n&gt;</code></td>
+<td>No</td>
+<td>They never hold components.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Tags are found wherever they are in the template:</strong> inside <code>v-if</code>, <code>v-else</code> and <code>v-for</code>, inside slots (<code>&lt;template #row&gt;</code> and <code>&lt;slot&gt;</code> fallbacks) and inside nested <code>&lt;template&gt;</code> tags. Tags in HTML comments, <code>&lt;!-- &lt;Card /&gt; --&gt;</code>, aren't found.</p>
+<p><strong>Each tag is one of four kinds</strong>, as Vue sees it:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Component</td>
+<td><code>&lt;FailteCard&gt;</code>, <code>&lt;failte-modal&gt;</code>, <code>&lt;component :is=&quot;current&quot;&gt;</code></td>
+</tr>
+<tr>
+<td>Element</td>
+<td><code>&lt;div&gt;</code>, <code>&lt;span&gt;</code>, <code>&lt;svg&gt;</code></td>
+</tr>
+<tr>
+<td>Template</td>
+<td><code>&lt;template #row&gt;</code>, <code>&lt;template v-if=&quot;...&quot;&gt;</code></td>
+</tr>
+<tr>
+<td>Slot</td>
+<td><code>&lt;slot name=&quot;footer&quot;&gt;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Both spellings of a component are found: <code>&lt;FailteModal&gt;</code> and <code>&lt;failte-modal&gt;</code>. Which design system component a tag is, and whether it's registered, is the Vue adapter's job.</p>
+<h2 id="attributes">Attributes</h2>
+<p>Each tag keeps its attributes as written, in order. Values are kept as text: expressions aren't evaluated, and entities such as <code>&amp;amp;</code> aren't decoded.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Kind</th>
+<th>What's kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title=&quot;Accounts&quot;</code></td>
+<td>Static</td>
+<td>The name and the value.</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td>Static</td>
+<td>The name, with no value.</td>
+</tr>
+<tr>
+<td><code>:open=&quot;isOpen&quot;</code>, <code>v-bind:open=&quot;isOpen&quot;</code></td>
+<td>Bound</td>
+<td>The name <code>open</code>, the expression <code>isOpen</code> and any modifiers, such as <code>.camel</code>.</td>
+</tr>
+<tr>
+<td><code>:[key]=&quot;value&quot;</code></td>
+<td>Bound</td>
+<td>No name, because it's only known when the app runs.</td>
+</tr>
+<tr>
+<td><code>v-bind=&quot;rest&quot;</code></td>
+<td>Spread</td>
+<td>The expression: every property of <code>rest</code> becomes a prop.</td>
+</tr>
+<tr>
+<td><code>@click.stop=&quot;go&quot;</code>, <code>v-on:click=&quot;go&quot;</code></td>
+<td>Event</td>
+<td>The name <code>click</code>, the expression and the modifiers.</td>
+</tr>
+<tr>
+<td><code>v-on=&quot;handlers&quot;</code></td>
+<td>Event</td>
+<td>No name.</td>
+</tr>
+<tr>
+<td><code>:is=&quot;current&quot;</code> on <code>&lt;component&gt;</code></td>
+<td>Bound</td>
+<td>The name <code>is</code> and the expression.</td>
+</tr>
+<tr>
+<td><code>v-model</code>, <code>v-if</code>, <code>v-for</code>, <code>v-slot:item</code>, any other <code>v-</code></td>
+<td>Directive</td>
+<td>The name without <code>v-</code>, its argument, expression and modifiers.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="positions">Positions</h2>
+<p>Every tag, attribute and script node is at its line and column in the <code>.vue</code> file, not in its block. So <code>instances.jsonl</code> and <code>diagnostics.jsonl</code> point at the line you see in your editor. Lines and columns count from 1. Windows line ends (CRLF) are counted as one line break, and a byte order mark at the start of the file isn't counted.</p>
+<h2 id="vue-2-syntax">Vue 2 syntax</h2>
+<p>Vue 2 templates are read in full. These are valid in Vue 2 but not in Vue 3, and none of them stop a tag being found:</p>
+<ul>
+<li><strong>Filters:</strong> <code>:amount=&quot;total | currency&quot;</code>. The expression is kept as written.</li>
+<li><strong><code>slot-scope</code>:</strong> <code>&lt;template slot=&quot;row&quot; slot-scope=&quot;{ item }&quot;&gt;</code>. It's kept as two static attributes.</li>
+<li><strong><code>.sync</code>:</strong> <code>:visible.sync=&quot;shown&quot;</code>. It's a bound attribute with the modifier <code>sync</code>.</li>
+</ul>
+<h2 id="templates-that-arent-read">Templates that aren't read</h2>
+<p>A template written in another language, such as <code>&lt;template lang=&quot;pug&quot;&gt;</code>, or loaded from another file with <code>src</code>, isn't read: its tags aren't counted. The scripts in the file are still read.</p>
+<p>The file gets one warning in <code>diagnostics.jsonl</code>:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/Card.vue: the template is written in pug, so its tags aren't counted.&quot;,&quot;file&quot;:&quot;apps/web/src/Card.vue&quot;}
+{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/Card.vue: the template is loaded from ./card.html, so its tags aren't counted.&quot;,&quot;file&quot;:&quot;apps/web/src/Card.vue&quot;}
+</code></pre>
+<p>The warning doesn't change the exit code.</p>
+<h2 id="scripts-that-arent-read">Scripts that aren't read</h2>
+<p>A script block in a language other than JavaScript or TypeScript, such as <code>&lt;script lang=&quot;coffee&quot;&gt;</code>, isn't read. A block with no <code>lang</code> is JavaScript, as in Vue's own tools. The template and the other scripts in the file are still read, but the imports in that block aren't, so the components it imports can't be traced to the design system.</p>
+<p>The file gets one warning in <code>diagnostics.jsonl</code>, covering every such block:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/Card.vue: the script is written in coffee, so its imports aren't read.&quot;,&quot;file&quot;:&quot;apps/web/src/Card.vue&quot;}
+</code></pre>
+<p>The warning doesn't change the exit code.</p>
+<h2 id="files-with-syntax-errors">Files with syntax errors</h2>
+<p>As with JavaScript, <strong>a syntax error never drops a file.</strong> Errors in the template and in every script are found, in file order, at their position in the <code>.vue</code> file. The file gets one warning at its earliest error, and its instances have <code>&quot;recovered&quot;: true</code>; see <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a> for the warning and the terminal summary.</p>
+<p>The template parser recovers and keeps reading:</p>
+<ul>
+<li><strong>A tag left open</strong>, such as <code>&lt;Card&gt;</code> with no <code>&lt;/Card&gt;</code>, is reported at the open tag. The tags after it are still found, as its children.</li>
+<li><strong>An end tag with no start tag</strong>, such as a stray <code>&lt;/div&gt;</code>, is reported and skipped.</li>
+</ul>
+<p>Every syntax error Hydrometer reports is one Vue's own parser, <code>@vue/compiler-dom</code> 3.5.47, reports. Template syntax added to Vue after it is reported as an error, though the repo's own Vue builds it; its instances are still counted, marked <code>recovered</code>. See <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>.</p>
+<h3 id="markup-problems">Markup problems</h3>
+<p><strong>A tag left without its <code>&gt;</code></strong>, such as <code>&lt;Card :x=&quot;a&quot; &lt;Button /&gt;</code>, makes Vue read the next tag as attribute names, so <code>Button</code> isn't found. Vue accepts this, so it isn't a syntax error, but the tags are likely not what was meant. Hydrometer reports it as a markup problem, at the attribute that starts with <code>&lt;</code>, and the tags after it are found:</p>
+<pre tabindex="0"><code class="language-text">src/App.vue:6:16: Unexpected &quot;&lt;&quot; in an attribute name: a tag before it may be missing its &quot;&gt;&quot;. (1 markup problem). This isn't a syntax error, but instances in this file may be misread.
+</code></pre>
+<p>The file's instances have <code>&quot;recovered&quot;: true</code>, and it's counted under <code>markupProblemFiles</code> in <code>snapshot.json</code>, not <code>syntaxErrorFiles</code>. A file with both gets both warnings. See <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>.</p>
+<h2 id="files-that-cant-be-read">Files that can't be read</h2>
+<p>The same reasons as for JavaScript files apply: <code>permission denied</code>, <code>not UTF-8 text</code>, <code>the file does not exist</code> and <code>it is a folder</code>. The file is skipped with one warning, such as <code>apps/web/src/Card.vue: not UTF-8 text, so it was skipped.</code> See <a href="parsing.html#files-that-cant-be-read">Files that can't be read</a>.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>The <code>web-vue</code> sample.</strong> In <code>samples/apps/web-vue/src/App.vue</code>, the template has <code>&lt;FailteCard&gt;</code> on line 12, <code>&lt;failte-modal :open=&quot;open&quot;&gt;</code> on line 16, and three components on line 20. All of them are found at those lines. The <code>&lt;script setup lang=&quot;ts&quot;&gt;</code> block is read as TypeScript, so its <code>import { FailteCard, FailteModal } from '@failte/ds-vue'</code> is at line 3, as in the editor. In <code>components/DynamicPanel.vue</code>, <code>&lt;component :is=&quot;current&quot; /&gt;</code> is found on line 10 with a bound <code>is</code> attribute.</p>
+<p><strong>A Vue 2 app.</strong> A table with <code>&lt;template slot=&quot;row&quot; slot-scope=&quot;{ item }&quot;&gt;&lt;Row :item=&quot;item&quot; /&gt;&lt;/template&gt;</code> and a price with <code>:amount=&quot;total | currency&quot;</code> have no syntax errors, and <code>Row</code> and <code>Price</code> are found.</p>
+<p><strong>A pug template.</strong> <code>Card.vue</code> has <code>&lt;template lang=&quot;pug&quot;&gt;</code>. None of its tags are counted, and <code>diagnostics.jsonl</code> has <code>apps/web/src/Card.vue: the template is written in pug, so its tags aren't counted.</code> If many files use pug, their components are missing from the totals: say so in your report.</p>
+<p><strong>A tag left without its <code>&gt;</code>.</strong> <code>&lt;Card :x=&quot;a&quot; &lt;Button /&gt;</code> on line 3 gives the warning <code>...Card.vue:3:18: Unexpected &quot;&lt;&quot; in an attribute name...</code>. <code>Card</code> is found and recovered; <code>Button</code> isn't.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>A component in a template isn't found.</strong> Check that it's in the first <code>&lt;template&gt;</code> block and not in a comment. Then check <code>diagnostics.jsonl</code> for a warning about the file: a pug or <code>src</code> template, a syntax error or an unreadable file.</p>
+<p><strong>A component is on the wrong line.</strong> It shouldn't be: positions are the file's. If you see this, the file may have mixed line ends; report it with the file.</p>
+<p><strong>Many Vue files have warnings for pug.</strong> Hydrometer can't read pug. Those files' components aren't in the totals; count them by hand or note the gap in the report.</p>
+<p><strong>A file has a warning for its script language.</strong> Hydrometer can't read CoffeeScript or other languages that compile to JavaScript. The file's template tags are still found, but the components imported in that script can't be traced to the design system; note the gap in the report.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

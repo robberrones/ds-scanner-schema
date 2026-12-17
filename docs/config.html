@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Check and fix a config with hydrometer config · Hydrometer</title>
+<meta name="description" content="ds-scanner.config.json tells a scan what to measure. Two things help you keep it right:">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/config.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html" aria-current="page">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="check-and-fix-a-config-with-hydrometer-config">Check and fix a config with <code>hydrometer config</code></h1>
+<p><code>ds-scanner.config.json</code> tells a scan what to measure. Two things help you keep it right:</p>
+<ul>
+<li><strong>A JSON Schema</strong>, which <code>init</code> links from every config it writes. Your editor uses it to autocomplete keys, explain each one on hover, and underline mistakes as you type.</li>
+<li><strong><code>hydrometer config</code></strong>, which checks a config the way <code>scan</code> does. It gives the line and column of each mistake and suggests what you probably meant. It can also replace misspelled keys for you, asking first or all at once.</li>
+</ul>
+<p><code>scan</code> and <code>init --catalog-only</code> run the same checks. By default an unknown key is a warning and is ignored. With <code>--strict</code> it's a problem that stops the scan.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#autocomplete-and-validation-in-your-editor">Autocomplete and validation in your editor</a></li>
+<li><a href="#options-and-exit-codes">Options and exit codes</a></li>
+<li><a href="#what-is-checked">What is checked</a></li>
+<li><a href="#unknown-keys-warn-fail-or-fix">Unknown keys: warn, fail or fix</a></li>
+<li><a href="#every-config-key">Every config key</a></li>
+<li><a href="#review-the-result">Review the result</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later.</strong></li>
+<li><strong>A config.</strong> Write one with <a href="init.html"><code>hydrometer init</code></a>, or by hand using <a href="#every-config-key">Every config key</a>.</li>
+<li><strong>For autocomplete, an editor that reads <code>$schema</code>,</strong> such as VS Code or a JetBrains IDE. The editor fetches the schema over HTTPS.</li>
+</ul>
+<p><code>config</code> works offline: it checks the config against the schema that ships with the CLI, never the hosted copy, and makes no network calls. Only your editor fetches <code>$schema</code>. See <a href="scan.html#working-offline">Working offline</a>.</p>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<p>This copy of <code>samples/</code> has three typos in its config: <code>reactt</code> for <code>react</code>, <code>pahts</code> for <code>paths</code> in the Vue entry, and <code>scna</code> for <code>scan</code>.</p>
+<ol>
+<li>
+<p>Check the config. Pass the repo folder or the config file:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer config samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">samples/ds-scanner.config.json:14:5: platforms.reactt needs an &quot;adapter&quot;, because reactt is not a platform. Did you mean &quot;react&quot;? Otherwise, set &quot;adapter&quot; to one of: react, react-native, vue, angular, web-components.
+Warning: samples/ds-scanner.config.json:20:46: platforms.vue has an unknown key &quot;pahts&quot;, which is ignored. Did you mean &quot;paths&quot;?
+Warning: samples/ds-scanner.config.json:28:3: has an unknown key &quot;scna&quot;, which is ignored. Did you mean &quot;scan&quot;?
+To use the suggestions, run: hydrometer config samples/ds-scanner.config.json --fix
+</code></pre>
+<p>It exits with <code>1</code>, because <code>reactt</code> is a problem: a scan of this repo would fail. The two unknown keys are only warnings, but they matter. Without <code>paths</code>, the Vue entry covers the whole repo, and without <code>scan</code>, nothing is ignored.</p>
+</li>
+<li>
+<p>Run it in a terminal to choose for each key, or add <code>--fix</code> to replace them all:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer config samples --fix
+</code></pre>
+<pre tabindex="0"><code class="language-text">Replaced 3 keys in samples/ds-scanner.config.json: &quot;reactt&quot; → &quot;react&quot;, &quot;pahts&quot; → &quot;paths&quot;, &quot;scna&quot; → &quot;scan&quot;.
+
+samples/ds-scanner.config.json can be used.
+</code></pre>
+<p>Only the three keys changed. The rest of the file keeps its formatting, and the result matches the original <code>samples/ds-scanner.config.json</code> exactly.</p>
+</li>
+<li>
+<p>Scan as usual: <code>hydrometer scan samples</code>.</p>
+</li>
+</ol>
+<h2 id="autocomplete-and-validation-in-your-editor">Autocomplete and validation in your editor</h2>
+<p>Every config that <code>init</code> writes starts with:</p>
+<pre tabindex="0"><code class="language-json">&quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+</code></pre>
+<p>With it, the editor:</p>
+<ul>
+<li>lists the keys you can add at each level, including the five platform names under <code>platforms</code>;</li>
+<li>explains each key on hover;</li>
+<li>underlines a key that doesn't belong, a value of the wrong type, an entry that needs <code>adapter</code>, and an entry with neither <code>packages</code> nor <code>manifest</code>.</li>
+</ul>
+<p>For a config written by hand, add the <code>$schema</code> line at the top.</p>
+<p>The editor shows where a mistake is but can't say what you meant: VS Code reports <code>Property pahts is not allowed.</code> That's what <a href="#quick-start"><code>hydrometer config</code></a> adds.</p>
+<p><strong>The schema ships with the CLI too,</strong> at <code>schema/config.v1.json</code> in the package. To work offline, or before the hosted copy is set up, point your editor at that file. In VS Code, add this to <code>.vscode/settings.json</code>, adjusting the path:</p>
+<pre tabindex="0"><code class="language-json">&quot;json.schemas&quot;: [
+  {
+    &quot;fileMatch&quot;: [&quot;ds-scanner.config.json&quot;],
+    &quot;url&quot;: &quot;./node_modules/@hydrometer-rob/hydrometer/schema/config.v1.json&quot;
+  }
+]
+</code></pre>
+<p>The schema URL and file name contain no product name, so configs keep working if the product is renamed.</p>
+<h2 id="options-and-exit-codes">Options and exit codes</h2>
+<pre tabindex="0"><code class="language-bash">hydrometer config [file | folder] [options]
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Argument or option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code> or <code>folder</code></td>
+<td>The config to check, or a folder whose <code>ds-scanner.config.json</code> to check. Defaults to the current folder. One at a time.</td>
+</tr>
+<tr>
+<td><code>--fix</code></td>
+<td>Replace every key that has a suggestion, without asking.</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>Count unknown keys as problems, as <code>scan --strict</code> does.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show help for <code>config</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In a terminal, and without <code>--fix</code>, <code>config</code> asks about each key it has a suggestion for. Without a terminal, as in CI, it changes nothing and prints the command that would apply the suggestions.</p>
+<p>These options on other commands use the same checks:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Option</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scan</code></td>
+<td><code>--strict</code></td>
+<td>A repo whose config has unknown keys fails, instead of warning.</td>
+</tr>
+<tr>
+<td><code>init --catalog-only</code>, <code>init --definitions-only</code></td>
+<td><code>--strict</code></td>
+<td>Stops without writing the catalog or definitions when the config has unknown keys. <code>init</code> refuses <code>--strict</code> without one of these, since it writes the config itself.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="exit-codes">Exit codes</h3>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The config can be used. Warnings are printed, but don't change the code.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>The config has problems, isn't valid JSON or wasn't found, or an option was wrong. With <code>--strict</code>, unknown keys count as problems. Problems go to stderr.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="what-is-checked">What is checked</h2>
+<p><code>config</code>, <code>scan</code> and <code>init --catalog-only</code> all check the same things. The rules for platforms and entries are in <a href="scan.html#what-is-checked">the scan guide</a>. This story adds:</p>
+<ul>
+<li><strong>Line and column.</strong> Every message about a place in the file starts with <code>file:line:column</code>, which most terminals and editors open as a link. Messages about the file as a whole, such as <code>has no &quot;platforms&quot;</code>, give the file only.</li>
+<li><strong>Clear JSON errors.</strong> Invalid JSON is reported at the character where it goes wrong, with what to change. See <a href="#troubleshooting">Troubleshooting</a>.</li>
+<li><strong>Unknown keys.</strong> Each key is compared against the schema. A key the schema doesn't have at that level is reported as unknown. Inside <code>designSystem.latestVersions</code>, any package name is allowed, and inside the reserved keys nothing is checked.</li>
+<li><strong>Suggestions.</strong> When an unknown key is close to a key that belongs there, and isn't in the same object already, the message ends with <code>Did you mean &quot;paths&quot;?</code>. The same goes for an entry name close to a platform that has no entry yet (<code>reactt</code>), and an <code>adapter</code> close to a platform (<code>reac</code>). Case, underscores and a swap of two letters count as small differences, so <code>Paths</code>, <code>tag_prefix</code> and <code>pahts</code> all get a suggestion. When two keys are equally close, there's no suggestion.</li>
+</ul>
+<h2 id="unknown-keys-warn-fail-or-fix">Unknown keys: warn, fail or fix</h2>
+<p><strong>By default, an unknown key is a warning and is ignored.</strong> The scan runs as if the key weren't there. Here <code>myrepo</code> is a copy of <code>samples/</code> with <code>paths</code> misspelled in the React entry:</p>
+<pre tabindex="0"><code class="language-text">myrepo: 81 files, 1 ignored (react 81, react-native 6, vue 10, angular 8, web-components 42), component share 65.4%
+  react: 55 instances (18 ds, 21 local, 15 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 40.7%
+  react-native: 12 instances (11 ds, 1 local), component share 100.0%
+  vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
+  vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+  angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
+  web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
+  @failte/ds-native 3.0.0 in apps/mobile-rn: up to date.
+  @failte/ds-angular 2.0.3 in apps/web-angular: 2 majors behind 4.0.0.
+  @failte/ds-wc 1.1.0 in apps/web-angular: 2 minors behind 1.3.0.
+  @failte/ds-wc 1.0.0 in apps/web-components: 3 minors behind 1.3.0.
+  @failte/ds-react 4.2.0 in apps/web-react: 1 major behind 5.1.0.
+  @failte/ds-wc 1.3.0 in apps/web-react: up to date.
+  @failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.
+  @failte/ds-wc 1.3.0 in apps/web-vue: up to date.
+  3 files have syntax errors; see diagnostics.jsonl.
+  Warning: myrepo/ds-scanner.config.json:14:50: platforms.react has an unknown key &quot;pahts&quot;, which is ignored. Did you mean &quot;paths&quot;?
+  Warning: Not in a git repo, so the commit is unknown.
+  To use the suggestion, run: hydrometer config myrepo/ds-scanner.config.json --fix
+</code></pre>
+<p>Without <code>paths</code>, the React entry covers every file in the repo: 79 instead of 11. It also counts the other apps' components, such as React Native's <code>View</code> as third-party: 51 instances instead of 25.</p>
+<p>The warning is also in the repo's <code>diagnostics.jsonl</code>. The hint appears only for local folders and <code>--config</code> files, because a cloned repo's config is deleted after the scan. Fix those in the repo itself.</p>
+<p>Warning rather than failing means a config written for a later version, with keys this version doesn't know, still scans.</p>
+<p><strong>With <code>--strict</code>, an unknown key fails the repo.</strong> Use it in CI, so a typo can't quietly change the results:</p>
+<pre tabindex="0"><code class="language-text">myrepo: failed. myrepo/ds-scanner.config.json:14:50: platforms.react has an unknown key &quot;pahts&quot;. Did you mean &quot;paths&quot;?
+  To use the suggestion, run: hydrometer config myrepo/ds-scanner.config.json --fix
+</code></pre>
+<p>The exit code is <code>2</code>, as for any failed repo.</p>
+<p><strong>To fix keys, run <code>hydrometer config</code></strong> in a terminal. For each key with a suggestion, it shows the message and asks:</p>
+<pre tabindex="0"><code class="language-text">samples/ds-scanner.config.json:14:5: platforms.reactt needs an &quot;adapter&quot;, because reactt is not a platform. Did you mean &quot;react&quot;? Otherwise, set &quot;adapter&quot; to one of: react, react-native, vue, angular, web-components.
+Replace &quot;reactt&quot; with &quot;react&quot;? [Y/n] y
+
+samples/ds-scanner.config.json:20:46: platforms.vue has an unknown key &quot;pahts&quot;, which is ignored. Did you mean &quot;paths&quot;?
+Replace &quot;pahts&quot; with &quot;paths&quot;? [Y/n] n
+
+samples/ds-scanner.config.json:28:3: has an unknown key &quot;scna&quot;, which is ignored. Did you mean &quot;scan&quot;?
+Replace &quot;scna&quot; with &quot;scan&quot;? [Y/n] y
+
+Replaced 2 keys in samples/ds-scanner.config.json: &quot;reactt&quot; → &quot;react&quot;, &quot;scna&quot; → &quot;scan&quot;.
+
+Warning: samples/ds-scanner.config.json:20:46: platforms.vue has an unknown key &quot;pahts&quot;, which is ignored. Did you mean &quot;paths&quot;?
+
+samples/ds-scanner.config.json can be used, with 1 warning.
+</code></pre>
+<ul>
+<li><strong>Enter</strong> or <code>y</code> replaces the key, and <code>n</code> keeps it as typed.</li>
+<li>The file is written once, after the last answer, and only the key names change: values, spacing, indentation and key order stay as they were.</li>
+<li>A kept key stays a warning, and since you chose to keep it, <code>config</code> doesn't suggest <code>--fix</code> again.</li>
+<li>Keys with no suggestion can't be replaced automatically. Rename or remove them by hand.</li>
+<li>If two unknown keys in one object suggest the same key, only the first is offered, so the object never ends up with the key twice.</li>
+</ul>
+<p><code>--fix</code> does the same without asking, and replaces every key that has a suggestion.</p>
+<h2 id="every-config-key">Every config key</h2>
+<p>The schema is the reference: hover over a key in your editor for its description. In short:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$schema</code></td>
+<td>The JSON Schema for the file. Written by <code>init</code>.</td>
+</tr>
+<tr>
+<td><code>designSystem.components</code></td>
+<td>The component catalog, relative to the repo root. Usually <code>ds-components.json</code>.</td>
+</tr>
+<tr>
+<td><code>designSystem.latestVersions</code></td>
+<td>The latest version of each design system package, by package name. Scans compare each app's installed version with it; see <a href="scan.html#versions">Versions</a>.</td>
+</tr>
+<tr>
+<td><code>platforms</code></td>
+<td>One entry per adapter run. Required, with at least one entry. See <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.adapter</code></td>
+<td>The adapter that scans the entry. Required when the entry isn't named after a platform.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.packages</code></td>
+<td>The design system packages the entry measures.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.paths</code></td>
+<td>Patterns of the files the entry covers. Every file when left out. See <a href="scan.html#patterns">Patterns</a>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.manifest</code></td>
+<td>Web components: the Custom Elements Manifest, or a list of them, relative to the repo being scanned. Its tags are the design system's; see <a href="web-components.html#the-manifest">The manifest</a>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.tagPrefix</code></td>
+<td>Web components: the prefix the design system's tags start with. A tag with the prefix that isn't in the manifest is <code>unresolved</code>, with a warning; see <a href="web-components.html#tags-that-start-with-the-prefix-but-arent-in-the-manifest">Tags that start with the prefix</a>.</td>
+</tr>
+<tr>
+<td><code>platforms.&lt;entry&gt;.globalComponents</code></td>
+<td>Vue: design system components registered globally by a plugin, such as <code>app.use(FailteDS)</code>, in either spelling. Components registered with <code>app.component()</code> are found in the code. See <a href="vue.html#global-components">Global components</a>.</td>
+</tr>
+<tr>
+<td><code>scan.ignore</code></td>
+<td>Patterns of files to leave out, added to the defaults (<code>**/*.test.*</code>, <code>**/*.spec.*</code>, <code>**/*.stories.*</code> and <code>**/dist/</code>). See <a href="scan.html#files-left-out">Files left out</a>.</td>
+</tr>
+<tr>
+<td><code>tokens</code>, <code>ownership</code>, <code>repos.discover</code>, <code>output.publish</code></td>
+<td>Reserved for later versions. Accepted with a warning and ignored.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every entry needs <code>packages</code> (a non-empty list) or <code>manifest</code>.</p>
+<h2 id="review-the-result">Review the result</h2>
+<ol>
+<li><strong>Fix every problem.</strong> A config with problems can't be scanned.</li>
+<li><strong>Read every warning.</strong> An ignored key usually means part of the config isn't doing what you meant. The most costly is a misspelled <code>paths</code>, which makes the entry cover the whole repo.</li>
+<li><strong>Check the replacements</strong> with <code>git diff</code>. Only key names should have changed.</li>
+<li><strong>Keep <code>$schema</code></strong> in the file, so the next person editing it gets the same help.</li>
+</ol>
+<h2 id="examples">Examples</h2>
+<p><strong>Check the config in the current folder:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer config
+</code></pre>
+<p><strong>Check a config passed to <code>scan --config</code>:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer config ~/audits/failte/ds-scanner.config.json
+</code></pre>
+<p><strong>Fail CI on any config mistake, including unknown keys:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer config --strict
+hydrometer scan . --strict --out results
+</code></pre>
+<p><strong>Fix every suggested key without prompts, then review:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer config --fix
+git diff ds-scanner.config.json
+</code></pre>
+<p><strong>Try it on the samples.</strong> Copy them, add a typo and check:</p>
+<pre tabindex="0"><code class="language-bash">cp -R samples /tmp/samples
+sed -i.bak 's/&quot;scan&quot;: {/&quot;scna&quot;: {/' /tmp/samples/ds-scanner.config.json
+node packages/cli/dist/cli.js config /tmp/samples
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: is not valid JSON. &lt;reason&gt;</code></strong>
+The file isn't valid JSON. The position points at the character where it goes wrong:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Remove the comma before &quot;}&quot;: JSON does not allow a trailing comma.</code> (or <code>&quot;]&quot;</code>)</td>
+<td>Delete the comma after the last item.</td>
+</tr>
+<tr>
+<td><code>Comments are not allowed in JSON.</code></td>
+<td>Delete the comment. JSON has no comments: keep notes in the repo's README.</td>
+</tr>
+<tr>
+<td><code>Strings need double quotes, not single quotes.</code> or <code>Expected a key in double quotes, ...</code></td>
+<td>Use <code>&quot;</code> around keys and strings.</td>
+</tr>
+<tr>
+<td><code>Expected &quot;:&quot; after the key &quot;&lt;key&gt;&quot;, ...</code></td>
+<td>Add the colon.</td>
+</tr>
+<tr>
+<td><code>Expected &quot;,&quot; or &quot;}&quot; after the value of &quot;&lt;key&gt;&quot;, ...</code> or <code>Expected &quot;,&quot; or &quot;]&quot; in the list, ...</code></td>
+<td>A comma is missing between two items.</td>
+</tr>
+<tr>
+<td><code>This string has no closing quote.</code></td>
+<td>Add the missing <code>&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>Expected a value, but found ...</code></td>
+<td>A value is missing or misspelled, as in <code>tru</code>. The file may also be empty.</td>
+</tr>
+<tr>
+<td><code>Expected the end of the file after the value, ...</code></td>
+<td>Something follows the closing <code>}</code>, such as a second object.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;object&gt; has an unknown key &quot;&lt;key&gt;&quot;, which is ignored. Did you mean &quot;&lt;other&gt;&quot;?</code></strong>
+A warning: the key is misspelled or doesn't belong there. Run <code>hydrometer config --fix</code>, or fix it by hand. Without <code>Did you mean</code>, nothing close was found: check the key against <a href="#every-config-key">Every config key</a>.</p>
+<p><strong><code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: has an unknown key &quot;&lt;key&gt;&quot; ...</code>, with no object named</strong>
+The key is at the top level of the file.</p>
+<p><strong><code>... has an unknown key &quot;&lt;key&gt;&quot;. Did you mean &quot;&lt;other&gt;&quot;?</code> as a failure</strong>
+<code>--strict</code> is on, so unknown keys are problems. Fix the key, or run without <code>--strict</code>.</p>
+<p><strong><code>platforms.&lt;name&gt; needs an &quot;adapter&quot;, because &lt;name&gt; is not a platform. Did you mean &quot;&lt;platform&gt;&quot;? Otherwise, set &quot;adapter&quot; to one of: ...</code></strong>
+Either the entry name is a misspelled platform, which <code>config --fix</code> can rename, or it's a second entry for a platform and needs <code>adapter</code>. See <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</p>
+<p><strong><code>platforms.&lt;name&gt;.adapter must be one of: ... Did you mean &quot;&lt;platform&gt;&quot;?</code></strong>
+Fix the spelling of <code>adapter</code>. <code>config --fix</code> only renames keys, so change this value by hand.</p>
+<p><strong><code>To use the suggestions, run: hydrometer config &lt;file&gt; --fix</code></strong>
+Not an error: a hint after warnings or problems that have suggestions. Run the command, or run it without <code>--fix</code> in a terminal to choose for each key.</p>
+<p><strong><code>No ds-scanner.config.json in &lt;folder&gt;. Run init to write one.</code>, <code>&lt;file&gt;: not found.</code></strong>
+Check the path. A folder is looked in for <code>ds-scanner.config.json</code>, and anything else is read as the config file.</p>
+<p><strong><code>config checks one file at a time.</code>, <code>Unknown option for config: &lt;option&gt;</code></strong>
+Pass a single file or folder, and only the options in <a href="#options-and-exit-codes">Options and exit codes</a>.</p>
+<p><strong><code>--strict only applies with --catalog-only, which reads an existing config.</code></strong>
+Plain <code>init</code> writes the config itself, so there's nothing to be strict about. Use <code>--strict</code> with <code>init --catalog-only</code>, <code>scan</code> or <code>config</code>.</p>
+<p><strong>The editor says it can't load the schema.</strong>
+The schema isn't hosted yet or you're offline. Point the editor at the copy in the CLI package, as shown in <a href="#autocomplete-and-validation-in-your-editor">Autocomplete and validation in your editor</a>.</p>
+<p><strong>The editor and <code>config</code> disagree.</strong>
+They read the same schema, so this shouldn't happen. If it does, the editor may have cached an older copy of the schema. Reload the window. If they still disagree, report the config that shows it.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

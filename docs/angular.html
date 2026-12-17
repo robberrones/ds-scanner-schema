@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Count Angular components · Hydrometer</title>
+<meta name="description" content="When a config has an entry with the angular adapter, hydrometer scan counts every Angular component instance in the templates of the files that entry covers: external templates (templateUrl) and inline templates (template). It records each instance's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/angular.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html" aria-current="page">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="count-angular-components">Count Angular components</h1>
+<p>When a config has an entry with the <code>angular</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts every Angular component instance in the templates of the files that entry covers: external templates (<code>templateUrl</code>) and inline templates (<code>template</code>). It records each instance's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to <code>instances.jsonl</code>, with totals in <code>snapshot.json</code> and in the terminal.</p>
+<p>This page is for consultants and design system leads reading Angular results, and for anyone checking why a tag was counted the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-is-counted">What is counted</a></li>
+<li><a href="#how-a-tag-finds-its-component">How a tag finds its component</a></li>
+<li><a href="#the-naming-convention-is-a-guess">The naming convention is a guess</a></li>
+<li><a href="#tags-that-match-nothing">Tags that match nothing</a></li>
+<li><a href="#props">Props</a></li>
+<li><a href="#files-with-problems">Files with problems</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A config with an Angular entry.</strong> <a href="init.html"><code>hydrometer init</code></a> writes one, such as <code>&quot;angular&quot;: { &quot;packages&quot;: [&quot;@failte/ds-angular&quot;], &quot;paths&quot;: [&quot;apps/web-angular/**&quot;] }</code>. An entry with another name needs <code>&quot;adapter&quot;: &quot;angular&quot;</code>; see <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</li>
+<li><strong>The design system packages in <code>packages</code>.</strong> They decide what counts as <code>ds</code>.</li>
+<li><strong>The catalog, <code>ds-components.json</code>, beside the config.</strong> <code>init</code> drafts it, with each Angular component's selector, such as <code>ftng-card</code>, read from the design system package. It's the most reliable way the scan has to recognize design system tags. Without it, the scan falls back on a guess; see <a href="#how-a-tag-finds-its-component">How a tag finds its component</a>. See <a href="catalog.html">Draft the component catalog</a>.</li>
+<li><strong>No install needed.</strong> The scan never reads <code>node_modules</code>, so it gives the same results whether or not the repo's dependencies are installed.</li>
+</ul>
+<p>How templates are parsed, including their known limits, is in <a href="angular-parsing.html">How Hydrometer reads Angular templates</a>.</p>
+<p>A local component whose template's one top-level element is a design system component, such as <code>app-notice</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Inputs set to their default, and deprecated inputs, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>. Components with attribute selectors, such as <code>&lt;button mat-button&gt;</code> (US-56), come with their own story. Web component tags in Angular templates are counted by the Web Components adapter; see <a href="web-components.html">Count web components</a>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Scan the samples:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">samples: 42 files, 1 ignored (react 13, react-native 6, vue 10, angular 8, web-components 42), component share 85.4%
+  ...
+  angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
+  3 files have syntax errors; see diagnostics.jsonl.
+</code></pre>
+</li>
+<li>
+<p>Open <code>scan-results/samples/instances.jsonl</code> and look for <code>&quot;platform&quot;:&quot;angular&quot;</code>. This is <code>&lt;ftng-alert&gt;</code> in the inline template of <code>apps/web-angular/src/app/summary/summary.component.ts</code>, at its line in the <code>.ts</code> file:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;ftng-alert&quot;,&quot;entry&quot;:&quot;angular&quot;,&quot;adapter&quot;:&quot;angular&quot;,&quot;platform&quot;:&quot;angular&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-angular/src/app/summary/summary.component.ts&quot;,&quot;line&quot;:11,&quot;column&quot;:7,&quot;syntax&quot;:&quot;template&quot;,&quot;props&quot;:{&quot;kind&quot;:&quot;warning&quot;},&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;fdfb29851de3e5b6c85eaa17f978b37e65a6e49c&quot;}
+</code></pre>
+</li>
+<li>
+<p>Check the counts in <code>snapshot.json</code>:</p>
+<pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
+  &quot;angular&quot;: { &quot;ds&quot;: 10, &quot;local&quot;: 2, &quot;third-party&quot;: 1 }
+}
+</code></pre>
+</li>
+</ol>
+<p>Every field of an instance is described in <a href="contract.html#instance">the adapter contract</a>.</p>
+<h2 id="what-is-counted">What is counted</h2>
+<p><strong>Files.</strong> The entry's <code>.ts</code> files, for components and their inline templates, and the <code>.html</code> files a component's <code>templateUrl</code> leads to. Other <code>.html</code> files, such as <code>src/index.html</code> with its <code>&lt;app-root&gt;</code>, aren't templates and aren't read. Declaration files (<code>.d.ts</code>) are left out, and so are test, story and build files, by <a href="scan.html#files-left-out">the ignore rules</a>.</p>
+<p><strong>Instances.</strong> Each element of a component in a template. <code>syntax</code> is <code>template</code>. <code>line</code> and <code>column</code> count from 1, at the <code>&lt;</code>. Each case links to a line in the samples that shows it.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Where the element is</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A template in an <code>.html</code> file that a component's <code>templateUrl</code> leads to</td>
+<td><code>app.component.html:2</code></td>
+</tr>
+<tr>
+<td>An inline template; <code>line</code> and <code>column</code> are in the <code>.ts</code> file</td>
+<td><code>summary.component.ts:11</code></td>
+</tr>
+<tr>
+<td>Inside an <code>@if</code> block</td>
+<td><code>app.component.html:5</code></td>
+</tr>
+<tr>
+<td>Inside an <code>@for</code> block</td>
+<td><code>app.component.html:6</code></td>
+</tr>
+<tr>
+<td>Inside an <code>@switch</code> block</td>
+<td><code>app.component.html:3</code></td>
+</tr>
+<tr>
+<td>Inside an <code>@defer</code> block</td>
+<td><code>app.component.html:10</code></td>
+</tr>
+<tr>
+<td>On an element with <code>*ngIf</code></td>
+<td><code>app.component.html:8</code></td>
+</tr>
+<tr>
+<td>On an element with <code>*ngFor</code></td>
+<td><code>app.component.html:4</code></td>
+</tr>
+<tr>
+<td>Inside <code>&lt;ng-container&gt;</code></td>
+<td><code>summary.component.ts:11</code></td>
+</tr>
+<tr>
+<td>Inside <code>&lt;ng-template&gt;</code></td>
+<td><code>summary.component.ts:12</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Names.</strong> An Angular instance is named by its tag, such as <code>ftng-card</code>, not by its class, such as <code>FtngCardComponent</code>. Angular instances have no <code>alias</code>, <code>parent</code> or <code>case</code>.</p>
+<p><strong>Not counted:</strong></p>
+<ul>
+<li>HTML elements, such as <code>&lt;div&gt;</code> and <code>&lt;input&gt;</code>, unless a component in the repo has that selector. Sample: <code>app.component.html:1</code>.</li>
+<li>Angular's own <code>&lt;ng-container&gt;</code>, <code>&lt;ng-template&gt;</code> and <code>&lt;ng-content&gt;</code>. Sample: <code>notice.component.ts:10</code>.</li>
+<li>Components with attribute selectors, such as Material's <code>&lt;button mat-button&gt;</code> (US-56). Sample: <code>app.component.html:11</code>.</li>
+</ul>
+<h2 id="how-a-tag-finds-its-component">How a tag finds its component</h2>
+<p>A template names a component by its selector, such as <code>&lt;ftng-card&gt;</code>, while the app's code imports its class, such as <code>FtngCardComponent</code>. Only the component's own package says which selector a class has, and the scan never reads <code>node_modules</code>. So a tag is matched in this order, and the first match wins:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Rule</th>
+<th><code>source</code></th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A <code>@Component</code> in the entry's files has the tag as its selector, or as one of a list, such as <code>'app-a, app-b'</code>.</td>
+<td><code>local</code></td>
+<td><code>&lt;app-summary&gt;</code>, from <code>selector: 'app-summary'</code> in <code>summary.component.ts</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>The catalog lists the tag for this entry.</td>
+<td><code>ds</code></td>
+<td><code>&lt;ftng-card&gt;</code>, from <code>&quot;angular&quot;: &quot;ftng-card&quot;</code> in <code>ds-components.json</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>A class imported anywhere in the entry's files matches the tag by Angular's naming convention. Its package decides the source.</td>
+<td><code>ds</code> or <code>third-party</code></td>
+<td><code>&lt;mat-icon&gt;</code>, from <code>MatIconModule</code> in <code>@angular/material/icon</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nothing matches, but the tag is a design system tag of a web component entry.</td>
+<td>Not counted by Angular</td>
+<td><code>&lt;failte-badge&gt;</code>, counted by the Web Components adapter; see <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Nothing matches a tag with a hyphen.</td>
+<td><code>unresolved</code></td>
+<td><code>&lt;x-chart&gt;</code>; see <a href="#tags-that-match-nothing">Tags that match nothing</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>The naming convention.</strong> Angular's style guide names a class after its selector. A class name without <code>Component</code>, <code>Directive</code> or <code>Module</code>, in kebab case, gives a tag:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Tag</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FtngCardComponent</code></td>
+<td><code>ftng-card</code></td>
+<td><code>&lt;ftng-card&gt;</code></td>
+</tr>
+<tr>
+<td><code>MatIconModule</code></td>
+<td><code>mat-icon</code></td>
+<td><code>&lt;mat-icon&gt;</code></td>
+</tr>
+<tr>
+<td><code>FtngModule</code></td>
+<td><code>ftng</code></td>
+<td><code>&lt;ftng-tooltip&gt;</code>, <code>&lt;ftng-badge&gt;</code> and any other tag starting with <code>ftng-</code></td>
+</tr>
+<tr>
+<td><code>MatTableModule</code></td>
+<td><code>mat-table</code></td>
+<td><code>&lt;mat-table&gt;</code>, and <code>&lt;mat-header-row&gt;</code> through its first part, <code>mat</code>, when every imported <code>mat</code> class comes from the same package</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The longest match wins, so <code>FtngCardComponent</code> beats <code>FtngModule</code> for <code>&lt;ftng-card&gt;</code>. The class's import is followed as in React: through barrel files and path aliases, with <code>via</code>, and a workspace package in the repo is <code>local</code>. Imports from <code>@angular/core</code> are never matched, because names such as <code>Input</code> aren't components.</p>
+<p>The imports can be anywhere in the entry, not only in the component that uses the tag. Angular won't build a template with an element it doesn't know, so a tag in a template is imported somewhere: in the component's standalone <code>imports</code>, or in an NgModule.</p>
+<p><strong>When the catalog and an import both match,</strong> the catalog decides that the tag is <code>ds</code>, and the import gives its <code>via</code>.</p>
+<h2 id="the-naming-convention-is-a-guess">The naming convention is a guess</h2>
+<p>The catalog is read from the design system's own declarations, so it's accurate. The naming convention isn't: it works for Angular's style guide and for libraries such as Material, but it can be wrong.</p>
+<ul>
+<li><strong>A class that doesn't follow the convention.</strong> <code>export class Button</code> with <code>selector: 'ds-btn'</code> gives the tag <code>button</code>, which matches nothing. <code>&lt;ds-btn&gt;</code> is <code>unresolved</code>.</li>
+<li><strong>A module named differently from its components.</strong> <code>DesignSystemModule</code> exporting <code>&lt;ftng-card&gt;</code> gives <code>design-system</code>, which matches nothing.</li>
+<li><strong>Two packages with the same prefix.</strong> If a team imports <code>FtngChartModule</code> from another package, <code>&lt;ftng-chart&gt;</code> matches it, even if the design system also has a chart.</li>
+</ul>
+<p>So: <strong>keep the catalog up to date.</strong> A tag listed there is <code>ds</code> whatever its class is named. The first two cases show up as tags that match nothing, with a warning that says to add them to the catalog. US-55 will look for a way to match selectors without guessing.</p>
+<h2 id="tags-that-match-nothing">Tags that match nothing</h2>
+<p>A tag with a hyphen that matches nothing is counted as <code>unresolved</code>, with <code>component: null</code>. It's often a third-party web component used with <code>CUSTOM_ELEMENTS_SCHEMA</code>, or a design system component whose class doesn't follow the naming convention. The web component design system's own tags aren't among them: the Web Components adapter counts those. The scan says which tags they are:</p>
+<ul>
+<li>
+<p><strong>One warning per tag and entry</strong> in <code>diagnostics.jsonl</code>, at its first use, with how many times it's used:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/app/report.component.html:4:5: &lt;x-chart&gt; doesn't match a component, so its 3 uses are counted as unresolved. If it's a design system component, add it to ds-components.json for this entry.&quot;,&quot;file&quot;:&quot;apps/web/src/app/report.component.html&quot;,&quot;line&quot;:4,&quot;column&quot;:5,&quot;entry&quot;:&quot;angular&quot;,&quot;adapter&quot;:&quot;angular&quot;}
+</code></pre>
+</li>
+<li>
+<p><strong>One line per repo</strong> in the terminal:</p>
+<pre tabindex="0"><code class="language-text">2 Angular tags don't match a component (x-chart, sl-dialog); see diagnostics.jsonl.
+</code></pre>
+</li>
+</ul>
+<p>For a design system component, add it to the catalog under the entry, such as <code>&quot;angular&quot;: &quot;x-chart&quot;</code>, and scan again. For a tag of the web component design system, check that it's in the web component entry's manifest.</p>
+<h2 id="props">Props</h2>
+<pre tabindex="0"><code class="language-html">&lt;ftng-card title=&quot;Plan&quot; disabled [size]=&quot;3&quot; [(open)]=&quot;isOpen&quot; (close)=&quot;done()&quot; *ngIf=&quot;show&quot; #card /&gt;
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>In <code>props</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title=&quot;Plan&quot;</code></td>
+<td><code>&quot;title&quot;: &quot;Plan&quot;</code>: static values are strings</td>
+</tr>
+<tr>
+<td><code>disabled</code>, with no value</td>
+<td><code>&quot;disabled&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>[size]=&quot;3&quot;</code>, <code>bind-size=&quot;3&quot;</code>, <code>[tone]=&quot;'calm'&quot;</code>, <code>[on]=&quot;true&quot;</code></td>
+<td>The literal: <code>3</code>, <code>&quot;calm&quot;</code>, <code>true</code></td>
+</tr>
+<tr>
+<td><code>[user]=&quot;user&quot;</code>, or any other expression</td>
+<td><code>{&quot;expression&quot;: true}</code>. The source text is never stored.</td>
+</tr>
+<tr>
+<td><code>[(open)]=&quot;isOpen&quot;</code>, <code>bindon-open=&quot;isOpen&quot;</code></td>
+<td><code>&quot;open&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>(close)=&quot;done()&quot;</code>, <code>on-close=&quot;done()&quot;</code></td>
+<td><code>&quot;(close)&quot;: {&quot;expression&quot;: true}</code>. Outputs keep their brackets, so they never clash with an input of the same name.</td>
+</tr>
+<tr>
+<td><code>*ngIf</code>, <code>#card</code>, <code>let-item</code>, <code>@fade</code>, <code>[attr.x]</code>, <code>[class.x]</code>, <code>[style.x]</code></td>
+<td>Not props</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Children and projected content are never props.</p>
+<h2 id="files-with-problems">Files with problems</h2>
+<p>A template with syntax errors is still read. Every instance in it has <code>&quot;recovered&quot;: true</code>, and the file gets one warning at its first error. The sample template <code>apps/web-angular/src/app/promo/promo.component.html</code> has a <code>&lt;div</code> missing its <code>&gt;</code>:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web-angular/src/app/promo/promo.component.html:2:3: Opening tag \&quot;div\&quot; not terminated. (1 syntax error). Instances in this file are counted but may be incomplete.&quot;,&quot;file&quot;:&quot;apps/web-angular/src/app/promo/promo.component.html&quot;,&quot;line&quot;:2,&quot;column&quot;:3,&quot;entry&quot;:&quot;angular&quot;,&quot;adapter&quot;:&quot;angular&quot;}
+</code></pre>
+<p>For an inline template, the warning is for the <code>.ts</code> file, and counts its TypeScript errors too.</p>
+<ul>
+<li>A file that can't be read is skipped with a warning. A <code>templateUrl</code> that leads to a missing file gives <code>&lt;file&gt;: the file does not exist, so it was skipped.</code></li>
+<li>A <code>template</code> or <code>templateUrl</code> built in code, such as <code>header + body</code>, isn't read, and the file gets a warning; see <a href="angular-parsing.html#templates-that-arent-read">Templates that aren't read</a>.</li>
+<li>A catalog that isn't valid JSON gives a warning, and the scan goes on without it.</li>
+</ul>
+<p>None of these change the exit code.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>The <code>web-angular</code> sample.</strong> <code>app.component.ts</code> imports <code>FtngButtonComponent</code> and <code>FtngCardComponent</code> from the design system, <code>MatIconModule</code> from Material and <code>SummaryComponent</code> from the repo. In its template, <code>&lt;ftng-card&gt;</code> and <code>&lt;ftng-button&gt;</code> are <code>ds</code> because the catalog lists them, <code>&lt;mat-icon&gt;</code> is <code>third-party</code> through <code>MatIconModule</code>, and <code>&lt;app-summary&gt;</code> is <code>local</code> from <code>SummaryComponent</code>'s selector.</p>
+<p><strong>An NgModule app without a catalog.</strong> <code>app.module.ts</code> imports <code>FtngModule</code> from <code>@failte/ds-angular</code>, and templates use <code>&lt;ftng-card&gt;</code>, <code>&lt;ftng-tooltip&gt;</code> and <code>&lt;ftng-badge&gt;</code>. All three match <code>FtngModule</code> by its tag, <code>ftng</code>, and are <code>ds</code>.</p>
+<p><strong>A design system imported through a barrel.</strong> <code>src/ui/index.ts</code> has <code>export { FtngCardComponent } from '@failte/ds-angular'</code>, and components import from <code>./ui</code>. <code>&lt;ftng-card&gt;</code> is <code>ds</code> with <code>via: [&quot;src/ui/index.ts&quot;]</code>.</p>
+<p><strong>A class that breaks the convention.</strong> The design system exports <code>Button</code> with <code>selector: 'ds-btn'</code>, and there's no catalog. <code>&lt;ds-btn&gt;</code> is <code>unresolved</code>, and the warning says to add it to the catalog. After adding <code>&quot;angular&quot;: &quot;ds-btn&quot;</code>, it's <code>ds</code>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>Design system tags are <code>unresolved</code>.</strong> Their classes don't follow the naming convention, or the catalog is missing. Run <code>init --catalog-only</code> to draft the catalog, or add the tags to it by hand under the entry's name.</p>
+<p><strong>Design system tags are <code>third-party</code>.</strong> The class they matched comes from a package that isn't in the entry's <code>packages</code>. Add the design system package. If another package's class matched by mistake, add the tag to the catalog, which is checked first.</p>
+<p><strong>A local component is <code>unresolved</code>.</strong> Its <code>@Component</code> isn't in the entry's <code>paths</code>, or its selector isn't a plain string. Check the entry's <code>paths</code> in the config.</p>
+<p><strong>An external template's components are missing.</strong> Check that the <code>.html</code> file is in <code>files.jsonl</code> with the Angular entry, and that a component's <code>templateUrl</code> names it as written, beside the component file. A template that no component points to isn't read.</p>
+<p><strong>Many <code>unresolved</code> tags are web components.</strong> Templates with <code>CUSTOM_ELEMENTS_SCHEMA</code> use them freely. The design system's own web components are counted by the Web Components adapter once its entry has a manifest; other libraries' tags, such as Shoelace's, stay <code>unresolved</code> in Angular.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

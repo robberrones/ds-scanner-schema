@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Count React components · Hydrometer</title>
+<meta name="description" content="When a config has an entry with the react adapter, hydrometer scan counts every React component instance in the files that entry covers. It records each one's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/react.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html" aria-current="page">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="count-react-components">Count React components</h1>
+<p>When a config has an entry with the <code>react</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts every React component instance in the files that entry covers. It records each one's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to <code>instances.jsonl</code>, with totals in <code>snapshot.json</code> and in the terminal.</p>
+<p>This page is for consultants and design system leads reading React results, and for anyone checking why a component was counted the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-is-counted">What is counted</a></li>
+<li><a href="#where-each-component-comes-from">Where each component comes from</a></li>
+<li><a href="#how-components-are-named">How components are named</a></li>
+<li><a href="#props">Props</a></li>
+<li><a href="#files-with-syntax-errors-and-files-that-cant-be-read">Files with syntax errors and files that can't be read</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A config with a React entry.</strong> <a href="init.html"><code>hydrometer init</code></a> writes one, such as <code>&quot;react&quot;: { &quot;packages&quot;: [&quot;@failte/ds-react&quot;], &quot;paths&quot;: [&quot;apps/web-react/**&quot;] }</code>. An entry with another name needs <code>&quot;adapter&quot;: &quot;react&quot;</code>; see <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</li>
+<li><strong>The design system packages in <code>packages</code>.</strong> They decide what counts as <code>ds</code>. A subpath import such as <code>@failte/ds-react/button</code> counts for <code>@failte/ds-react</code>.</li>
+<li><strong>No install needed.</strong> The scan never reads <code>node_modules</code>, so it gives the same results whether or not the repo's dependencies are installed.</li>
+</ul>
+<p>A local component whose root element is a design system component, such as <code>PrimaryButton</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Props set to their default, and deprecated props, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>. Web component tags in JSX are counted by the Web Components adapter; see <a href="web-components.html">Count web components</a>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Scan the samples:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">samples: 42 files, 1 ignored (react 13, react-native 6, vue 10, angular 8, web-components 42), component share 85.4%
+  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+  ...
+  3 files have syntax errors; see diagnostics.jsonl.
+</code></pre>
+</li>
+<li>
+<p>Open <code>scan-results/samples/instances.jsonl</code>. Each line is one instance. This is <code>&lt;FailteCard&gt;</code> in <code>apps/web-react/src/pages/Settings.tsx</code>, which comes from the design system through a barrel file:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;],&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;0660ebe35dd718a5e241127931522335a19270c3&quot;}
+</code></pre>
+</li>
+<li>
+<p>Check the counts in <code>snapshot.json</code>:</p>
+<pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
+  &quot;react&quot;: { &quot;ds&quot;: 18, &quot;local&quot;: 9, &quot;third-party&quot;: 2, &quot;unresolved&quot;: 1 }
+}
+</code></pre>
+</li>
+</ol>
+<p>Every field of an instance is described in <a href="contract.html#instance">the adapter contract</a>.</p>
+<h2 id="what-is-counted">What is counted</h2>
+<p><strong>Files.</strong> The entry's <code>.js</code>, <code>.jsx</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.ts</code>, <code>.tsx</code>, <code>.mts</code> and <code>.cts</code> files. Test, story and build files are left out by <a href="scan.html#files-left-out">the ignore rules</a>.</p>
+<p><strong>Instances.</strong> <code>line</code> and <code>column</code> count from 1, at the <code>&lt;</code> of the tag or the start of the call. Each case links to a line in the samples that shows it.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th><code>syntax</code></th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A JSX tag of a component, <code>&lt;Button&gt;</code> or <code>&lt;Button /&gt;</code></td>
+<td><code>jsx</code></td>
+<td><code>App.tsx:18</code></td>
+</tr>
+<tr>
+<td>A <code>createElement(Button, …)</code> call, with <code>createElement</code> imported from <code>react</code></td>
+<td><code>createElement</code></td>
+<td><code>Dynamic.tsx:7</code></td>
+</tr>
+<tr>
+<td>A <code>React.createElement(Button, …)</code> call</td>
+<td><code>createElement</code></td>
+<td><code>Dynamic.tsx:12</code></td>
+</tr>
+<tr>
+<td>A tag with a dot, even when it's lowercase, as React treats it: <code>&lt;motion.div&gt;</code> from framer-motion is the third-party component <code>motion.div</code></td>
+<td><code>jsx</code></td>
+<td><code>Pay.tsx:18</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Not counted:</strong></p>
+<ul>
+<li>HTML elements: lowercase tags such as <code>&lt;div&gt;</code>. Sample: <code>AccountSummary.tsx:6</code>.</li>
+<li>Custom elements: hyphenated tags such as <code>&lt;failte-badge&gt;</code>. Design system web component tags are counted by the Web Components adapter; see <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a>. Sample: <code>App.tsx:22</code>.</li>
+<li>Fragments, <code>&lt;&gt;…&lt;/&gt;</code>. Sample: <code>App.tsx:40</code>.</li>
+<li>React's own components: <code>Fragment</code>, <code>Suspense</code>, <code>StrictMode</code> and <code>Profiler</code>. Sample: <code>App.tsx:39</code>.</li>
+<li>A component passed as a value, as in <code>&lt;Dynamic fallback={FailteCard} /&gt;</code>: only <code>Dynamic</code> is an instance. Sample: <code>Settings.tsx:11</code>.</li>
+<li>Declaration files (<code>.d.ts</code>), because they describe components and never use them. Sample: <code>custom-elements.d.ts:7</code>.</li>
+</ul>
+<p><strong>Entries that cover the same file.</strong> When two entries with the <code>react</code> adapter cover a file, each instance is still counted once. See <a href="scan.html#entries-and-adapters">Entries and adapters</a>.</p>
+<h2 id="where-each-component-comes-from">Where each component comes from</h2>
+<p><code>source</code> says where a component comes from. It's decided from the code and the repo's own files.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>When</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ds</code></td>
+<td>Imported from a package in the entry's <code>packages</code>, or a subpath of one, directly or through repo files. This holds even when the package's source is in the repo.</td>
+<td><code>import { Button } from '@failte/ds-react'</code></td>
+</tr>
+<tr>
+<td><code>local</code></td>
+<td>Declared in the repo: at the top of a file, in another repo file, or in a workspace package, one whose <code>package.json</code> is in the repo.</td>
+<td><code>import { AccountSummary } from './components/AccountSummary'</code></td>
+</tr>
+<tr>
+<td><code>third-party</code></td>
+<td>Imported from any other package.</td>
+<td><code>import Select from 'react-select'</code></td>
+</tr>
+<tr>
+<td><code>unresolved</code></td>
+<td>Can't be known without running the code: a name bound inside a function, such as a parameter or <code>const Comp = flag ? Card : Alert</code>. <code>component</code> is <code>null</code>.</td>
+<td><code>createElement(Comp, null)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Imports are followed to where the component is declared:</p>
+<ul>
+<li><strong>Re-exports in repo files,</strong> at any depth: <code>export { Card } from …</code>, renamed (<code>export { Card as FailteCard }</code>), <code>export * from …</code> and <code>export { default as Hero } from …</code>.</li>
+<li><strong>Index files and extensions:</strong> <code>./ui</code> finds <code>ui/index.ts</code>, and <code>./Button.js</code> finds <code>Button.ts</code>, as TypeScript does.</li>
+<li><strong>Path aliases</strong> from <code>compilerOptions.paths</code> and <code>baseUrl</code> in the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the file, including what it <code>extends</code> within the repo. An <code>@/ui</code> import that leads to a repo folder isn't a package.</li>
+<li><strong>Workspace packages,</strong> from their <code>source</code>, <code>exports</code>, <code>module</code> or <code>main</code> field, or an <code>index</code> file.</li>
+</ul>
+<p>An import cycle stops the search, and the component counts as <code>local</code>.</p>
+<h2 id="how-components-are-named">How components are named</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>component</code></td>
+<td>The name the component is exported under where it's declared.</td>
+<td><code>Card</code>, for <code>import { FailteCard } from '../ui'</code> where <code>ui/index.ts</code> has <code>export { Card as FailteCard } from '@failte/ds-react'</code></td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>The name the file uses, when it differs.</td>
+<td><code>FailteCard</code>, <code>DSButton</code> for <code>Button as DSButton</code>, or <code>DS.Button</code> for a namespace import</td>
+</tr>
+<tr>
+<td><code>via</code></td>
+<td>The repo files the import passed through, in order.</td>
+<td><code>[&quot;apps/web-react/src/ui/index.ts&quot;]</code></td>
+</tr>
+<tr>
+<td><code>parent</code></td>
+<td>For a subcomponent, the component it belongs to. Subcomponents are counted under their own name, separately from the parent.</td>
+<td><code>Modal</code> for <code>&lt;Modal.Header&gt;</code>, which has <code>component: &quot;Modal.Header&quot;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Default imports</strong> are named by the declaration they lead to in the repo: <code>import Hero from './Hero'</code>, where <code>Hero.tsx</code> has <code>export default function HeroBanner()</code>, gives <code>HeroBanner</code> with <code>alias: &quot;Hero&quot;</code>. When the source isn't in the repo, as for a package, or the default export is anonymous, the name the file uses is the name: <code>import Tooltip from '@failte/ds-react/tooltip'</code> gives <code>Tooltip</code>.</p>
+<h2 id="props">Props</h2>
+<p>Each prop as written, by name:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>In <code>props</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label=&quot;Save&quot;</code>, <code>size={2}</code>, <code>offset={-1}</code>, <code>on={true}</code>, <code>icon={null}</code></td>
+<td>The value: <code>&quot;Save&quot;</code>, <code>2</code>, <code>-1</code>, <code>true</code>, <code>null</code></td>
+</tr>
+<tr>
+<td><code>disabled</code>, with no value, in JSX</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>onClick={() =&gt; go()}</code>, or any other expression</td>
+<td><code>{&quot;expression&quot;: true}</code>. The source text is never stored.</td>
+</tr>
+<tr>
+<td><code>{...props}</code></td>
+<td><code>&quot;...&quot;: true</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In <code>createElement(Button, { label: 'Save', flag })</code>, props come from the object: <code>label</code> is <code>&quot;Save&quot;</code>, and <code>flag</code> is <code>{&quot;expression&quot;: true}</code>, because in an object it's a variable, not <code>true</code>. A props argument that isn't an object, such as <code>createElement(Button, props)</code>, is <code>&quot;...&quot;: true</code>. Children are never props.</p>
+<h2 id="files-with-syntax-errors-and-files-that-cant-be-read">Files with syntax errors and files that can't be read</h2>
+<p>A file with syntax errors is still read. Every instance in it has <code>&quot;recovered&quot;: true</code>, and the file gets one warning in <code>diagnostics.jsonl</code> at its first error. The sample file <code>apps/web-react/src/pages/Promo.tsx</code> has one:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web-react/src/pages/Promo.tsx:5:22: Expression expected. (1 syntax error). Instances in this file are counted but may be incomplete.&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Promo.tsx&quot;,&quot;line&quot;:5,&quot;column&quot;:22,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;}
+</code></pre>
+<p>A file that can't be read is skipped with a warning. The terminal sums both up in one line each per repo, and neither changes the exit code. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a> and <a href="parsing.html#files-that-cant-be-read">Files that can't be read</a>.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>A barrel file.</strong> <code>pages/Settings.tsx</code> imports <code>FailteCard</code> and <code>Alert</code> from <code>../ui</code>, whose <code>index.ts</code> re-exports them from <code>@failte/ds-react</code>. Both are <code>ds</code>, with <code>via: [&quot;apps/web-react/src/ui/index.ts&quot;]</code>. The card is <code>component: &quot;Card&quot;</code> with <code>alias: &quot;FailteCard&quot;</code>.</p>
+<p><strong>A component chosen at runtime.</strong> In <code>pages/Dynamic.tsx</code>, <code>const Comp = flag ? Card : Alert</code> is passed to <code>createElement(Comp, null)</code>. It's one <code>unresolved</code> instance with <code>component: null</code>, not a <code>Card</code> and an <code>Alert</code>.</p>
+<p><strong>A monorepo with an internal library.</strong> <code>apps/web</code> imports <code>Banner</code> from <code>@failte/shared</code>, whose <code>package.json</code> is in <code>packages/shared</code>. <code>Banner</code> is <code>local</code>, with <code>via</code> listing the package's index file. <code>Button</code> from <code>@failte/ui</code>, which is in the entry's <code>packages</code>, stays <code>ds</code> even though its source is in <code>packages/ui</code> too.</p>
+<p><strong>A path alias.</strong> <code>apps/web/tsconfig.json</code> extends <code>../../tsconfig.base.json</code>, which maps <code>@/*</code> to <code>./apps/web/src/*</code>. <code>import { Card } from '@/ui'</code> leads to <code>apps/web/src/ui/index.ts</code>, and from there to the design system.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>Design system components are counted as <code>third-party</code>.</strong> Their package isn't in the entry's <code>packages</code>. Add it, such as <code>@failte/ds-react</code>; subpaths are covered by the package name.</p>
+<p><strong>Design system components are counted as <code>local</code>.</strong> The repo holds the package's source and the package isn't in <code>packages</code>, so it's treated as a workspace package. Add it to <code>packages</code>.</p>
+<p><strong>Imports through a path alias count as <code>third-party</code>.</strong> The alias isn't in the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the importing file, or it's in a config extended from a package, such as <code>@tsconfig/…</code>, which isn't read. Put the <code>paths</code> in a config in the repo.</p>
+<p><strong>Many instances are <code>unresolved</code>.</strong> The components are picked at runtime, often from a map or a prop. The count is correct: it says how much of the UI can't be traced statically. Look at the lines in <code>instances.jsonl</code> with <code>&quot;source&quot;:&quot;unresolved&quot;</code>.</p>
+<p><strong>A file's components are missing.</strong> Check that the file is in <code>files.jsonl</code> with the React entry. If it isn't, check the entry's <code>paths</code> and <a href="scan.html#files-left-out">Files left out</a>. If it is, check for JSX in a <code>.ts</code> file, which is a syntax error; see <a href="parsing.html#examples">Examples in the parsing guide</a>.</p>
+<p><strong>Counts differ from a search for <code>&lt;Button</code>.</strong> The scan leaves out test and story files, counts <code>&lt;Button&gt;</code> and <code>&lt;Button /&gt;</code> once each rather than per closing tag, and counts aliased imports such as <code>&lt;DSButton&gt;</code> as <code>Button</code>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

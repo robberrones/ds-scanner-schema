@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Write HTML reports with hydrometer report · Hydrometer</title>
+<meta name="description" content="hydrometer report turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the whole scan and one for each repo, keeps the reports of earlier scans, and adds them to a history page so you can follow the numbers over time.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/report.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html" aria-current="page">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="write-html-reports-with-hydrometer-report">Write HTML reports with <code>hydrometer report</code></h1>
+<p><code>hydrometer report</code> turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the whole scan and one for each repo, keeps the reports of earlier scans, and adds them to a history page so you can follow the numbers over time.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#options-and-exit-codes">Options and exit codes</a></li>
+<li><a href="#the-reports-it-writes">The reports it writes</a></li>
+<li><a href="#what-each-report-shows">What each report shows</a></li>
+<li><a href="#links-to-files">Links to files</a></li>
+<li><a href="#the-history">The history</a></li>
+<li><a href="#large-repos">Large repos</a></li>
+<li><a href="#review-the-report">Review the report</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later.</strong></li>
+<li><strong>A results folder from <code>hydrometer scan</code>.</strong> <code>report</code> reads what <a href="scan.html"><code>scan</code></a> wrote: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code>. It doesn't scan anything itself, and it doesn't need the repos.</li>
+<li><strong>Nothing else.</strong> <code>report</code> works offline, like every command: it makes no network calls, and the reports it writes make none either. See <a href="scan.html#working-offline">Working offline</a>.</li>
+</ul>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Scan one or more repos. This writes <code>scan-results/</code> in the current folder:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+</li>
+<li>
+<p>Write the reports:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer report scan-results
+</code></pre>
+<pre tabindex="0"><code class="language-text">Wrote 2 reports of the scan of 15 Dec 2026, 21:59 UTC:
+  scan-results/reports/2026-12-15T215952Z.html (39 KB)
+  scan-results/reports/2026-12-15T215952Z-samples.html (35 KB)
+History of 1 scan: scan-results/reports/history.html
+</code></pre>
+</li>
+<li>
+<p>Open <code>scan-results/reports/2026-12-15T215952Z.html</code> in a browser. To send it to a client, attach the file: it has everything in it.</p>
+</li>
+</ol>
+<p><img src="images/report-summary.png" alt="The top of the scan report for the samples: the summary, component share and reach"></p>
+<h2 id="options-and-exit-codes">Options and exit codes</h2>
+<pre tabindex="0"><code class="language-text">hydrometer report &lt;results-folder&gt; [options]
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--force</code></td>
+<td>Write new reports for a scan that already has them, beside the old ones. See <a href="#never-overwritten">Never overwritten</a>.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show help for <code>report</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The reports were written, or the scan already had them.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Nothing was written: the folder isn't a results folder, holds results this version can't read, or an option was wrong. The reason is printed to stderr.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="the-reports-it-writes">The reports it writes</h2>
+<p><code>report</code> reads the <strong>last scan</strong> in the folder: <code>summary.json</code>, and the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code>. A results folder can still hold folders from an older scan of other repos, because each scan replaces only its own repos' folders; those are left out.</p>
+<p>Each run writes into <code>&lt;results-folder&gt;/reports/</code>:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2026-12-15T215952Z.html</code></td>
+<td>The <strong>scan report</strong>: the summary across repos, then a section for each repo. Named after the time the scan started, in UTC.</td>
+</tr>
+<tr>
+<td><code>2026-12-15T215952Z-samples.html</code></td>
+<td>A <strong>repo report</strong> for each repo, named after its results folder: the same sections, for that repo alone, without the summary across repos.</td>
+</tr>
+<tr>
+<td><code>history.json</code></td>
+<td>One entry for every report written so far. See <a href="#the-history">The history</a>.</td>
+</tr>
+<tr>
+<td><code>history.html</code></td>
+<td>Every scan reported so far, newest first.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each report links to the others of the same scan: the repo names in the scan report open the repo reports, and each repo report links back.</p>
+<p>A report is one HTML file with all its styles and its script inside it. It loads nothing: no fonts, scripts, styles or images from anywhere else, and its content security policy stops it from trying. So it opens the same offline, attached to an email, or from a shared drive.</p>
+<h3 id="never-overwritten">Never overwritten</h3>
+<p>Each scan replaces its results, so the reports are what keep a scan's numbers. <code>report</code> never overwrites one. When the scan already has reports, it writes nothing and says where they are:</p>
+<pre tabindex="0"><code class="language-text">The scan of 15 Dec 2026, 21:59 UTC already has reports, so nothing was written:
+  scan-results/reports/2026-12-15T215952Z.html
+  scan-results/reports/2026-12-15T215952Z-samples.html
+Pass --force to write new ones beside them.
+</code></pre>
+<p>With <code>--force</code>, the new reports get <code>-2</code>, then <code>-3</code>, after the time: <code>2026-12-15T215952Z-2.html</code> and <code>2026-12-15T215952Z-2-samples.html</code>. Use it after upgrading Hydrometer, to see the same scan in a newer report.</p>
+<p><code>scan</code> never touches <code>reports/</code>. A repo whose name would be <code>reports</code> gets the results folder <code>reports-2</code> instead.</p>
+<h2 id="what-each-report-shows">What each report shows</h2>
+<p>The scan report has these sections, in this order. A repo report has the same ones for its repo, from its own <code>snapshot.json</code>, apart from the summary.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it shows</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Summary</strong></td>
+<td>Repos scanned, adopting and failed, components used and unused, and a line per repo with its files, instances, component share and commit.</td>
+<td><code>summary.json</code>, each <code>snapshot.json</code></td>
+</tr>
+<tr>
+<td><strong>Component share</strong></td>
+<td>Each repo's share, and each entry's, with the design system and counted instances it comes from.</td>
+<td><code>componentShare</code> in each snapshot; see <a href="scan.html#component-share">Component share</a></td>
+</tr>
+<tr>
+<td><strong>Reach</strong></td>
+<td>Each design system component used, the repos that use it and on which platforms.</td>
+<td><code>reach</code></td>
+</tr>
+<tr>
+<td><strong>Unused components</strong></td>
+<td>The catalog components no repo uses, and the names unused on a platform.</td>
+<td><code>unused</code></td>
+</tr>
+<tr>
+<td><strong>Version drift</strong></td>
+<td>By package, how many apps are up to date or behind, then each app's installed and latest version and its drift.</td>
+<td><code>versions</code>; see <a href="scan.html#versions">Versions</a></td>
+</tr>
+<tr>
+<td><strong>Prop usage</strong></td>
+<td>For the 20 components with the most instances: each prop's count by platform, expressions, props set to their default, the top values, and the props never set. The rest are in <code>summary.json</code>.</td>
+<td><code>props</code>; see <a href="scan.html#prop-usage">Prop usage</a></td>
+</tr>
+<tr>
+<td><strong>Repo</strong></td>
+<td>For each repo: what was scanned, its status (and error, when it failed), config, commit, remote, folder in the repo, files and instances.</td>
+<td>each <code>snapshot.json</code></td>
+</tr>
+<tr>
+<td><strong>Unresolved instances</strong></td>
+<td>Each instance whose component can't be known without running the code, with its file and line.</td>
+<td><code>instances.jsonl</code></td>
+</tr>
+<tr>
+<td><strong>Files with syntax errors or markup problems</strong></td>
+<td>Each file, its first problem, and how many of its instances were recovered, by component.</td>
+<td><code>diagnostics.jsonl</code>, <code>instances.jsonl</code></td>
+</tr>
+<tr>
+<td><strong>Unreadable files</strong></td>
+<td>Each file that couldn't be read, and why.</td>
+<td><code>diagnostics.jsonl</code></td>
+</tr>
+<tr>
+<td><strong>Every instance by component</strong></td>
+<td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>default: variant</code> or <code>recovered</code>.</td>
+<td><code>instances.jsonl</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Every table sorts by any column: click its heading, and click again to reverse.</p>
+<p>For the samples, the prop usage of <code>Button</code> reads:</p>
+<pre tabindex="0"><code class="language-text">Button
+26 instances, 1 with a spread, which may set any prop.
+
+Prop     Set  Platforms                                       Expressions  Set to default  Top values
+variant  12   react 4, vue 3, angular 3, web-components 2     0            3               &quot;primary&quot; 6 (2 default), &quot;secondary&quot; 5, &quot;solid&quot; 1 (1 default)
+label    5    react-native 5                                  0            0               &quot;Cancel&quot; 1, &quot;Save&quot; 1, &quot;See all&quot; 1, &quot;Use Face ID&quot; 1, &quot;Use fingerprint&quot; 1
+onClick  2    react 1, vue 1                                  2            0               –
+
+Never set: disabled on react; onPress on react-native; size on react.
+</code></pre>
+<p>And its files with syntax errors:</p>
+<pre tabindex="0"><code class="language-text">Where                                                     Kind           First problem                                  Recovered instances
+apps/web-angular/src/app/promo/promo.component.html:2:3  Syntax errors  Opening tag &quot;div&quot; not terminated. (1 syntax error).  1: ftng-card
+apps/web-react/src/pages/Promo.tsx:5:22                  Syntax errors  Expression expected. (1 syntax error).               1: Alert
+apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element is missing end tag. (1 syntax error).        1: FailteCard
+</code></pre>
+<h3 id="when-numbers-are-missing">When numbers are missing</h3>
+<p>A report says why a number is missing, in a note where the number would be:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Note</th>
+<th>Why</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;package&gt; has no version in designSystem.latestVersions, so its drift isn't measured.</code></td>
+<td>The config doesn't give the package's latest version.</td>
+<td>Add it to <code>designSystem.latestVersions</code>.</td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt; has no usable ds-definitions.json, so props set to their default aren't counted and props never set aren't listed.</code></td>
+<td>The definitions are missing or can't be read.</td>
+<td>Run <code>hydrometer init --definitions-only</code>. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt; has no ds-components.json, so components aren't grouped across platforms ...</code> or <code>Components marked &quot;No&quot; aren't in their repo's catalog ...</code></td>
+<td>No catalog, or a component it doesn't list.</td>
+<td>Run <code>hydrometer init --catalog-only</code>, or add the component. See <a href="catalog.html">Review the component catalog</a>.</td>
+</tr>
+<tr>
+<td><code>Not in a git repo, so the commit is unknown and files aren't linked.</code></td>
+<td>The scanned folder isn't in a git repo.</td>
+<td>Scan a git checkout, or a git URL.</td>
+</tr>
+<tr>
+<td><code>Files aren't linked: only GitHub, GitLab and Bitbucket remotes are ...</code></td>
+<td>The remote is on another host.</td>
+<td>Nothing: file paths are still shown.</td>
+</tr>
+<tr>
+<td><code>The repo had uncommitted changes when it was scanned, so linked files may not match what was counted.</code></td>
+<td>The scan warned about changes not committed.</td>
+<td>Commit, then scan again.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A failed repo shows its error in its section, and is left out of every number, as in <code>summary.json</code>.</p>
+<h2 id="links-to-files">Links to files</h2>
+<p>When a repo's <code>origin</code> remote is on GitHub, GitLab or Bitbucket, every file and line in its sections links to that file on the host, <strong>at the scanned commit</strong>, so the link shows the code as it was counted even after the repo moves on. The commit links to the commit's page.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Recognised by</th>
+<th>A file link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub</td>
+<td><code>github.com</code></td>
+<td><code>https://github.com/failte/web/blob/&lt;commit&gt;/src/App.tsx#L12</code></td>
+</tr>
+<tr>
+<td>GitLab</td>
+<td>a host name with a <code>gitlab</code> part, so self-hosted GitLab such as <code>gitlab.failte.dev</code> works</td>
+<td><code>https://gitlab.failte.dev/design/web/-/blob/&lt;commit&gt;/src/App.vue#L3</code></td>
+</tr>
+<tr>
+<td>Bitbucket</td>
+<td><code>bitbucket.org</code></td>
+<td><code>https://bitbucket.org/failte/web/src/&lt;commit&gt;/src/App.tsx#lines-7</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Remotes can be <code>https://</code>, <code>ssh://</code> or scp-style, such as <code>git@github.com:failte/web.git</code>. Other hosts get no links, with a note.</p>
+<p><strong>A folder inside a bigger repo</strong> is linked through its path in the repo. <code>samples/</code> is a folder in this repo, so its snapshot has <code>&quot;pathInRepo&quot;: &quot;samples/&quot;</code>, and <code>apps/web-react/src/pages/Promo.tsx</code> links to <code>.../blob/&lt;commit&gt;/samples/apps/web-react/src/pages/Promo.tsx#L5</code>. Snapshots written before <code>schemaVersion</code> 1.1 don't have <code>pathInRepo</code>; their links assume the folder is the repo's root, with a note, so scan again if they're wrong.</p>
+<p>Links open the host's page, so the reader needs access to the repo on that host. The report itself still makes no requests.</p>
+<h2 id="the-history">The history</h2>
+<p>Every report written gets an entry in <code>reports/history.json</code>, and <code>reports/history.html</code> lists every scan, newest first:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scanned</strong></td>
+<td>When the scan started.</td>
+</tr>
+<tr>
+<td><strong>Repos adopting</strong></td>
+<td>Repos adopting of repos scanned, with the change since the scan before.</td>
+</tr>
+<tr>
+<td><strong>Failed</strong></td>
+<td>Repos that failed.</td>
+</tr>
+<tr>
+<td><strong><code>&lt;repo&gt;</code> share</strong></td>
+<td>One column per repo ever reported: its component share, with the change since the last scan that included it, in points, such as <code>75.0% (+25.0)</code>. <code>–</code> when the scan didn't include it.</td>
+</tr>
+<tr>
+<td><strong>Apps behind</strong></td>
+<td>For each package, the apps a major or a minor behind, such as <code>@failte/ds-react: 1 major</code>.</td>
+</tr>
+<tr>
+<td><strong>Reports</strong></td>
+<td>Links to the scan's reports: <code>scan</code> and each repo.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The table sorts like the reports' tables. Charts and a dashboard come with US-31, which will read <code>history.json</code>.</p>
+<p><code>history.json</code> holds <code>schemaVersion</code> <code>&quot;1.0&quot;</code> and <code>reports</code>, a list with one entry per report:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;scannedAt&quot;: &quot;2026-12-15T21:59:52.216Z&quot;,
+  &quot;scope&quot;: &quot;scan&quot;,
+  &quot;file&quot;: &quot;2026-12-15T215952Z.html&quot;,
+  &quot;writtenAt&quot;: &quot;2026-12-15T21:59:52.637Z&quot;,
+  &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
+  &quot;repos&quot;: { &quot;scanned&quot;: 1, &quot;failed&quot;: 0, &quot;adopting&quot;: 1 },
+  &quot;componentShare&quot;: { &quot;samples&quot;: 0.854 },
+  &quot;behind&quot;: {
+    &quot;@failte/ds-angular&quot;: { &quot;apps&quot;: 1, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1 },
+    &quot;@failte/ds-react&quot;: { &quot;apps&quot;: 1, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1 },
+    ...
+  }
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scannedAt</code></td>
+<td>The scan's time, as in its <code>summary.json</code>. Reports of one scan, including ones written with <code>--force</code>, share it.</td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td><code>scan</code> for the scan report, or <code>repo</code> for a repo report, with the repo's name in <code>repo</code>.</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>The report's file name in <code>reports/</code>.</td>
+</tr>
+<tr>
+<td><code>writtenAt</code></td>
+<td>When the report was written.</td>
+</tr>
+<tr>
+<td><code>scannerVersion</code></td>
+<td>The version of the scanner that scanned.</td>
+</tr>
+<tr>
+<td><code>repos</code></td>
+<td>Repos scanned, failed and adopting: the scan's, or <code>1</code> or <code>0</code> for a repo report.</td>
+</tr>
+<tr>
+<td><code>componentShare</code></td>
+<td>Each successful repo's component share, by name, or <code>null</code> when nothing was counted.</td>
+</tr>
+<tr>
+<td><code>behind</code></td>
+<td>For each design system package: the <code>apps</code> using it, and how many are <code>minorsBehind</code> and <code>majorsBehind</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>To follow the numbers over time, keep scanning into the same results folder, say nightly, and run <code>report</code> after each scan. Moving <code>reports/</code> elsewhere starts a new history; <code>report</code> never deletes one.</p>
+<h2 id="large-repos">Large repos</h2>
+<p>The report holds every instance, so its size grows with the repos. Each instance is kept as compact data rather than as table rows, and each file path is stored once, so an instance takes about 30 bytes: a repo with 20,000 instances in 50 files gives a report of about 600 KB. A component's instances are drawn only when you open it, so even a large report opens quickly. The terminal gives each file's size.</p>
+<p>Printing draws and opens everything first, so a printed report of a large repo can run to many pages. Print a repo report rather than the scan report to keep it shorter.</p>
+<h2 id="review-the-report">Review the report</h2>
+<ol>
+<li><strong>Read the notes first.</strong> Each one is a number the report couldn't give, and what to do about it.</li>
+<li><strong>Check the summary's failed repos.</strong> They're in no number. Fix them and scan again; the report of the new scan is a new file.</li>
+<li><strong>Check unresolved instances and files with syntax errors.</strong> They're what the scan was least sure about. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
+<li><strong>Open a few instance links.</strong> They should land on the component on the scanned commit. If they land on the wrong file, the folder may have moved in the repo since the scan.</li>
+<li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it.</li>
+</ol>
+<h2 id="examples">Examples</h2>
+<p><strong>Scan several repos, then write their reports:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile https://github.com/failte/admin.git --out results
+hydrometer report results
+</code></pre>
+<p><strong>Report each night, keeping the history:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile --out /audits/failte &amp;&amp; hydrometer report /audits/failte
+</code></pre>
+<p><code>/audits/failte/reports/history.html</code> then shows one row per night.</p>
+<p><strong>Write a newer report of an old scan after upgrading:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer report results --force
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>&lt;folder&gt; has no summary.json, so it doesn't hold a scan's results. Run scan with --out &lt;folder&gt; first.</code></strong>
+The folder isn't a results folder, or the scan didn't finish. Pass the folder <code>scan</code> wrote, <code>scan-results</code> unless you gave <code>--out</code>.</p>
+<p><strong><code>&lt;file&gt; has schemaVersion &quot;2.0&quot;, which this version of the scanner can't read.</code></strong>
+A newer Hydrometer wrote the results. Upgrade, or scan again with this version.</p>
+<p><strong><code>&lt;file&gt; has no schemaVersion, so an older scanner wrote it.</code></strong>
+The results are from before <code>snapshot.json</code> had a version, when each repo had a <code>repo.json</code>. Scan again.</p>
+<p><strong><code>reports/history.json can't be read (...), so the report wasn't written.</code></strong>
+The history file was edited or cut short. Fix it, or move it aside to start a new history; the reports beside it are kept.</p>
+<p><strong>A repo is missing from the report.</strong>
+It wasn't in the last scan: <code>report</code> shows only the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code> as <code>summary.json</code>. Scan every repo you want in one run.</p>
+<p><strong>The scan already has reports, but you changed something.</strong>
+Changing the config or the code needs a new scan, which gets its own reports. <code>--force</code> only writes the same scan again.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

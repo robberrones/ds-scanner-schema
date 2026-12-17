@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>How Hydrometer reads Angular templates · Hydrometer</title>
+<meta name="description" content="Hydrometer reads Angular templates with the HTML parser from Angular's own compiler, @angular/compiler 22.3.3, bundled inside the CLI. It reads templates in their own files (templateUrl) and inline templates (template) in a component's .ts file. The TypeScript around them is read with the parser that reads every other JavaScript and TypeScript file; see How Hydrometer reads JavaScript and TypeScript.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/angular-parsing.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html" aria-current="page">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="how-hydrometer-reads-angular-templates">How Hydrometer reads Angular templates</h1>
+<p>Hydrometer reads Angular templates with the HTML parser from Angular's own compiler, <code>@angular/compiler</code> 22.3.3, bundled inside the CLI. It reads templates in their own files (<code>templateUrl</code>) and inline templates (<code>template</code>) in a component's <code>.ts</code> file. The TypeScript around them is read with the parser that reads every other JavaScript and TypeScript file; see <a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a>.</p>
+<p>Nothing is installed alongside it: the CLI still has no runtime dependencies. Angular's license ships next to the parser in <code>vendor/angular-compiler/LICENSE.txt</code>.</p>
+<p>This page is for consultants reading scan results from Angular repos and for engineers wondering why a template was read the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#what-is-read">What is read</a></li>
+<li><a href="#attributes">Attributes</a></li>
+<li><a href="#positions">Positions</a></li>
+<li><a href="#files-with-syntax-errors">Files with syntax errors</a></li>
+<li><a href="#templates-that-arent-read">Templates that aren't read</a></li>
+<li><a href="#files-that-cant-be-read">Files that can't be read</a></li>
+<li><a href="#known-limits">Known limits</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<blockquote>
+<p><strong>Status:</strong> this is the parser the Angular adapter uses. For what a scan counts in Angular templates, see <a href="angular.html">Count Angular components</a>.</p>
+</blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Code is read, never run.</strong> Templates aren't compiled and nothing is type-checked. The repo doesn't need to build, and its own Angular version doesn't matter, except that template syntax newer than the bundled parser is reported as an error; see <a href="#files-with-syntax-errors">Files with syntax errors</a>.</li>
+<li><strong>Nothing to configure.</strong> There are no parser options. Which files are read is set by each entry's <code>paths</code> and by <code>scan.ignore</code>; see <a href="scan.html#files-left-out">Files left out</a>.</li>
+<li><strong>Why the HTML parser, not the full template parser.</strong> Angular's full template parser returns nothing at all for a template with an HTML error, such as a tag missing its <code>&gt;</code>. Its HTML parser, which the full parser is built on, keeps going and finds every element it can. It also gives each element once: the full parser gives <code>&lt;ftng-card *ngIf=&quot;x&quot;&gt;</code> twice.</li>
+</ul>
+<h2 id="what-is-read">What is read</h2>
+<p><strong>Component files.</strong> In a <code>.ts</code> file, each class decorated with <code>@Component({...})</code>, where <code>Component</code> is imported from <code>@angular/core</code>, gives:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What is read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>selector</code></td>
+<td>Its value, when it's a plain string.</td>
+</tr>
+<tr>
+<td><code>template</code></td>
+<td>The inline template, parsed in place.</td>
+</tr>
+<tr>
+<td><code>templateUrl</code></td>
+<td>The path as written, and the file it leads to, beside the <code>.ts</code> file. That file is parsed on its own.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Other decorators, such as <code>@Directive</code> or <code>@Component</code> from another package, aren't read.</p>
+<p><strong>Template files.</strong> An <code>.html</code> template, such as <code>app.component.html</code>, is parsed as a whole.</p>
+<p><strong>Elements are found wherever they are in a template:</strong></p>
+<ul>
+<li>inside control flow blocks: <code>@if</code>, <code>@else if</code>, <code>@else</code>, <code>@for</code>, <code>@empty</code>, <code>@switch</code>, <code>@case</code>, <code>@default</code>, <code>@defer</code>, <code>@placeholder</code>, <code>@loading</code> and <code>@error</code>;</li>
+<li>on and inside structural directives, such as <code>&lt;ftng-card *ngIf=&quot;show&quot;&gt;</code>;</li>
+<li>inside <code>&lt;ng-template&gt;</code> and <code>&lt;ng-container&gt;</code>;</li>
+<li>inside ICU messages, such as <code>{count, plural, =0 {&lt;ftng-icon /&gt;}}</code>.</li>
+</ul>
+<p>Each element is found once. Elements in HTML comments, <code>&lt;!-- &lt;ftng-card /&gt; --&gt;</code>, aren't found.</p>
+<h2 id="attributes">Attributes</h2>
+<p>Each element keeps its attributes as written, in order, with the name as written (<code>[title]</code>), the name without its brackets or prefix (<code>title</code>), and the value without its quotes. Values are kept as text: expressions aren't evaluated.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written</th>
+<th>Kind</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title=&quot;Accounts&quot;</code>, or <code>disabled</code> with no value</td>
+<td>Static</td>
+<td><code>title</code>, <code>disabled</code></td>
+</tr>
+<tr>
+<td><code>[title]=&quot;t&quot;</code>, <code>bind-title=&quot;t&quot;</code></td>
+<td>Property</td>
+<td><code>title</code></td>
+</tr>
+<tr>
+<td><code>[attr.aria-label]</code>, <code>[class.active]</code>, <code>[style.width]</code></td>
+<td>Property</td>
+<td><code>attr.aria-label</code>, <code>class.active</code>, <code>style.width</code></td>
+</tr>
+<tr>
+<td><code>(click)=&quot;save()&quot;</code>, <code>on-click=&quot;save()&quot;</code></td>
+<td>Event</td>
+<td><code>click</code></td>
+</tr>
+<tr>
+<td><code>[(ngModel)]=&quot;name&quot;</code>, <code>bindon-ngModel=&quot;name&quot;</code></td>
+<td>Two-way</td>
+<td><code>ngModel</code></td>
+</tr>
+<tr>
+<td><code>*ngIf=&quot;show&quot;</code>, <code>*ngFor=&quot;let a of b&quot;</code></td>
+<td>Structural</td>
+<td><code>ngIf</code>, <code>ngFor</code></td>
+</tr>
+<tr>
+<td><code>#card</code>, <code>ref-card</code></td>
+<td>Reference</td>
+<td><code>card</code></td>
+</tr>
+<tr>
+<td><code>let-item</code> on <code>&lt;ng-template&gt;</code></td>
+<td>Variable</td>
+<td><code>item</code></td>
+</tr>
+<tr>
+<td><code>@fade</code>, <code>[@fade]=&quot;state&quot;</code></td>
+<td>Animation</td>
+<td><code>fade</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="positions">Positions</h2>
+<p>Every element and attribute is at its line and column in its file, counting from 1. For an inline template, that's the <code>.ts</code> file, so <code>instances.jsonl</code> and <code>diagnostics.jsonl</code> point at the line you see in your editor. Escape sequences in the string, such as <code>\n</code> or <code>\'</code>, are counted as the characters you see. Windows line ends (CRLF) count as one line break, and a byte order mark at the start of a file isn't counted.</p>
+<h2 id="files-with-syntax-errors">Files with syntax errors</h2>
+<p><strong>A syntax error never drops a template.</strong> The parser reports the error and keeps finding elements after it. Errors in a component file's TypeScript and in its inline templates are reported together, in file order. The file gets one warning at its earliest error, and its instances have <code>&quot;recovered&quot;: true</code>; see <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a> for the warning and the terminal summary.</p>
+<p>What is reported:</p>
+<ul>
+<li><strong>A tag missing its <code>&gt;</code>,</strong> such as <code>&lt;div class=&quot;x&quot;</code> followed by <code>&lt;ftng-card /&gt;</code>: <code>Opening tag &quot;div&quot; not terminated.</code> The elements after it are still found.</li>
+<li><strong>An end tag with no start tag,</strong> such as a stray <code>&lt;/section&gt;</code>.</li>
+<li><strong>A broken block,</strong> such as <code>@if (a {</code> with a missing <code>)</code>. See <a href="#known-limits">Known limits</a>.</li>
+</ul>
+<p>Every syntax error Hydrometer reports in a template is one Angular's own parser, <code>@angular/compiler</code> 22.3.3, reports. Template syntax added to Angular after it, such as a new block, is reported as an error, though the repo's own Angular builds it; its instances are still counted, marked <code>recovered</code>. See <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>.</p>
+<p><strong>An element left without its end tag is a markup problem, not a syntax error.</strong> Angular accepts <code>&lt;ftng-card&gt;</code> with no <code>&lt;/ftng-card&gt;</code> and closes it at its parent's end, so the elements after it become its children, which is likely not what was meant. Hydrometer reports it with its own warning:</p>
+<pre tabindex="0"><code class="language-text">src/a.component.ts:6:5: Element &quot;ftng-card&quot; is missing its end tag. (1 markup problem). This isn't a syntax error, but instances in this file may be misread.
+</code></pre>
+<p>Elements HTML closes by itself aren't reported: void elements such as <code>&lt;input&gt;</code> and <code>&lt;br&gt;</code>, self-closed elements such as <code>&lt;ftng-card /&gt;</code>, and elements such as <code>&lt;p&gt;</code> and <code>&lt;li&gt;</code> that the next one closes. The file's instances have <code>&quot;recovered&quot;: true</code>, and it's counted under <code>markupProblemFiles</code> in <code>snapshot.json</code>, not <code>syntaxErrorFiles</code>. See <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>.</p>
+<p><strong>Binding expressions aren't checked.</strong> <code>[title]=&quot;user.name +&quot;</code> has a broken expression, but the element and its attributes are still read exactly, so it isn't reported and its instance isn't marked <code>recovered</code>.</p>
+<h2 id="templates-that-arent-read">Templates that aren't read</h2>
+<p>A <code>template</code> or <code>templateUrl</code> that isn't a plain string, such as <code>template: header + body</code> or a template literal with <code>${...}</code>, can't be read without running the code. Its elements aren't counted, and the file gets one warning, at the decorator:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/web/src/app/page.component.ts:5:1: the template of app-page isn't a plain string, so its tags aren't counted.&quot;,&quot;file&quot;:&quot;apps/web/src/app/page.component.ts&quot;,&quot;line&quot;:5,&quot;column&quot;:1}
+</code></pre>
+<p>The component is named by its selector, or by its class when it has no plain-string selector. The warning doesn't change the exit code.</p>
+<h2 id="files-that-cant-be-read">Files that can't be read</h2>
+<p>The same reasons as for JavaScript files apply: <code>permission denied</code>, <code>not UTF-8 text</code>, <code>the file does not exist</code> and <code>it is a folder</code>. They apply to component files and to template files, including a <code>templateUrl</code> that leads to a file that isn't there. The file is skipped with one warning; see <a href="parsing.html#files-that-cant-be-read">Files that can't be read</a>.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>A broken block loses the elements after it.</strong> In <code>@if (user.isAdmin {</code>, with a missing <code>)</code>, the parser can't tell where the block ends, so the elements after it in the same template aren't found. The file still gets its syntax-error warning. The template wouldn't build either, so this is rare in committed code.</li>
+<li><strong>A lone <code>}</code> in an app older than Angular 17 is reported as a syntax error.</strong> Angular 17 made <code>{</code>, <code>}</code> and <code>@</code> special in templates, and templates are always read the new way. In an older app, text such as <code>&lt;p&gt;Press } to go on&lt;/p&gt;</code> gets a syntax-error warning and its file's instances are marked <code>recovered</code>, although every element is still found. A plain <code>@</code>, as in an email address, is read fine.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<p><strong>The <code>web-angular</code> sample.</strong> <code>app.component.ts</code> has <code>templateUrl: './app.component.html'</code>, which leads to <code>src/app/app.component.html</code> beside it. Its 8 marked component elements are found at their lines, such as <code>&lt;ftng-card title=&quot;Accounts&quot;&gt;</code> on line 2. <code>summary/summary.component.ts</code> has an inline template, and its <code>&lt;ftng-alert kind=&quot;warning&quot;&gt;</code> is found on line 11 of the <code>.ts</code> file, column 7.</p>
+<p><strong>A component with control flow.</strong> A template with <code>@if (user) { &lt;ftng-avatar /&gt; } @else { &lt;ftng-button&gt;Sign in&lt;/ftng-button&gt; }</code> gives both <code>ftng-avatar</code> and <code>ftng-button</code>, because both can render.</p>
+<p><strong>A template left half edited.</strong> <code>&lt;ftng-card title=&quot;Plan&quot;&gt;</code> has no end tag. The file gets <code>Element &quot;ftng-card&quot; is missing its end tag.</code> at the card's line, and the card and every element after it are found and marked <code>recovered</code>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>A component's elements are missing.</strong> Check <code>diagnostics.jsonl</code> for the component's file. A warning that its template isn't a plain string means it's built in code; a syntax-error warning near a <code>@</code> block may mean a broken block. Also check that <code>Component</code> is imported from <code>@angular/core</code>.</p>
+<p><strong>An external template isn't read.</strong> Check that <code>templateUrl</code> is a plain string and that the file it names is beside the component, as written. A <code>templateUrl</code> that leads to a missing file gives <code>the file does not exist</code>.</p>
+<p><strong>An older Angular app has many syntax errors.</strong> Look at the first few warnings. If they point at <code>}</code> or <code>{</code> in text, the app predates Angular 17; every element is still found, and the counts are complete.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

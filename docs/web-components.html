@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Count web components · Hydrometer</title>
+<meta name="description" content="When a config has an entry with the web-components adapter, hydrometer scan counts the custom element tags in the files that entry covers. It reads HTML files and Lit templates, and it also reads the JSX, Vue templates and Angular templates of apps built with other frameworks, so a web component design system gets credit everywhere it's used. For each instance it records the file, line, column, props and source: design system, local, third-party or unresolved. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/web-components.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html" aria-current="page">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="count-web-components">Count web components</h1>
+<p>When a config has an entry with the <code>web-components</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts the custom element tags in the files that entry covers. It reads HTML files and Lit templates, and it also reads the JSX, Vue templates and Angular templates of apps built with other frameworks, so a web component design system gets credit everywhere it's used. For each instance it records the file, line, column, props and source: design system, local, third-party or unresolved. The results go to <code>instances.jsonl</code>, with totals in <code>snapshot.json</code> and in the terminal.</p>
+<p>This page is for consultants and design system leads reading web component results, and for anyone checking why a tag was counted the way it was. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#what-is-counted-and-where">What is counted, and where</a></li>
+<li><a href="#how-a-tag-gets-its-source">How a tag gets its source</a></li>
+<li><a href="#tags-in-other-frameworks">Tags in other frameworks</a></li>
+<li><a href="#the-manifest">The manifest</a></li>
+<li><a href="#tags-that-start-with-the-prefix-but-arent-in-the-manifest">Tags that start with the prefix but aren't in the manifest</a></li>
+<li><a href="#props">Props</a></li>
+<li><a href="#files-with-problems">Files with problems</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li>
+<p><strong>A config with a web component entry.</strong> <a href="init.html"><code>hydrometer init</code></a> writes one, such as:</p>
+<pre tabindex="0"><code class="language-json">&quot;web-components&quot;: {
+  &quot;manifest&quot;: &quot;packages/ds-wc/custom-elements.json&quot;,
+  &quot;tagPrefix&quot;: &quot;failte-&quot;,
+  &quot;paths&quot;: [&quot;apps/**&quot;]
+}
+</code></pre>
+<p>An entry with another name needs <code>&quot;adapter&quot;: &quot;web-components&quot;</code>; see <a href="scan.html#entries-and-adapters">Entries and adapters</a>. Its <code>paths</code> usually cover every app, because web components are used in all of them.</p>
+</li>
+<li>
+<p><strong>The Custom Elements Manifest in <code>manifest</code>.</strong> It lists the design system's tags, and it decides what counts as <code>ds</code>. See <a href="#the-manifest">The manifest</a>.</p>
+</li>
+<li>
+<p><strong><code>tagPrefix</code>, if the design system's tags share one.</strong> It catches tags that look like the design system's but aren't in the manifest. <code>init</code> sets it from the manifest.</p>
+</li>
+<li>
+<p><strong>The catalog, <code>ds-components.json</code>, beside the config, if you have one.</strong> Tags listed there for the entry count as <code>ds</code> too. See <a href="catalog.html">Draft the component catalog</a>.</p>
+</li>
+<li>
+<p><strong>No install needed.</strong> The scan never reads <code>node_modules</code>, so it gives the same results whether or not the repo's dependencies are installed.</p>
+</li>
+</ul>
+<p>How HTML files and Lit templates are parsed, including their known limits, is in <a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a>.</p>
+<p>A custom element the repo defines whose template's one top-level element is a design system tag, such as <code>promo-banner</code> wrapping <code>failte-card</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Attributes set to their default, and deprecated ones, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>, from the manifest; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Scan the samples:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+</code></pre>
+<pre tabindex="0"><code class="language-text">samples: 42 files, 1 ignored (react 13, react-native 6, vue 10, angular 8, web-components 42), component share 85.4%
+  ...
+  web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
+  ...
+  3 files have syntax errors; see diagnostics.jsonl.
+</code></pre>
+</li>
+<li>
+<p>Open <code>scan-results/samples/instances.jsonl</code> and look for <code>&quot;platform&quot;:&quot;web-components&quot;</code>. This is <code>&lt;failte-badge&gt;</code> in the React app's <code>App.tsx</code>, counted under the Web Components entry:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;failte-badge&quot;,&quot;entry&quot;:&quot;web-components&quot;,&quot;adapter&quot;:&quot;web-components&quot;,&quot;platform&quot;:&quot;web-components&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/App.tsx&quot;,&quot;line&quot;:22,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;tone&quot;:&quot;success&quot;},&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;…&quot;}
+</code></pre>
+</li>
+<li>
+<p>Check the counts in <code>snapshot.json</code>:</p>
+<pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
+  &quot;web-components&quot;: { &quot;ds&quot;: 12, &quot;local&quot;: 1, &quot;third-party&quot;: 1 }
+}
+</code></pre>
+</li>
+</ol>
+<p>Every field of an instance is described in <a href="contract.html#instance">the adapter contract</a>.</p>
+<h2 id="what-is-counted-and-where">What is counted, and where</h2>
+<p><strong>Files.</strong> The entry's <code>.html</code> files, its JavaScript and TypeScript files, and its <code>.vue</code> files. Declaration files (<code>.d.ts</code>) are left out, and so are test, story and build files, by <a href="scan.html#files-left-out">the ignore rules</a>.</p>
+<p><strong>Instances.</strong> Each custom element tag, which always has a hyphen, such as <code>failte-card</code>. Tags are named in lowercase. HTML elements such as <code>&lt;div&gt;</code> have no hyphen and aren't counted.</p>
+<p>Where a tag is depends on what it's in. Each case links to a line in the samples that shows it:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th><code>syntax</code></th>
+<th>Tags reported</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An <code>.html</code> file, such as <code>index.html</code></td>
+<td><code>html</code></td>
+<td>Every custom element tag</td>
+<td><code>index.html:9</code></td>
+</tr>
+<tr>
+<td>A Lit <code>html</code> template, in any JavaScript or TypeScript file</td>
+<td><code>html</code></td>
+<td>Every custom element tag</td>
+<td><code>promo-banner.ts:9</code></td>
+</tr>
+<tr>
+<td>JSX, in a React app or a Vue render function</td>
+<td><code>jsx</code></td>
+<td>Design system tags only</td>
+<td><code>App.tsx:22</code></td>
+</tr>
+<tr>
+<td>A Vue template</td>
+<td><code>template</code></td>
+<td>Design system tags only</td>
+<td><code>App.vue:22</code></td>
+</tr>
+<tr>
+<td>An Angular template, inline or in a <code>templateUrl</code> file</td>
+<td><code>template</code></td>
+<td>Design system tags only</td>
+<td><code>app.component.html:9</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Why only design system tags in other frameworks.</strong> In JSX, Vue and Angular templates, a hyphenated tag is usually that framework's own component, such as <code>&lt;router-link&gt;</code> in Vue or <code>&lt;ftng-card&gt;</code> in Angular, and that framework's adapter counts it. See <a href="#tags-in-other-frameworks">Tags in other frameworks</a>.</p>
+<p><strong>Each file is read with its framework's parser.</strong> Vue files are read with Vue's parser, Angular templates with Angular's, and an <code>.html</code> file is read as an Angular template only when a component's <code>templateUrl</code> points to it. So a syntax error gives the same warning from both adapters, and the scan keeps it once.</p>
+<p><strong>Not counted:</strong></p>
+<ul>
+<li>The few hyphenated names the HTML spec reserves: <code>annotation-xml</code>, <code>color-profile</code>, <code>font-face</code> and its variants, and <code>missing-glyph</code>. Sample: <code>index.html:16</code>.</li>
+<li>Tags created in code, such as <code>document.createElement('failte-card')</code>, <code>h('failte-card')</code> or <code>createElement('failte-card')</code>. Sample: <code>main.ts:6</code>.</li>
+<li>Tags in HTML comments. Sample: <code>index.html:17</code>.</li>
+<li>Text inside <code>&lt;script&gt;</code> and <code>&lt;style&gt;</code>. Sample: <code>index.html:18</code>.</li>
+</ul>
+<h2 id="how-a-tag-gets-its-source">How a tag gets its source</h2>
+<p>A custom element works only once something defines it, and every page or app in a repo shares one list of definitions. So a tag isn't matched through imports, as React and Vue components are. It's matched in this order, and the first match wins:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Rule</th>
+<th><code>source</code></th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The manifest, or the catalog for this entry, lists the tag.</td>
+<td><code>ds</code></td>
+<td><code>&lt;failte-card&gt;</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>A file in the entry defines the tag, with <code>customElements.define('x', …)</code> (also on <code>window</code>, <code>globalThis</code> or <code>self</code>) or Lit's <code>@customElement('x')</code>.</td>
+<td><code>local</code></td>
+<td><code>&lt;promo-banner&gt;</code>, from <code>@customElement('promo-banner')</code> in <code>promo-banner.ts</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The tag starts with <code>tagPrefix</code>.</td>
+<td><code>unresolved</code>, with a warning</td>
+<td><code>&lt;failte-buton&gt;</code>; see <a href="#tags-that-start-with-the-prefix-but-arent-in-the-manifest">below</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Any other tag.</td>
+<td><code>third-party</code></td>
+<td><code>&lt;sl-button&gt;</code> from Shoelace</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A tag built from an expression, such as <code>&lt;${tag}&gt;</code> in a Lit static template, can't be known without running the code. It's <code>unresolved</code>, with <code>component: null</code> and no warning.</p>
+<p><strong>Why any other tag is third-party.</strong> A custom element must be defined by somebody. If it isn't the design system and isn't the repo, it comes from a dependency. The scan can't say which package without the package's installed files, and a cloned repo has none, so the instance has no package. A typo in a tag from a library, such as <code>&lt;sl-buton&gt;</code>, is also counted as <code>third-party</code>.</p>
+<p><code>@customElement</code> from other libraries, such as FAST or Stencil's <code>@Component({ tag })</code>, isn't read. A tag they define is counted as <code>third-party</code>.</p>
+<h2 id="tags-in-other-frameworks">Tags in other frameworks</h2>
+<p><strong>React.</strong> React never counts a lowercase or hyphenated tag as a component, so the Web Components adapter counts design system tags in JSX, under the Web Components platform. In the sample, <code>&lt;failte-badge&gt;</code> in <code>apps/web-react/src/App.tsx</code> is a web component instance, and its <code>&lt;Card&gt;</code> is a React one.</p>
+<p><strong>Vue and Angular.</strong> Their adapters count a hyphenated tag they can't match as <code>unresolved</code>, with a warning. A web component design system tag is the exception: when Vue or Angular can't match it to a component of their own, they leave it to the Web Components adapter, with no warning. This is what Vue's <code>isCustomElement</code> option and Angular's <code>CUSTOM_ELEMENTS_SCHEMA</code> tell the frameworks themselves to do.</p>
+<p><strong>When a framework component has the same tag.</strong> Two design systems can share a prefix. In the sample, <code>&lt;failte-button&gt;</code> in <code>UserBadge.vue</code> is the Vue design system's <code>FailteButton</code>, registered through the <code>components</code> option, and <code>failte-button</code> is also a web component. The framework's own component always wins, as it does in the browser: the tag is counted once, as Vue's <code>FailteButton</code>. Likewise, in Angular a repo <code>@Component</code> with the selector <code>failte-card</code> keeps <code>&lt;failte-card&gt;</code>.</p>
+<p>The Vue and Angular adapters learn the design system's tags from the core, which reads every web component entry's manifests and catalog names, so this works whichever entries cover a file.</p>
+<h2 id="the-manifest">The manifest</h2>
+<p><code>manifest</code> is the path to the design system's Custom Elements Manifest, usually <code>custom-elements.json</code>, or a list of paths for a design system with several packages. Paths are relative to the root of the repo being scanned, like <code>paths</code>, even when <code>--config</code> points to a config in another folder.</p>
+<p>A tag comes from each declaration's <code>tagName</code>, and from each export of kind <code>custom-element-definition</code>.</p>
+<p>When a manifest can't be used, the scan gives a warning and goes on with the other manifests and the catalog:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Warning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>packages/ds-wc/custom-elements.json: the file does not exist, so the Custom Elements Manifest isn't used.</code></td>
+<td>Check the path. It's relative to the repo being scanned, not to the config.</td>
+</tr>
+<tr>
+<td><code>packages/ds-wc/custom-elements.json isn't valid JSON (…), so the Custom Elements Manifest isn't used.</code></td>
+<td>Regenerate the manifest, for example with <code>@custom-elements-manifest/analyzer</code>.</td>
+</tr>
+<tr>
+<td><code>packages/ds-wc/custom-elements.json defines no custom element tags.</code></td>
+<td>Check that the analyzer found the components.</td>
+</tr>
+<tr>
+<td><code>platforms.web-components has no Custom Elements Manifest and no catalog names, so no tag is counted as the design system's. Add &quot;manifest&quot; to the entry.</code></td>
+<td>Add <code>manifest</code>, or list the tags in the catalog.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="tags-that-start-with-the-prefix-but-arent-in-the-manifest">Tags that start with the prefix but aren't in the manifest</h2>
+<p>A tag that starts with <code>tagPrefix</code> but isn't in the manifest or the catalog is usually a typo or a component missing from the manifest. It's counted as <code>unresolved</code>, with <code>component: null</code>, and the scan says which tags they are:</p>
+<ul>
+<li>
+<p><strong>One warning per tag and entry</strong> in <code>diagnostics.jsonl</code>, at its first use, with how many times it's used:</p>
+<pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;apps/site/index.html:12:5: &lt;failte-buton&gt; starts with the design system's tag prefix but isn't in its manifest, so its 2 uses are counted as unresolved. If it's a design system component, add it to the manifest or to ds-components.json for this entry.&quot;,&quot;file&quot;:&quot;apps/site/index.html&quot;,&quot;line&quot;:12,&quot;column&quot;:5,&quot;entry&quot;:&quot;web-components&quot;,&quot;adapter&quot;:&quot;web-components&quot;}
+</code></pre>
+</li>
+<li>
+<p><strong>One line per repo</strong> in the terminal:</p>
+<pre tabindex="0"><code class="language-text">1 web component tag starts with the design system's prefix but isn't in its manifest (failte-buton); see diagnostics.jsonl.
+</code></pre>
+</li>
+</ul>
+<p>A tag defined in the repo is <code>local</code> even when it starts with the prefix. Without <code>tagPrefix</code>, these tags are <code>third-party</code>.</p>
+<h2 id="props">Props</h2>
+<p>In HTML files and Lit templates, each attribute is a prop, by its name as written:</p>
+<pre tabindex="0"><code class="language-ts">html`&lt;failte-button label=&quot;Save&quot; disabled title=${t} .items=${list} ?open=${on} @click=${go}&gt;`
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>In <code>props</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label=&quot;Save&quot;</code></td>
+<td><code>&quot;label&quot;: &quot;Save&quot;</code>: static values are strings</td>
+</tr>
+<tr>
+<td><code>disabled</code>, with no value</td>
+<td><code>&quot;disabled&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>title=${t}</code>, <code>title=&quot;Hi ${name}&quot;</code></td>
+<td><code>&quot;title&quot;: {&quot;expression&quot;: true}</code>. The source text is never stored.</td>
+</tr>
+<tr>
+<td><code>.items=${list}</code></td>
+<td><code>&quot;.items&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>?open=${on}</code></td>
+<td><code>&quot;?open&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>@click=${go}</code></td>
+<td><code>&quot;@click&quot;: {&quot;expression&quot;: true}</code></td>
+</tr>
+<tr>
+<td><code>${ref(el)}</code>, a directive on the element</td>
+<td>Not a prop</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Lit's <code>.</code>, <code>?</code> and <code>@</code> prefixes are kept, so a property such as <code>.items</code> never clashes with an attribute named <code>items</code>. In an HTML file, an attribute such as <code>@click=&quot;go()&quot;</code> is a plain attribute, <code>&quot;@click&quot;: &quot;go()&quot;</code>.</p>
+<p>In JSX, Vue and Angular templates, props follow that framework's rules: see <a href="react.html#props">React props</a>, <a href="vue.html#props">Vue props</a> and <a href="angular.html#props">Angular props</a>.</p>
+<p>Children are never props.</p>
+<h2 id="files-with-problems">Files with problems</h2>
+<p>A file with syntax errors is still read. Every instance in it has <code>&quot;recovered&quot;: true</code>, and the file gets one warning at its first error. When another adapter also reads the file, such as a <code>.tsx</code> file in a React app, both give the same warning, and the scan keeps it once. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</p>
+<ul>
+<li>A file that can't be read is skipped with a warning.</li>
+<li>A manifest that can't be used gives a warning; see <a href="#the-manifest">The manifest</a>.</li>
+</ul>
+<p>None of these change the exit code.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>The <code>web-components</code> sample.</strong> <code>index.html</code> has 7 tags. Its <code>failte-card</code> and <code>failte-button</code> tags are <code>ds</code>, from <code>packages/ds-wc/custom-elements.json</code>. <code>promo-banner</code> is <code>local</code>, from <code>@customElement('promo-banner')</code> in <code>src/promo-banner.ts</code>. <code>sl-button</code> is <code>third-party</code>. The Lit template in <code>promo-banner.ts</code> adds <code>failte-card</code>, <code>failte-badge</code> and <code>failte-button</code>, at their lines in the <code>.ts</code> file.</p>
+<p><strong>Web components in other apps.</strong> <code>&lt;failte-badge&gt;</code> is used in the React app's <code>App.tsx</code>, the Vue app's <code>App.vue</code> and the Angular app's <code>app.component.html</code>. Each is counted once, under Web Components. Vue and Angular give no warning for it, and Angular's component declares <code>schemas: [CUSTOM_ELEMENTS_SCHEMA]</code>, as a real app would.</p>
+<p><strong>A tag two design systems share.</strong> <code>&lt;failte-button&gt;</code> in the Vue app's <code>UserBadge.vue</code> is the Vue design system's <code>FailteButton</code>, so it's a Vue instance, not a web component.</p>
+<p><strong>A typo.</strong> <code>&lt;failte-buton&gt;</code> in an HTML page is <code>unresolved</code>, with a warning naming it. Fixing the tag makes it <code>ds</code>.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>Design system tags are <code>third-party</code>.</strong> The manifest isn't read, or doesn't list them. Check <code>diagnostics.jsonl</code> for a manifest warning, and check that <code>manifest</code> is relative to the repo being scanned.</p>
+<p><strong>Design system tags are <code>unresolved</code>, with a prefix warning.</strong> They aren't in the manifest. Regenerate the manifest, or add the tags to the catalog under the entry's name.</p>
+<p><strong>A local component is <code>third-party</code>.</strong> It isn't defined in the entry's files, or it's defined in a way the scan doesn't read, such as through a helper function or another library's decorator. Check the entry's <code>paths</code>.</p>
+<p><strong>A tag in a React, Vue or Angular app is missing.</strong> In those frameworks only design system tags are counted. A third-party tag such as <code>&lt;sl-button&gt;</code> in JSX isn't counted.</p>
+<p><strong>A design system tag in a Vue or Angular app is counted under Vue or Angular.</strong> That framework matched it to one of its own components, which wins. Check the file's imports and registrations.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

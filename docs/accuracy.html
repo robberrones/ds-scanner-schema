@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Accuracy against a hand count · Hydrometer</title>
+<meta name="description" content="The sample apps check every case the scanner handles, but they were written for the scanner. This page records a check against real code: two public open-source repos, pinned to a commit, where 10 design system components were counted by hand and compared with a scan.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/accuracy.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html" aria-current="page">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="accuracy-against-a-hand-count">Accuracy against a hand count</h1>
+<p>The sample apps check every case the scanner handles, but they were written for the scanner. This page records a check against real code: two public open-source repos, pinned to a commit, where 10 design system components were counted by hand and compared with a scan.</p>
+<p>This page is for anyone deciding whether to trust the numbers, and for maintainers repeating the check. It covers:</p>
+<ul>
+<li><a href="#result">Result</a></li>
+<li><a href="#the-repos-and-components">The repos and components</a></li>
+<li><a href="#how-the-hand-count-was-done">How the hand count was done</a></li>
+<li><a href="#how-the-scan-was-run">How the scan was run</a></li>
+<li><a href="#what-this-check-doesnt-cover">What this check doesn't cover</a></li>
+<li><a href="#repeat-the-check">Repeat the check</a></li>
+</ul>
+<h2 id="result">Result</h2>
+<p>Checked on 16 December 2026. Every one of the 10 components matched the hand count exactly, and so did every instance's file and line: 419 instances, with no differences to explain.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>Component</th>
+<th>Hand count</th>
+<th>Scan</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tektoncd/dashboard</code></td>
+<td><code>Button</code></td>
+<td>33</td>
+<td>33</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>tektoncd/dashboard</code></td>
+<td><code>InlineNotification</code></td>
+<td>20</td>
+<td>20</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>tektoncd/dashboard</code></td>
+<td><code>TextInput</code></td>
+<td>13</td>
+<td>13</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>tektoncd/dashboard</code></td>
+<td><code>Dropdown</code></td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>tektoncd/dashboard</code></td>
+<td><code>Accordion</code></td>
+<td>3</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gitify-app/gitify</code></td>
+<td><code>Text</code></td>
+<td>140</td>
+<td>140</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gitify-app/gitify</code></td>
+<td><code>Stack</code></td>
+<td>134</td>
+<td>134</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gitify-app/gitify</code></td>
+<td><code>Button</code></td>
+<td>36</td>
+<td>36</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gitify-app/gitify</code></td>
+<td><code>IconButton</code></td>
+<td>31</td>
+<td>31</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>gitify-app/gitify</code></td>
+<td><code>Banner</code></td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The pass mark was each component within 2% of the hand count, or exact below 50 instances, with every difference explained.</p>
+<h2 id="the-repos-and-components">The repos and components</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>License</th>
+<th>Commit</th>
+<th>Design system</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/tektoncd/dashboard"><code>tektoncd/dashboard</code></a></td>
+<td>Apache-2.0</td>
+<td><code>8b54391f277ce825d72d717671789aae0441ccf9</code></td>
+<td>IBM's Carbon, <code>@carbon/react</code> 1.121.0</td>
+</tr>
+<tr>
+<td><a href="https://github.com/gitify-app/gitify"><code>gitify-app/gitify</code></a></td>
+<td>MIT</td>
+<td><code>2b7188632ac7273012c4b6b754ae533140689d60</code></td>
+<td>GitHub's Primer, <code>@primer/react</code> 38.49.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>They were chosen because each is a real, maintained app built on a public design system, and they differ: the Tekton dashboard is a monorepo with its own component package built on Carbon, and Gitify is an Electron app.</p>
+<p>The 10 components were chosen before anything was counted, from the names each repo imports from its design system, without looking at how often they're used. They include a common component in each repo (<code>Button</code>, <code>Text</code>), rarer ones (<code>Dropdown</code>, <code>Banner</code>), and one imported under another name: Tekton's own <code>TextInput</code> wraps Carbon's, imported as <code>CarbonTextInput</code>.</p>
+<h2 id="how-the-hand-count-was-done">How the hand count was done</h2>
+<p>The count followed the scanner's documented rules, worked out from the source without running the scanner:</p>
+<ul>
+<li><strong>Files.</strong> Every JavaScript and TypeScript file git tracks, except declaration files (<code>.d.ts</code>) and the files a scan leaves out by default: <code>*.test.*</code>, <code>*.spec.*</code>, <code>*.stories.*</code> and <code>dist/</code> folders. See <a href="scan.html#files-left-out">Files left out</a>.</li>
+<li><strong>Instances.</strong> Each JSX tag of the component, <code>&lt;Button&gt;</code> or <code>&lt;Button /&gt;</code>, in a file that imports it from the design system package, under its own name or another. A closing tag isn't an instance, and neither is a tag inside a comment. A tag written once inside a <code>.map()</code> is one instance, because the count is of the code, not of what renders. A subcomponent such as <code>Stack.Item</code> is counted under its own name, not as <code>Stack</code>. See <a href="react.html#what-is-counted">What is counted</a>.</li>
+</ul>
+<p>A short script listed, for each file, its imports from the design system package, with any <code>as</code> names, and every line that mentions an imported name. It didn't decide anything:</p>
+<ul>
+<li><strong>Tekton dashboard:</strong> all 173 listed lines were read. One <code>&lt;Button&gt;</code> is inside a JSX comment and wasn't counted.</li>
+<li><strong>Gitify:</strong> the 347 tags were tallied, and every other line naming a component was read: all three are comments, such as <code>// Primer's Stack zeroes its own padding</code>. No tag is inside a comment or a string.</li>
+</ul>
+<p>Neither repo re-exports these components from its own files, imports the package as a namespace (<code>import * as</code>), or uses a default import from it.</p>
+<h2 id="how-the-scan-was-run">How the scan was run</h2>
+<p>Each repo was set up with <code>init</code>, naming its design system package, and the two were scanned together:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --dir dashboard --ds @carbon/react
+hydrometer init --dir gitify --ds @primer/react
+hydrometer scan dashboard gitify --out out
+</code></pre>
+<pre tabindex="0"><code class="language-text">dashboard: 458 files, 118 ignored (react 458), component share 57.2%
+  react: 627 instances (280 ds, 305 local, 29 third-party, 13 unresolved), component share 57.2%
+gitify: 569 files, 288 ignored (react 569), component share 67.7%
+  react: 765 instances (451 ds, 242 local, 60 third-party, 12 unresolved), component share 67.7%
+</code></pre>
+<p>The scan's counts are the <code>ds</code> instances of each component in <code>out/&lt;repo&gt;/instances.jsonl</code>. Dependencies weren't installed, which the scan doesn't need. Each scan warns that the repo has uncommitted changes, because <code>init</code> wrote its config into the clone.</p>
+<h2 id="what-this-check-doesnt-cover">What this check doesn't cover</h2>
+<ul>
+<li><strong>Two repos, 10 components, React only.</strong> The other platforms are checked against the samples only. See Compare a scan with the expected results.</li>
+<li><strong>Counted instances, not the rest.</strong> Component share, props, wrappers and unresolved instances weren't counted by hand.</li>
+<li><strong>A count of the code.</strong> Like the scanner, the hand count counts tags as written, not how many times they render.</li>
+</ul>
+<h2 id="repeat-the-check">Repeat the check</h2>
+<ol>
+<li>
+<p>Clone each repo at its commit:</p>
+<pre tabindex="0"><code class="language-bash">git clone https://github.com/tektoncd/dashboard.git
+git -C dashboard checkout 8b54391f277ce825d72d717671789aae0441ccf9
+git clone https://github.com/gitify-app/gitify.git
+git -C gitify checkout 2b7188632ac7273012c4b6b754ae533140689d60
+</code></pre>
+</li>
+<li>
+<p>Run <code>init</code> and <code>scan</code> as in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
+</li>
+<li>
+<p>Count each component's <code>ds</code> instances in <code>out/&lt;repo&gt;/instances.jsonl</code>:</p>
+<pre tabindex="0"><code class="language-bash">node -e 'const n={};for(const l of require(&quot;fs&quot;).readFileSync(process.argv[1],&quot;utf8&quot;).split(&quot;\n&quot;).filter(Boolean)){const i=JSON.parse(l);if(i.source===&quot;ds&quot;)n[i.component]=(n[i.component]??0)+1}console.log(n)' out/dashboard/instances.jsonl
+</code></pre>
+</li>
+<li>
+<p>Compare them with the table in <a href="#result">Result</a>. A difference means the scanner, or one of these repos at that commit, has changed; check it by hand as in <a href="#how-the-hand-count-was-done">How the hand count was done</a>, and record what you find here.</p>
+</li>
+</ol>
+<p>To check other repos or components, choose the components before counting, count by hand first, then scan, and add the results to this page.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Set up a repo with hydrometer init · Hydrometer</title>
+<meta name="description" content="hydrometer init looks at a JavaScript repo, works out which platforms it uses and which packages are its design system, and writes a ds-scanner.config.json for later scans. It also drafts ds-components.json, the catalog of the design system's components, which has its own guide. Most repos are set up with one command and a quick review of the files it writes.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/init.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html" aria-current="page">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="set-up-a-repo-with-hydrometer-init">Set up a repo with <code>hydrometer init</code></h1>
+<p><code>hydrometer init</code> looks at a JavaScript repo, works out which platforms it uses and which packages are its design system, and writes a <code>ds-scanner.config.json</code> for later scans. It also drafts <code>ds-components.json</code>, the catalog of the design system's components, which has <a href="catalog.html">its own guide</a>. Most repos are set up with one command and a quick review of the files it writes.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#choose-the-design-system-packages">Choose the design system packages</a></li>
+<li><a href="#options">Options</a></li>
+<li><a href="#what-init-detects">What init detects</a></li>
+<li><a href="#the-config-file-it-writes">The config file it writes</a></li>
+<li><a href="#review-the-result">Review the result</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Node 20 or later.</strong></li>
+<li><strong>The repo itself.</strong> <code>init</code> reads files on disk only: it works offline, makes no network calls and never runs the repo's code. It takes latest versions from design system packages in the repo, never from the npm registry. See <a href="scan.html#working-offline">Working offline</a>.</li>
+<li><strong>Dependencies installed, if you can.</strong> <code>init</code> works without <code>node_modules</code>, but when design system packages are installed it reads their <code>package.json</code> files to place them on the right platform. See <a href="#how-each-package-gets-a-platform">How each package gets a platform</a>. It also reads their type declarations to draft the component catalog, and leaves out packages that aren't installed.</li>
+</ul>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Go to the root of the repo you want to audit. For a monorepo, use the monorepo root, not one app.</p>
+<pre tabindex="0"><code class="language-bash">cd path/to/repo
+</code></pre>
+</li>
+<li>
+<p>Run <code>init</code>:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init
+</code></pre>
+</li>
+<li>
+<p><code>init</code> lists the dependencies that might be design system packages. The ones marked <code>*</code> look like one and are preselected:</p>
+<pre tabindex="0"><code class="language-text">Candidate design system packages:
+  * 1. @failte/ds-wc             used by apps/web-angular, apps/web-components, apps/web-react, apps/web-vue  (in this repo)
+  * 2. @failte/ds-angular        used by apps/web-angular  (in this repo)
+  * 3. @failte/ds-native         used by apps/mobile-rn  (in this repo)
+  * 4. @failte/ds-react          used by apps/web-react  (in this repo)
+  * 5. @failte/ds-vue            used by apps/web-vue  (in this repo)
+    6. @shoelace-style/shoelace  used by apps/web-components
+    7. react-select              used by apps/web-react
+  * looks like a design system package
+
+Which are your design system packages? Numbers or names, separated by commas [1,2,3,4,5]:
+</code></pre>
+<p>Press Enter to accept the suggestion, or type your own choice (see <a href="#choose-the-design-system-packages">Choose the design system packages</a>).</p>
+</li>
+<li>
+<p><code>init</code> writes <code>ds-scanner.config.json</code>, drafts <code>ds-components.json</code> and prints what it found. On <code>samples/</code>, with its hand-written config and catalog removed:</p>
+<pre tabindex="0"><code class="language-text">Detected 5 platforms:
+  React           @failte/ds-react    in apps/web-react
+  React Native    @failte/ds-native   in apps/mobile-rn
+  Vue             @failte/ds-vue      in apps/web-vue
+  Angular         @failte/ds-angular  in apps/web-angular
+  Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
+
+Drafted ds-components.json with 10 components.
+Wrote ds-definitions.json with the definitions of 24 components.
+
+Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
+</code></pre>
+<p><code>ds-definitions.json</code> holds each component's props, defaults and deprecations. It's generated, so there's nothing to review in it; see <a href="definitions.html">Read design system definitions</a>.</p>
+</li>
+<li>
+<p>Open <code>ds-scanner.config.json</code>, read any lines under <strong>Check:</strong> in the output, and fix what they point out. See <a href="#review-the-result">Review the result</a>.</p>
+</li>
+<li>
+<p>Review <code>ds-components.json</code> too. See <a href="catalog.html#review-the-draft">Review the draft</a> in the catalog guide.</p>
+</li>
+</ol>
+<blockquote>
+<p>Next, run <a href="scan.html"><code>hydrometer scan</code></a>. It checks the config and lists the files each platform covers; counting components comes with the platform adapters.</p>
+</blockquote>
+<h2 id="choose-the-design-system-packages">Choose the design system packages</h2>
+<p><code>init</code> needs to know which packages are the design system. Everything else, such as <code>react-select</code> or Angular Material, counts as third-party. There are two ways to choose.</p>
+<h3 id="answer-the-prompt">Answer the prompt</h3>
+<p>When you run <code>init</code> in a terminal without <code>--ds</code>, it shows the list above and asks. You can answer with:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>You type</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing (just Enter)</td>
+<td>The packages marked <code>*</code> are used.</td>
+</tr>
+<tr>
+<td><code>1,4</code> or <code>1 4</code></td>
+<td>Packages 1 and 4 from the list are used.</td>
+</tr>
+<tr>
+<td><code>@failte/ds-vue</code></td>
+<td>That package is used. Any dependency of any app is accepted, even one not in the list.</td>
+</tr>
+<tr>
+<td><code>2, @failte/icons</code></td>
+<td>Numbers and names can be mixed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>If part of your answer is wrong, such as a number that isn't in the list or a name no app depends on, <code>init</code> says what was wrong and asks again. Nothing is written until the answer is valid.</p>
+<p>The list shows up to 30 packages. In large repos, type the names of any that aren't shown.</p>
+<h3 id="pass---ds">Pass <code>--ds</code></h3>
+<p>To skip the prompt, name the packages with <code>--ds</code>. This is the way to run <code>init</code> in scripts, in CI, or anywhere without a terminal:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --ds @failte/ds-react @failte/ds-native @failte/ds-wc
+</code></pre>
+<p>All of these mean the same thing:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --ds @failte/ds-react @failte/ds-wc
+hydrometer init --ds @failte/ds-react,@failte/ds-wc
+hydrometer init --ds=@failte/ds-react,@failte/ds-wc
+hydrometer init --ds @failte/ds-react --ds @failte/ds-wc
+</code></pre>
+<p><code>--ds</code> takes every argument after it up to the next option, so put other options before it or after its last package.</p>
+<p>Each package you name must be a dependency of at least one app in the repo. If it isn't, <code>init</code> stops, says which name it didn't find, and lists the candidates.</p>
+<h3 id="without-a-terminal-and-without---ds">Without a terminal and without <code>--ds</code></h3>
+<p>If <code>init</code> can't prompt (for example, input is piped or it runs in CI) and you didn't pass <code>--ds</code>, it prints the candidates and a ready-to-copy command, then exits with code 1 without writing anything:</p>
+<pre tabindex="0"><code class="language-text">Name yours with --ds &lt;package...&gt;, for example:
+  hydrometer init --ds @failte/ds-wc @failte/ds-angular @failte/ds-native @failte/ds-react @failte/ds-vue
+</code></pre>
+<h2 id="options">Options</h2>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--ds &lt;package...&gt;</code></td>
+<td>Design system packages, separated by spaces or commas. Can be repeated. Without it, <code>init</code> lists candidates and asks.</td>
+</tr>
+<tr>
+<td><code>--dir &lt;path&gt;</code></td>
+<td>The repo to set up. Defaults to the current folder. The config is written in this folder, and the last line's <code>scan</code> command names it, such as <code>hydrometer scan ../web</code>.</td>
+</tr>
+<tr>
+<td><code>-f</code>, <code>--force</code></td>
+<td>Overwrite an existing <code>ds-scanner.config.json</code>. An existing <code>ds-components.json</code> is never overwritten.</td>
+</tr>
+<tr>
+<td><code>--no-catalog</code></td>
+<td>Don't read the design system packages: no <code>ds-components.json</code> and no <code>ds-definitions.json</code>. See <a href="catalog.html">the catalog guide</a>.</td>
+</tr>
+<tr>
+<td><code>--catalog-only</code></td>
+<td>Draft <code>ds-components.json</code> from the entries in an existing <code>ds-scanner.config.json</code>, and leave the config alone. Can't be used with <code>--ds</code>, <code>--force</code> or <code>--no-catalog</code>. See <a href="catalog.html#draft-the-catalog-for-an-existing-config">Draft the catalog for an existing config</a>.</td>
+</tr>
+<tr>
+<td><code>--definitions-only</code></td>
+<td>Write <code>ds-definitions.json</code> from the entries in an existing <code>ds-scanner.config.json</code>, replacing it, and leave everything else alone. Can't be used with <code>--ds</code>, <code>--force</code>, <code>--no-catalog</code> or <code>--catalog-only</code>. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td><code>--strict</code></td>
+<td>With <code>--catalog-only</code> or <code>--definitions-only</code>: stop when the config has unknown keys, instead of warning. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
+</tr>
+<tr>
+<td><code>-h</code>, <code>--help</code></td>
+<td>Show help for <code>init</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Run <code>hydrometer --version</code> to check which version you have.</p>
+<h3 id="exit-codes">Exit codes</h3>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>The config was written. Problems drafting the catalog or reading definitions don't change this: they are listed under <strong>Check:</strong>.</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Nothing was written: the config already exists, no packages were chosen, a <code>--ds</code> name wasn't found, or an option was wrong. The reason is printed to stderr.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>With <code>--catalog-only</code>, <code>0</code> means the catalog was written, and <code>1</code> means it wasn't: there's no config, the config has problems, the catalog already exists, no components were found, or an option was wrong. <code>--definitions-only</code> works the same way for <code>ds-definitions.json</code>, except that an existing file is replaced.</p>
+<h3 id="overwriting-an-existing-config">Overwriting an existing config</h3>
+<p><code>init</code> never replaces an existing <code>ds-scanner.config.json</code> unless you pass <code>--force</code>:</p>
+<pre tabindex="0"><code class="language-text">$ hydrometer init
+ds-scanner.config.json already exists. Run with --force to overwrite it.
+</code></pre>
+<p><code>--force</code> replaces the whole file, including any edits you made by hand. Commit or copy the file first if you want to keep those edits.</p>
+<p><code>--force</code> never replaces <code>ds-components.json</code>. An existing catalog is kept, and <code>init</code> says so:</p>
+<pre tabindex="0"><code class="language-text">Kept the existing ds-components.json. To draft a new one, delete it and run init again with --force.
+</code></pre>
+<p><code>ds-definitions.json</code> is different: it's generated from the packages, so every <code>init</code> replaces it, with or without <code>--force</code>.</p>
+<h2 id="what-init-detects">What init detects</h2>
+<h3 id="which-folders-it-reads">Which folders it reads</h3>
+<p><code>init</code> searches the repo for <code>package.json</code> files. It skips:</p>
+<ul>
+<li><code>node_modules</code>, <code>dist</code>, <code>build</code>, <code>out</code>, <code>coverage</code>, <code>vendor</code>, <code>Pods</code> and <code>bower_components</code></li>
+<li>hidden folders, whose names start with <code>.</code></li>
+<li>symbolic links</li>
+</ul>
+<p>A <code>package.json</code> that isn't valid JSON is skipped with a warning, and <code>init</code> carries on.</p>
+<h3 id="apps-and-libraries">Apps and libraries</h3>
+<p>Every <code>package.json</code> is either an <strong>app</strong>, whose code is scanned for component usage, or a <strong>library</strong>:</p>
+<ul>
+<li>A package that another package in the repo depends on is a library, such as a design system or a shared utilities package. Libraries are never scanned.</li>
+<li>Any other package with at least one dependency is an app.</li>
+</ul>
+<p>In <code>samples/</code>, <code>packages/ds-react</code> and the other design system packages are libraries because the apps depend on them. The five folders under <code>apps/</code> are apps.</p>
+<h3 id="candidate-packages">Candidate packages</h3>
+<p>Candidates are the <code>dependencies</code> and <code>devDependencies</code> of all apps, minus frameworks and tooling such as <code>react</code>, <code>vue</code>, <code>lit</code>, <code>@angular/*</code>, <code>@types/*</code>, <code>@babel/*</code>, test runners, bundlers and linters.</p>
+<p>A candidate is marked <code>*</code> (suggested) when:</p>
+<ul>
+<li>it lives in this repo, or</li>
+<li>its name looks like a design system: it contains <code>design-system</code>, <code>designsystem</code>, <code>ds</code>, <code>ui</code> or <code>ui-kit</code> as a word, or ends in <code>component</code> or <code>components</code>.</li>
+</ul>
+<p>Suggested packages are listed first, then the rest by how many apps use them. Being suggested only sets the default answer, so you can pick any candidate.</p>
+<h3 id="how-each-package-gets-a-platform">How each package gets a platform</h3>
+<p><code>init</code> decides each design system package's platform in this order:</p>
+<ol>
+<li>
+<p><strong>It has a Custom Elements Manifest</strong>: Web Components. This means a <code>customElements</code> field in its <code>package.json</code>.</p>
+</li>
+<li>
+<p><strong>Its own dependencies name a framework</strong>: that framework. <code>init</code> reads the package's <code>dependencies</code> and <code>peerDependencies</code>:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Platform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>react</code>, <code>react-dom</code></td>
+<td>React</td>
+</tr>
+<tr>
+<td><code>react-native</code></td>
+<td>React Native (takes priority over <code>react</code>)</td>
+</tr>
+<tr>
+<td><code>vue</code></td>
+<td>Vue</td>
+</tr>
+<tr>
+<td><code>@angular/core</code></td>
+<td>Angular</td>
+</tr>
+<tr>
+<td><code>lit</code>, <code>lit-element</code></td>
+<td>Web Components</td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><strong>Neither, or the package can't be found</strong>: the platform is guessed from the frameworks of the apps that use it, and a note under <strong>Check:</strong> says so.</p>
+</li>
+</ol>
+<p>To read a package, <code>init</code> looks for it in the repo first, then in <code>node_modules</code>, starting from the app that uses it and moving up to the repo root, the way Node finds packages. If dependencies aren't installed, packages from outside the repo fall back to step 3.</p>
+<h3 id="which-apps-each-platform-covers">Which apps each platform covers</h3>
+<p>A platform covers every app that depends on at least one of its design system packages. One app can be under several platforms. In <code>samples/</code>, the React app uses both <code>@failte/ds-react</code> and the web component <code>@failte/ds-wc</code>, so it's covered by both React and Web Components. That way, web component tags used inside React code are counted too.</p>
+<p>A platform appears in the config only if at least one of the packages you chose belongs to it.</p>
+<h2 id="the-config-file-it-writes">The config file it writes</h2>
+<p>Running <code>init</code> on <code>samples/</code> writes:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+  &quot;designSystem&quot;: {
+    &quot;latestVersions&quot;: {
+      &quot;@failte/ds-angular&quot;: &quot;4.0.0&quot;,
+      &quot;@failte/ds-native&quot;: &quot;3.0.0&quot;,
+      &quot;@failte/ds-react&quot;: &quot;5.1.0&quot;,
+      &quot;@failte/ds-vue&quot;: &quot;2.4.0&quot;,
+      &quot;@failte/ds-wc&quot;: &quot;1.3.0&quot;
+    }
+  },
+  &quot;platforms&quot;: {
+    &quot;react&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-react&quot;],
+      &quot;paths&quot;: [&quot;apps/web-react/**&quot;]
+    },
+    &quot;react-native&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-native&quot;],
+      &quot;paths&quot;: [&quot;apps/mobile-rn/**&quot;]
+    },
+    &quot;vue&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-vue&quot;],
+      &quot;paths&quot;: [&quot;apps/web-vue/**&quot;]
+    },
+    &quot;angular&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-angular&quot;],
+      &quot;paths&quot;: [&quot;apps/web-angular/**&quot;]
+    },
+    &quot;web-components&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ds-wc&quot;],
+      &quot;manifest&quot;: &quot;packages/ds-wc/custom-elements.json&quot;,
+      &quot;tagPrefix&quot;: &quot;failte-&quot;,
+      &quot;paths&quot;: [
+        &quot;apps/web-angular/**&quot;,
+        &quot;apps/web-components/**&quot;,
+        &quot;apps/web-react/**&quot;,
+        &quot;apps/web-vue/**&quot;
+      ]
+    }
+  }
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>How init fills it in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$schema</code></td>
+<td>The config's JSON Schema, which gives editors autocomplete and validation. See <a href="config.html#autocomplete-and-validation-in-your-editor">the config guide</a>.</td>
+<td>Always written.</td>
+</tr>
+<tr>
+<td><code>designSystem.latestVersions</code></td>
+<td>The latest released version of each design system package, used to measure how far behind each app is.</td>
+<td>Filled in only for design system packages that live in this repo, whose <code>package.json</code> version is by definition the latest. Left out when there are none.</td>
+</tr>
+<tr>
+<td><code>platforms</code></td>
+<td>One entry per detected platform: <code>react</code>, <code>react-native</code>, <code>vue</code>, <code>angular</code>, <code>web-components</code>.</td>
+<td>One entry for each platform the chosen packages belong to.</td>
+</tr>
+<tr>
+<td><code>platforms.*.packages</code></td>
+<td>The design system packages for that platform.</td>
+<td>The packages you chose that belong to it.</td>
+</tr>
+<tr>
+<td><code>platforms.*.paths</code></td>
+<td>Limits the platform to matching files, relative to the repo root.</td>
+<td>One <code>&lt;app folder&gt;/**</code> pattern per app, in monorepos only. Left out when the repo has a single app, or when an app sits at the repo root, since the platform then covers the whole repo.</td>
+</tr>
+<tr>
+<td><code>web-components.manifest</code></td>
+<td>Path to the Custom Elements Manifest. Web component tags are matched against it.</td>
+<td>Taken from the package's <code>customElements</code> field. A list when there's more than one.</td>
+</tr>
+<tr>
+<td><code>web-components.tagPrefix</code></td>
+<td>The prefix shared by the design system's tags.</td>
+<td>The prefix shared by every tag in the manifest, up to its last hyphen (<code>failte-button</code> and <code>failte-card</code> give <code>failte-</code>). Left out when the tags share none.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Short lists are kept on one line so the file stays easy to read and edit.</p>
+<h2 id="review-the-result">Review the result</h2>
+<p><code>init</code> gives a best guess, so check the file before scanning. Things to look for:</p>
+<ol>
+<li>
+<p><strong>Read the Check: lines.</strong> After the summary, <code>init</code> lists anything it couldn't settle. The messages about the config are below; the ones about the catalog are in <a href="catalog.html#troubleshooting">the catalog guide</a>.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;package&gt; is not installed, so its platform (...) was guessed from the apps that use it.</code></td>
+<td>Make sure the package is under the right platform. Running <code>npm install</code> (or your package manager) and then <code>init --force</code> usually fixes this.</td>
+</tr>
+<tr>
+<td><code>Could not tell which platform &lt;package&gt; is for; it is not in the config.</code></td>
+<td>Add the package to the right <code>platforms</code> entry by hand.</td>
+</tr>
+<tr>
+<td><code>No Custom Elements Manifest found for the web component packages.</code></td>
+<td>Add <code>&quot;manifest&quot;</code> with the path to the package's <code>custom-elements.json</code>.</td>
+</tr>
+<tr>
+<td><code>Add the latest version of &lt;packages&gt; to designSystem.latestVersions to measure version drift.</code></td>
+<td>Add <code>&quot;designSystem&quot;: { &quot;latestVersions&quot;: { &quot;&lt;package&gt;&quot;: &quot;&lt;version&gt;&quot; } }</code>. Without it, version drift is skipped.</td>
+</tr>
+<tr>
+<td><code>&lt;folder&gt; uses none of the design system packages and will not be scanned.</code></td>
+<td>Expected if that app really doesn't use the design system. Otherwise, run <code>init</code> again and add the package it does use.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><strong>Check each platform's packages.</strong> Third-party component libraries shouldn't be listed as design system packages, or their components will count toward design system share.</p>
+</li>
+<li>
+<p><strong>Check <code>paths</code>.</strong> Each design system app should be covered, and nothing else, such as docs sites or playgrounds you want to leave out.</p>
+</li>
+<li>
+<p><strong>Add what init can't detect.</strong> For example, in Vue apps, design system components registered by a plugin, such as <code>app.use(FailteDS)</code>, go in <code>&quot;globalComponents&quot;</code> on the <code>vue</code> entry. Components registered with <code>app.component()</code> are found by the scan; see <a href="vue.html#global-components">Global components</a>.</p>
+</li>
+</ol>
+<p>Edit the file by hand from here on. Run <code>init --force</code> again only if you want to start over. That replaces the config but keeps <code>ds-components.json</code>.</p>
+<h2 id="examples">Examples</h2>
+<p><strong>A monorepo, with no questions asked:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --ds @failte/react-ui @failte/native-ui @failte/elements
+</code></pre>
+<p><strong>Set up another folder without changing into it:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --dir ~/clients/failte/web --ds @failte/ui
+</code></pre>
+<p><strong>Start over after editing the config:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --force --ds @failte/ui
+</code></pre>
+<p><strong>A single-app repo.</strong> With one app at the root and <code>@failte/ui</code> installed in <code>node_modules</code>, <code>init --ds @failte/ui</code> writes:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+  &quot;platforms&quot;: {
+    &quot;react&quot;: {
+      &quot;packages&quot;: [&quot;@failte/ui&quot;]
+    }
+  }
+}
+</code></pre>
+<p>There's no <code>paths</code> because the whole repo is one app, and no <code>latestVersions</code> because <code>@failte/ui</code> comes from npm. Add its latest version by hand to measure drift.</p>
+<p><strong>Try it on the sample repos.</strong> <code>samples/</code> already has a config, so use <code>--force</code> on a copy. It also has a catalog, which <code>init</code> keeps; delete it from the copy to see a draft:</p>
+<pre tabindex="0"><code class="language-bash">cp -R samples /tmp/samples
+rm /tmp/samples/ds-components.json
+node packages/cli/dist/cli.js init --dir /tmp/samples --force
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>No package.json with dependencies found.</code></strong>
+You're not at the root of a JavaScript repo, or every <code>package.json</code> is inside a skipped folder. Run <code>init</code> from the repo root, or pass <code>--dir</code>.</p>
+<p><strong><code>Found no candidate design system packages.</code></strong>
+After frameworks and tooling were removed, no dependencies were left. Name the package with <code>--ds</code>, which accepts any dependency of an app.</p>
+<p><strong><code>Not a dependency of any app in this repo: &lt;package&gt;</code></strong>
+Check the spelling, including the scope. The package must appear in the <code>dependencies</code> or <code>devDependencies</code> of an app. A package that only libraries depend on doesn't count.</p>
+<p><strong>My design system package isn't marked <code>*</code>.</strong>
+Suggestions are a guess based on the package's name and location. Type its number or name at the prompt, or pass it with <code>--ds</code>.</p>
+<p><strong>A design system package ended up under the wrong platform.</strong>
+It probably isn't installed, so its platform was guessed from the apps that use it. Install dependencies and run <code>init --force</code>, or move it in the config by hand.</p>
+<p><strong>An app is missing from <code>paths</code>.</strong>
+<code>init</code> only scopes a platform to apps that depend on one of its packages. If the app gets the design system some other way, for example through a local package that re-exports it, add its folder to <code>paths</code> by hand.</p>
+<p><strong><code>init</code> treats my app as a library.</strong>
+Another package in the repo depends on it. Add its folder to the right platform's <code>paths</code> by hand.</p>
+<p><strong><code>init</code> exits with code 1 in CI.</strong>
+It can't prompt there. Pass <code>--ds</code>.</p>
+<p><strong>I want a second entry for the same platform, such as two versions of a package.</strong>
+<code>init</code> writes one entry per platform. Add the second entry by hand with an <code>adapter</code>, as described in <a href="scan.html#entries-and-adapters">Entries and adapters</a>, then draft the catalog with <code>init --catalog-only</code>.</p>
+<p><strong><code>--strict only applies with --catalog-only or --definitions-only, which read an existing config.</code></strong>
+<code>init</code> writes the config itself, so it has no unknown keys to be strict about. Drop <code>--strict</code>, or add <code>--catalog-only</code> or <code>--definitions-only</code>.</p>
+<p><strong><code>--catalog-only uses the packages in ds-scanner.config.json, so it doesn't take --ds. ...</code>, <code>--catalog-only never overwrites ds-components.json, so it doesn't take --force. ...</code>, <code>--catalog-only and --no-catalog can't be used together.</code></strong>
+<code>--catalog-only</code> reads the packages from the config and only ever writes a new catalog. Drop the other option. See <a href="catalog.html#draft-the-catalog-for-an-existing-config">the catalog guide</a>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>

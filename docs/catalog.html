@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Draft the component catalog · Hydrometer</title>
+<meta name="description" content="The component catalog, ds-components.json, lists the components in your design system, with the name each one goes by on each platform. Scans use it to group usage by component across platforms, so React Button and Angular ftng-button count as one component. They also use it to report unused components, which is only useful if the list holds real components and not hooks or utilities.">
+<link rel="canonical" href="https://robberrones.github.io/ds-scanner-schema/docs/catalog.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html" aria-current="page">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="draft-the-component-catalog">Draft the component catalog</h1>
+<p>The component catalog, <code>ds-components.json</code>, lists the components in your design system, with the name each one goes by on each platform. Scans use it to group usage by component across platforms, so React <code>Button</code> and Angular <code>ftng-button</code> count as one component. They also use it to report unused components, which is only useful if the list holds real components and not hooks or utilities.</p>
+<p><code>hydrometer init</code> drafts the catalog when it writes the config. It reads the components your design system packages export, leaves out everything else, and matches each component's names across platforms. You review the draft, fix what it couldn't settle, and keep it in the repo from then on. For a repo that already has a config, <code>hydrometer init --catalog-only</code> drafts the catalog from it.</p>
+<p>This page covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#options-and-exit-codes">Options and exit codes</a></li>
+<li><a href="#draft-the-catalog-for-an-existing-config">Draft the catalog for an existing config</a></li>
+<li><a href="#where-components-are-read-from">Where components are read from</a></li>
+<li><a href="#what-counts-as-a-component">What counts as a component</a></li>
+<li><a href="#how-names-are-matched-across-platforms">How names are matched across platforms</a></li>
+<li><a href="#the-catalog-file">The catalog file</a></li>
+<li><a href="#review-the-draft">Review the draft</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>Set up the repo with <code>init</code>.</strong> The catalog is drafted by <code>init</code>, from the design system packages you choose there. Read <a href="init.html">Set up a repo with <code>hydrometer init</code></a> first.</li>
+<li><strong>Install dependencies.</strong> Design system packages that come from npm are read from <code>node_modules</code>, so run <code>npm install</code> (or your package manager) first. Packages that live in the repo are read where they are. A package that isn't installed is left out of the draft, and <code>init</code> says so.</li>
+<li><strong>Type declarations, or a Custom Elements Manifest.</strong> Components are read from each package's TypeScript declarations (built <code>.d.ts</code> files or TypeScript source), and web components from the package's Custom Elements Manifest. A package with neither can't be read, and its components have to be added by hand.</li>
+</ul>
+<p><code>init</code> reads files only. It never runs the design system's code and makes no network calls.</p>
+<blockquote>
+<p><strong>Status:</strong> To install Hydrometer, see <a href="install.html">Install Hydrometer</a>. <a href="scan.html"><code>hydrometer scan</code></a> reads the catalog only to recognize design system tags in Angular templates; see <a href="angular.html#how-a-tag-finds-its-component">How a tag finds its component</a>. Grouping and unused components come with US-17 and US-18.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p>Install the repo's dependencies, then run <code>init</code> at the repo root as usual:</p>
+<pre tabindex="0"><code class="language-bash">npm install
+hydrometer init --ds @failte/ds-react @failte/ds-native @failte/ds-vue @failte/ds-angular @failte/ds-wc
+</code></pre>
+</li>
+<li>
+<p>After the config, <code>init</code> drafts the catalog. On <code>samples/</code>, with its hand-written catalog removed, it prints:</p>
+<pre tabindex="0"><code class="language-text">Detected 5 platforms:
+  React           @failte/ds-react    in apps/web-react
+  React Native    @failte/ds-native   in apps/mobile-rn
+  Vue             @failte/ds-vue      in apps/web-vue
+  Angular         @failte/ds-angular  in apps/web-angular
+  Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
+
+Drafted ds-components.json with 10 components.
+Wrote ds-definitions.json with the definitions of 24 components.
+
+Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
+</code></pre>
+</li>
+<li>
+<p>Open <code>ds-components.json</code>. Each entry is one component and its name on each platform that has it:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;canonical&quot;: &quot;Button&quot;,
+  &quot;platforms&quot;: {
+    &quot;react&quot;: &quot;Button&quot;,
+    &quot;react-native&quot;: &quot;Button&quot;,
+    &quot;vue&quot;: &quot;FailteButton&quot;,
+    &quot;angular&quot;: &quot;ftng-button&quot;,
+    &quot;web-components&quot;: &quot;failte-button&quot;
+  }
+}
+</code></pre>
+</li>
+<li>
+<p>Read any lines under <strong>Check:</strong> in the output and fix what they point out, then commit the file. See <a href="#review-the-draft">Review the draft</a>.</p>
+</li>
+</ol>
+<p>The draft for <code>samples/</code> matches the hand-written <code>samples/ds-components.json</code>, apart from the order of the entries and the <code>description</code>. The <code>useTheme</code> hook and the <code>ButtonProps</code> type that <code>@failte/ds-react</code> exports are not in it.</p>
+<h2 id="options-and-exit-codes">Options and exit codes</h2>
+<p>The catalog has no command of its own. These <code>init</code> options affect it:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effect on the catalog</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--ds &lt;package...&gt;</code></td>
+<td>The packages the catalog is drafted from: the same ones that go in the config.</td>
+</tr>
+<tr>
+<td><code>--dir &lt;path&gt;</code></td>
+<td>The catalog is written in this folder, next to the config.</td>
+</tr>
+<tr>
+<td><code>-f</code>, <code>--force</code></td>
+<td>Overwrites the config only. An existing <code>ds-components.json</code> is <strong>never</strong> overwritten, with or without <code>--force</code>.</td>
+</tr>
+<tr>
+<td><code>--no-catalog</code></td>
+<td>Don't draft the catalog, or write <code>ds-definitions.json</code>. Only the config is written.</td>
+</tr>
+<tr>
+<td><code>--catalog-only</code></td>
+<td>Draft only the catalog, from the entries in the existing config. See <a href="#draft-the-catalog-for-an-existing-config">Draft the catalog for an existing config</a>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The same reading of the packages also gives each component's props, defaults and deprecations, which <code>init</code> writes to <code>ds-definitions.json</code>. That file is generated and replaced on every run; see <a href="definitions.html">Read design system definitions</a>.</p>
+<h3 id="exit-codes">Exit codes</h3>
+<p>Problems with the catalog never fail <code>init</code>. When a package can't be read, the draft leaves it out, a note under <strong>Check:</strong> says why, and <code>init</code> still writes the config and exits with <code>0</code>. The exit codes are the ones in <a href="init.html#exit-codes">the init guide</a>.</p>
+<p>With <code>--catalog-only</code> the catalog is the only thing written, so <code>init</code> exits with <code>1</code> when it writes nothing, including when no components were found.</p>
+<h3 id="an-existing-catalog-is-kept">An existing catalog is kept</h3>
+<p>Once you have reviewed the catalog, it holds your decisions, so <code>init</code> never replaces it:</p>
+<pre tabindex="0"><code class="language-text">Kept the existing ds-components.json. To draft a new one, delete it and run init again with --force.
+</code></pre>
+<p>To start over, delete <code>ds-components.json</code> and run <code>init --force</code>, or <code>init --catalog-only</code> to keep the config as it is. Commit or copy the file first if you want to keep your edits.</p>
+<h2 id="draft-the-catalog-for-an-existing-config">Draft the catalog for an existing config</h2>
+<p><code>init --catalog-only</code> drafts <code>ds-components.json</code> from the entries already in <code>ds-scanner.config.json</code>, and doesn't touch the config. Use it when:</p>
+<ul>
+<li>you wrote the config by hand, or ran <code>init --no-catalog</code>;</li>
+<li>you added an entry to the config, such as a second React entry with an <code>adapter</code> (see <a href="scan.html#entries-and-adapters">Entries and adapters</a>);</li>
+<li>you deleted the catalog to start over and want to keep the config's edits.</li>
+</ul>
+<p>On <code>samples/</code>, after removing <code>ds-components.json</code> from a copy:</p>
+<pre tabindex="0"><code class="language-bash">cp -R samples /tmp/samples
+rm /tmp/samples/ds-components.json
+node packages/cli/dist/cli.js init --dir /tmp/samples --catalog-only
+</code></pre>
+<pre tabindex="0"><code class="language-text">Drafted ds-components.json with 10 components from the 5 entries in ds-scanner.config.json.
+
+Review ds-components.json, then run: hydrometer scan /tmp/samples
+</code></pre>
+<p>The config is checked the way <code>scan</code> checks it, and must have no problems. Warnings, such as a reserved or unknown key, are printed to stderr and don't stop the draft. With <code>--strict</code>, unknown keys stop it. To fix misspelled keys first, run <a href="config.html"><code>hydrometer config</code></a>.</p>
+<p><strong>Each entry is drafted separately,</strong> from its <code>packages</code> with its adapter, and the catalog names each component under the entry's name. With a second React entry, <code>react-v2.3.4</code>, that uses <code>@failte/ds-react</code> too:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;canonical&quot;: &quot;Modal&quot;,
+  &quot;subcomponents&quot;: [&quot;Modal.Header&quot;, &quot;Modal.Body&quot;],
+  &quot;platforms&quot;: {
+    &quot;react&quot;: &quot;Modal&quot;,
+    &quot;vue&quot;: &quot;FailteModal&quot;,
+    &quot;react-v2.3.4&quot;: &quot;Modal&quot;
+  }
+}
+</code></pre>
+<p>Platforms are listed in the order of the entries in the config.</p>
+<p><strong>Packages are found</strong> the way <code>init</code> finds them: in the repo for packages that live there, otherwise in <code>node_modules</code>, starting at an app that uses the package and moving up to the repo root. A web component entry with a <code>manifest</code> is drafted from that file, and its <code>packages</code> aren't read.</p>
+<p><strong><code>--catalog-only</code> never overwrites anything.</strong> It stops with exit code <code>1</code> when:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>There is no config.</td>
+<td><code>No ds-scanner.config.json in this folder. Run init to write a config and draft the catalog together.</code></td>
+</tr>
+<tr>
+<td>The config has problems.</td>
+<td>The same messages as <code>scan</code>. See <a href="scan.html#what-is-checked">What is checked</a>.</td>
+</tr>
+<tr>
+<td>A catalog already exists.</td>
+<td><code>ds-components.json already exists, and init never overwrites it. Delete it to draft a new one.</code></td>
+</tr>
+<tr>
+<td>No components were found.</td>
+<td><code>Found no components in the design system packages, so ds-components.json was not written.</code></td>
+</tr>
+<tr>
+<td><code>--ds</code>, <code>--force</code> or <code>--no-catalog</code> is passed.</td>
+<td>See <a href="#troubleshooting">Troubleshooting</a>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="where-components-are-read-from">Where components are read from</h2>
+<h3 id="the-packages">The packages</h3>
+<p>The catalog is drafted from the design system packages in the config, each under the config entry it belongs to and read with that entry's adapter. Each package is read from the same place <code>init</code> found it: from the repo for packages that live there, otherwise from <code>node_modules</code>, starting at the app that uses it and moving up to the repo root.</p>
+<h3 id="type-declarations">Type declarations</h3>
+<p>For React, React Native, Vue and Angular packages, <code>init</code> reads type declarations. It starts at the first of these that exists and is a TypeScript file (<code>.d.ts</code>, <code>.d.mts</code>, <code>.d.cts</code>, <code>.ts</code> or <code>.tsx</code>):</p>
+<ol>
+<li>The <code>types</code> condition of the <code>&quot;.&quot;</code> entry in <code>exports</code>, at any depth. For example, <code>./dist/index.d.mts</code> in <code>{ &quot;.&quot;: { &quot;import&quot;: { &quot;types&quot;: &quot;./dist/index.d.mts&quot; } } }</code>.</li>
+<li><code>types</code>.</li>
+<li><code>typings</code>.</li>
+<li><code>index.d.ts</code> in the package folder.</li>
+<li>The <code>.d.ts</code> file next to <code>main</code>: <code>dist/index.d.ts</code> for <code>&quot;main&quot;: &quot;dist/index.js&quot;</code>.</li>
+</ol>
+<p>From there it follows every export to the code that declares it:</p>
+<ul>
+<li><code>export { Button } from './Button'</code>, <code>export * from './Card'</code> and <code>export { default as FailteButton } from './FailteButton.vue'</code>.</li>
+<li>Names imported from another file and exported again.</li>
+<li>Relative paths with or without an extension, including <code>./Button.js</code> when the file is <code>Button.d.ts</code> or <code>Button.ts</code>, and folders with an <code>index</code> file.</li>
+<li><code>.vue</code> files, or the <code>Component.vue.d.ts</code> files that <code>vue-tsc</code> writes for them.</li>
+</ul>
+<p>Exports re-exported from another package, such as <code>export { Chart } from '@failte/charts'</code>, are not followed. They are listed under <strong>Check:</strong> instead.</p>
+<p>The parser is TypeScript's own, bundled with the CLI, so any syntax TypeScript accepts can be read. Only the files are parsed: types are not checked, so the declarations need not compile.</p>
+<h3 id="custom-elements-manifest">Custom Elements Manifest</h3>
+<p>Web component packages are read from their Custom Elements Manifest, the file named by <code>customElements</code> in their <code>package.json</code>. Every <code>tagName</code> in the manifest's declarations is a component, along with the tag of every <code>custom-element-definition</code> export. Their TypeScript source is not read.</p>
+<h2 id="what-counts-as-a-component">What counts as a component</h2>
+<p>Each export is put in one of three groups:</p>
+<ul>
+<li><strong>Component:</strong> goes in the draft.</li>
+<li><strong>Not a component:</strong> a hook, a type, a constant, a service. Left out without a note.</li>
+<li><strong>Unclear:</strong> might be a component. Left out, and listed under <strong>Check:</strong> with the reason.</li>
+</ul>
+<p>The rules are different for each platform.</p>
+<h3 id="react-and-react-native">React and React Native</h3>
+<p>A React or React Native component's name is in PascalCase with at least one lowercase letter. <code>Button</code> qualifies; <code>useTheme</code>, <code>cn</code> and <code>THEME</code> don't. Type-only exports, such as interfaces, type aliases and <code>export type</code>, are never components.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A function: <code>export function Button()</code>, or an arrow function</td>
+<td>Component. If it declares a return type, as every function in a <code>.d.ts</code> file does, the return type must be <code>JSX.Element</code>, <code>ReactElement</code>, <code>ReactNode</code> or <code>ReactPortal</code>. Otherwise it is unclear.</td>
+</tr>
+<tr>
+<td><code>forwardRef(...)</code>, <code>memo(...)</code>, <code>lazy(...)</code>, <code>observer(...)</code>, <code>styled(...)</code>, <code>createComponent(...)</code>, a <code>with...(...)</code> higher-order component, or a <code>styled.button`...`</code> template</td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A class that extends <code>Component</code>, <code>PureComponent</code> or another <code>...Component</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A variable typed <code>FC</code>, <code>FunctionComponent</code>, <code>ComponentType</code>, <code>ComponentClass</code>, <code>ForwardRefExoticComponent</code>, <code>MemoExoticComponent</code>, <code>NamedExoticComponent</code>, <code>ExoticComponent</code>, <code>LazyExoticComponent</code> or <code>StyledComponent</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td><code>createContext(...)</code>, or a variable typed <code>Context</code>, <code>Provider</code> or <code>Consumer</code></td>
+<td>Not a component</td>
+</tr>
+<tr>
+<td>An object, array, string or number</td>
+<td>Not a component</td>
+</tr>
+<tr>
+<td>Any other call, any other type, or an export that can't be followed</td>
+<td>Unclear</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Subcomponents.</strong> A component's PascalCase parts are its subcomponents, and are listed as <code>Modal.Header</code>:</p>
+<ul>
+<li><code>Object.assign(ModalRoot, { Header: ModalHeader, Body: ModalBody })</code> in source.</li>
+<li><code>typeof ModalRoot &amp; { Header: typeof ModalHeader; Body: typeof ModalBody }</code> in declarations.</li>
+<li><code>Card.Header = CardHeader</code> after the component is declared.</li>
+<li><code>static Row = ...</code> in a class component.</li>
+</ul>
+<h3 id="vue">Vue</h3>
+<p>A Vue component's name is in PascalCase too.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The default export of a <code>.vue</code> file, such as <code>export { default as FailteButton } from './FailteButton.vue'</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A variable typed <code>DefineComponent</code>, <code>DefineSetupFnComponent</code>, <code>FunctionalComponent</code> or <code>ComponentOptions</code>, including the <code>.vue.d.ts</code> files <code>vue-tsc</code> writes</td>
+<td>Component</td>
+</tr>
+<tr>
+<td><code>defineComponent(...)</code> or <code>defineAsyncComponent(...)</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td>An options object with <code>template</code>, <code>render</code> or <code>setup</code></td>
+<td>Component</td>
+</tr>
+<tr>
+<td>Functions, classes, other objects, types and constants</td>
+<td>Not a component</td>
+</tr>
+<tr>
+<td>Any other call or type, or an export that can't be followed</td>
+<td>Unclear</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="angular">Angular</h3>
+<p>Angular components are named by their selector, not their class name: <code>ftng-button</code>, not <code>FtngButtonComponent</code>.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Export</th>
+<th>Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A class with <code>@Component({ selector: 'ftng-button' })</code> in source</td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A class with <code>static ɵcmp: i0.ɵɵComponentDeclaration&lt;..., &quot;ftng-button&quot;, ...&gt;</code> in built declarations</td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A component whose selector has no element name, such as <code>a[ftngLink]</code> or <code>[ftngButton]</code></td>
+<td>Unclear</td>
+</tr>
+<tr>
+<td>Directives, pipes, NgModules, services and other classes</td>
+<td>Not a component</td>
+</tr>
+<tr>
+<td>An export ending in <code>Component</code> that can't be followed</td>
+<td>Unclear</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>When a selector lists several selectors, such as <code>'ftng-button, [ftngButton]'</code>, the first element name is used.</p>
+<h3 id="web-components">Web Components</h3>
+<p>Every tag in the Custom Elements Manifest is a component. See <a href="#custom-elements-manifest">Custom Elements Manifest</a>.</p>
+<h2 id="how-names-are-matched-across-platforms">How names are matched across platforms</h2>
+<p>Each component gets a <strong>canonical name</strong>, which is the same on every platform. Components with the same canonical name become one entry. The canonical name is the component's name without its package's prefix, in PascalCase:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Platform name</th>
+<th>Package</th>
+<th>Prefix</th>
+<th>Canonical name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Button</code></td>
+<td><code>@failte/ds-react</code></td>
+<td>none</td>
+<td><code>Button</code></td>
+</tr>
+<tr>
+<td><code>FailteButton</code></td>
+<td><code>@failte/ds-vue</code></td>
+<td><code>Failte</code></td>
+<td><code>Button</code></td>
+</tr>
+<tr>
+<td><code>ftng-button</code></td>
+<td><code>@failte/ds-angular</code></td>
+<td><code>ftng-</code></td>
+<td><code>Button</code></td>
+</tr>
+<tr>
+<td><code>failte-text-field</code></td>
+<td><code>@failte/ds-wc</code></td>
+<td><code>failte-</code></td>
+<td><code>TextField</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A prefix is removed only when it is clear. When it isn't, the whole name is kept, so the component gets its own entry, and a note says so.</p>
+<p><strong>Tags and Angular selectors.</strong> The prefix is the part before the first hyphen. It is removed when:</p>
+<ul>
+<li>two or more tags in the package share it, such as <code>ftng-</code> in <code>ftng-button</code> and <code>ftng-card</code>, or</li>
+<li>it is the npm scope, such as <code>failte-</code> in <code>@failte/ds-wc</code>. This works even for a package with one tag.</li>
+</ul>
+<p><strong>PascalCase names (React, React Native, Vue).</strong> The prefix is the first word, such as <code>Failte</code> in <code>FailteButton</code>. It is removed when:</p>
+<ul>
+<li>it is the npm scope, such as <code>Failte</code> in <code>@failte/ds-vue</code>, or</li>
+<li>three or more names in the package share it, and each has more words after it, such as <code>Cv</code> in <code>CvButton</code>, <code>CvCard</code> and <code>CvTextField</code>.</li>
+</ul>
+<p>Names are never stripped down to nothing, so <code>Button</code>, <code>ButtonGroup</code> and <code>ButtonIcon</code> keep their names. Two names that share a first word, such as <code>CardHeader</code> and <code>CardBody</code>, keep it: that could be a prefix or a coincidence.</p>
+<p>Entries are listed in platform order (React, React Native, Vue, Angular, Web Components), and in the order each package exports them. Each component's platform names are in that order too.</p>
+<h2 id="the-catalog-file">The catalog file</h2>
+<p>Drafted from the built packages in <a href="#examples">the first example</a>:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;description&quot;: &quot;Component catalog: one canonical component, and its name on each platform. Drafted by init from the design system packages; review it before scanning.&quot;,
+  &quot;components&quot;: [
+    {
+      &quot;canonical&quot;: &quot;Button&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Button&quot;,
+        &quot;vue&quot;: &quot;FtButton&quot;,
+        &quot;angular&quot;: &quot;ft-button&quot;
+      }
+    },
+    {
+      &quot;canonical&quot;: &quot;Modal&quot;,
+      &quot;subcomponents&quot;: [&quot;Modal.Header&quot;, &quot;Modal.Body&quot;],
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;Modal&quot;,
+        &quot;vue&quot;: &quot;FtModal&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it is</th>
+<th>How init fills it in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>description</code></td>
+<td>A note for people reading the file. Scans ignore it.</td>
+<td>Always the same text. Edit it as you like.</td>
+</tr>
+<tr>
+<td><code>components</code></td>
+<td>One entry per component.</td>
+<td>One entry per canonical name found.</td>
+</tr>
+<tr>
+<td><code>components[].canonical</code></td>
+<td>The name the component goes by on every platform, in reports and when grouping usage. Must be unique.</td>
+<td>The component's name without its package's prefix. See <a href="#how-names-are-matched-across-platforms">How names are matched across platforms</a>.</td>
+</tr>
+<tr>
+<td><code>components[].subcomponents</code></td>
+<td>Parts of the component used as <code>Modal.Header</code>, counted under their own name and linked to the component.</td>
+<td>Only on components that have them. See <a href="#react-and-react-native">Subcomponents</a>.</td>
+</tr>
+<tr>
+<td><code>components[].platforms</code></td>
+<td>The component's name on each platform, keyed by the entry's name in the config, such as <code>react</code> or <code>react-v2.3.4</code>. Entries without the component are left out.</td>
+<td>The exported name for React, React Native and Vue, the selector for Angular, and the tag for Web Components.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The file contains nothing that names the scanner, so it keeps working if the product is renamed.</p>
+<h2 id="review-the-draft">Review the draft</h2>
+<p>The draft is a best guess. Check it before your first scan:</p>
+<ol>
+<li><strong>Read the Check: lines.</strong> <code>init</code> lists what it couldn't settle. Each message is explained in <a href="#troubleshooting">Troubleshooting</a>.</li>
+<li><strong>Remove what isn't a component.</strong> A PascalCase function that renders, such as a provider or a layout helper, is drafted as a component. Remove anything you don't want counted, or <code>unused components</code> will list it.</li>
+<li><strong>Add what was left out.</strong> Components listed as unclear under <strong>Check:</strong>, components from packages that couldn't be read, and anything exported in a way the rules above don't cover.</li>
+<li><strong>Check the matches.</strong> Components that are the same across platforms should share one entry. Merge entries whose names differ, such as React <code>Dialog</code> and Vue <code>FailteModal</code>, by moving the platform names into one entry and deleting the other.</li>
+<li><strong>Choose the canonical names.</strong> They appear in reports, so rename any that read badly, such as <code>FtngButton</code> when its prefix couldn't be told.</li>
+<li><strong>Commit the file.</strong> <code>init</code> won't touch it again.</li>
+</ol>
+<h2 id="examples">Examples</h2>
+<p><strong>Built packages from npm.</strong> A React, Vue and Angular design system installed in <code>node_modules</code>, with built <code>.d.ts</code> files:</p>
+<pre tabindex="0"><code class="language-bash">npm install
+hydrometer init --ds @failte/react @failte/vue @failte/angular
+</code></pre>
+<pre tabindex="0"><code class="language-text">Detected 3 platforms:
+  React    @failte/react    in (root)
+  Vue      @failte/vue      in (root)
+  Angular  @failte/angular  in (root)
+
+Drafted ds-components.json with 3 components.
+
+Check:
+  - Add the latest version of @failte/react, @failte/vue, @failte/angular to designSystem.latestVersions to measure version drift.
+  - Not in ds-components.json; add any of these @failte/react exports that are components: Icons (its type is Record&lt;string, string&gt;), CreateTheme (it returns { mode: string }), Chart (could not follow it: it comes from @failte/charts).
+  - Not in ds-components.json; add any of these @failte/angular exports that are components: FtLinkComponent (its selector &quot;a[ftLink]&quot; is not an element name).
+
+Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
+</code></pre>
+<p><code>Icons</code> is an object and <code>CreateTheme</code> returns a theme, so neither belongs in the catalog. <code>Chart</code> is re-exported from another package: if it is a component, add it by hand. <code>FtLinkComponent</code> is used as <code>&lt;a ftLink&gt;</code>, so it has no element name to count.</p>
+<p><strong>Keep a reviewed catalog and refresh the config:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --force --ds @failte/react @failte/vue
+</code></pre>
+<p>The config is replaced and the catalog is kept.</p>
+<p><strong>Start the catalog over:</strong></p>
+<pre tabindex="0"><code class="language-bash">rm ds-components.json
+hydrometer init --force --ds @failte/react @failte/vue
+</code></pre>
+<p><strong>Write the catalog yourself.</strong> Pass <code>--no-catalog</code> to write only the config:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer init --no-catalog --ds @failte/react
+</code></pre>
+<p><strong>Try it on the sample repos.</strong> <code>samples/</code> already has a config and a catalog, so remove both from a copy:</p>
+<pre tabindex="0"><code class="language-bash">cp -R samples /tmp/samples
+rm /tmp/samples/ds-scanner.config.json /tmp/samples/ds-components.json
+node packages/cli/dist/cli.js init --dir /tmp/samples --ds @failte/ds-react @failte/ds-native @failte/ds-vue @failte/ds-angular @failte/ds-wc
+</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>Kept the existing ds-components.json. To draft a new one, delete it and run init again with --force.</code></strong>
+A catalog is already there, and <code>init</code> never overwrites it. Keep it, or delete it to draft a new one.</p>
+<p><strong><code>&lt;package&gt; is not installed, so its components are not in ds-components.json. Install dependencies and run init again with --force.</code></strong>
+The package isn't in the repo or in <code>node_modules</code>. Run <code>npm install</code> and then <code>init --force</code>. When other packages' components were drafted, the message says to delete <code>ds-components.json</code> first, since <code>init</code> keeps an existing catalog. With <code>--catalog-only</code>, the message ends with <code>run init --catalog-only again</code> instead.</p>
+<p><strong><code>Found no components in the design system packages, so ds-components.json was not written.</code></strong>
+No package could be read, or none exported anything that counts as a component. The lines above it under <strong>Check:</strong> say why for each package.</p>
+<p><strong><code>Found no components in &lt;package&gt;.</code></strong>
+The package was read, but none of its exports counted as a component. Check that it is a design system package and that its types entry is the file that exports the components. Any unclear exports are listed in a separate note.</p>
+<p><strong><code>&lt;package&gt; has no type declarations (no &quot;types&quot;, &quot;typings&quot; or &quot;exports&quot; types, and no index.d.ts), so its components are not in ds-components.json. Add them by hand.</code></strong>
+<code>init</code> found no TypeScript file to start from. See <a href="#type-declarations">Type declarations</a> for where it looks. Packages that ship JavaScript only can't be read: add their components by hand.</p>
+<p><strong><code>&lt;package&gt; has no Custom Elements Manifest (&quot;customElements&quot; in its package.json), so its tags are not in ds-components.json. Add them by hand.</code></strong>
+Web components are read from the manifest only. Ask the design system team to publish one, for example with the Custom Elements Manifest analyzer, or add the tags by hand.</p>
+<p><strong><code>Could not read the Custom Elements Manifest of &lt;package&gt;: &lt;reason&gt;</code></strong>
+The file named by <code>customElements</code> is missing or isn't valid JSON. Check the path in the package's <code>package.json</code>.</p>
+<p><strong><code>Not in ds-components.json; add any of these &lt;package&gt; exports that are components: &lt;name&gt; (&lt;reason&gt;), ...</code></strong>
+These exports might be components, but the rules couldn't tell. Add the ones that are. The reasons are:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>it returns &lt;type&gt;</code></td>
+<td>A PascalCase function whose return type isn't one that renders.</td>
+</tr>
+<tr>
+<td><code>its type is &lt;type&gt;</code></td>
+<td>A variable whose type isn't a known component type.</td>
+</tr>
+<tr>
+<td><code>it is the result of calling &lt;function&gt;()</code></td>
+<td>A variable set to a call that isn't a known component wrapper, such as a factory of your own.</td>
+</tr>
+<tr>
+<td><code>its selector &quot;&lt;selector&gt;&quot; is not an element name</code></td>
+<td>An Angular component used as an attribute, such as <code>a[ftngLink]</code>. Scans count element selectors only.</td>
+</tr>
+<tr>
+<td><code>could not follow it: it comes from &lt;package&gt;</code></td>
+<td>Re-exported from another package, which isn't read.</td>
+</tr>
+<tr>
+<td><code>could not follow it: &lt;path&gt; was not found</code></td>
+<td>A re-export points to a file that doesn't exist, often because the package was built incompletely.</td>
+</tr>
+<tr>
+<td><code>could not follow it: ...</code> (other)</td>
+<td>The export goes through a namespace (<code>export * as ns</code>), or names something the file doesn't declare.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong><code>&lt;names&gt; in &lt;package&gt; may share the prefix &quot;&lt;word&gt;&quot;; their canonical names keep it.</code></strong>
+Two components share a first word, which may or may not be a prefix. If it is, remove it from their canonical names so they match the other platforms.</p>
+<p><strong><code>&lt;package&gt; has one component, &lt;tag&gt;, so its prefix can't be told; its canonical name keeps the whole tag.</code></strong>
+With a single tag and a prefix that isn't the npm scope, <code>init</code> can't tell the prefix from the name. Rename the canonical name, or move the tag into the matching entry.</p>
+<p><strong><code>The tags in &lt;package&gt; don't share a prefix, so their canonical names keep the whole tag.</code></strong>
+The package's tags start differently, such as <code>ab-button</code> and <code>cd-card</code>. Rename the canonical names, or merge the entries by hand.</p>
+<p><strong><code>&lt;name&gt; and &lt;name&gt; both have the canonical name &lt;canonical&gt; on &lt;entry&gt;, so &lt;name&gt; has its own entry, &lt;other&gt;. Merge or rename them.</code></strong>
+Two packages in one config entry export components with the same canonical name, such as an old and a new design system that both have a <code>Button</code>. An entry can name one component per catalog entry, so the second got its own. Rename it to something that tells them apart, or give the second package its own config entry with an <code>adapter</code> and run <code>init --catalog-only</code> on a fresh catalog.</p>
+<p><strong><code>--catalog-only uses the packages in ds-scanner.config.json, so it doesn't take --ds. Edit the config to change them.</code></strong>
+Change the packages in the config, then run <code>init --catalog-only</code> without <code>--ds</code>.</p>
+<p><strong><code>--catalog-only never overwrites ds-components.json, so it doesn't take --force. Delete the file to draft a new one.</code></strong>
+Delete <code>ds-components.json</code> (commit or copy it first to keep your edits), then run <code>init --catalog-only</code>.</p>
+<p><strong><code>--catalog-only and --no-catalog can't be used together.</code></strong>
+Drop one: <code>--catalog-only</code> writes only the catalog, <code>--no-catalog</code> only the config.</p>
+<p><strong><code>No ds-scanner.config.json in &lt;folder&gt;. Run init to write a config and draft the catalog together.</code></strong>
+<code>--catalog-only</code> needs a config. Run <code>init</code> without it, or pass the repo with <code>--dir</code>.</p>
+<p><strong><code>ds-components.json already exists, and init never overwrites it. Delete it to draft a new one.</code></strong>
+Keep the catalog and edit it by hand, or delete it and run <code>init --catalog-only</code> again.</p>
+<p><strong><code>Could not draft ds-components.json: &lt;message&gt;</code></strong>
+Something unexpected went wrong while reading the packages. The config was still written. Run <code>init</code> again with <code>--no-catalog</code> to skip the catalog, and report the message.</p>
+<p><strong>A component is missing from the draft, but there's no note about it.</strong>
+It was put in the &quot;not a component&quot; group: for example, a component exported in lowercase, or a Vue component written as a plain function. Add it by hand.</p>
+<p><strong>A component on one platform didn't join its entry on another.</strong>
+Their canonical names differ, usually because a prefix wasn't removed. Merge the entries by hand. See <a href="#how-names-are-matched-across-platforms">How names are matched across platforms</a>.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a></p>
+</footer>
+</body>
+</html>
