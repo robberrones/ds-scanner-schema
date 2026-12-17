@@ -43,6 +43,7 @@
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
 <li><a href="definitions.html">Read design system definitions</a></li>
+<li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
 <ul aria-labelledby="nav-group-2">
@@ -116,6 +117,8 @@ Name yours with --ds &lt;package...&gt;, for example:
 Detected 2 platforms:
   React           @failte/ds-react  in (root)
   Web Components  @failte/ds-wc     in (root)
+
+Found 34 design tokens in node_modules/@failte/tokens/tokens.json, to measure token coverage.
 
 Drafted ds-components.json with 8 components.
 Wrote ds-definitions.json with the definitions of 12 components.
@@ -227,13 +230,14 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
 <pre tabindex="0"><code class="language-console">$ hydrometer scan web-react
 Scanning 1 repo into scan-results.
 
-web-react: 16 files, 1 ignored (react 16, web-components 16), component share 77.4%
+web-react: 18 files, 1 ignored (react 18, web-components 18), component share 77.4%
   react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
   web-components: 2 instances (2 ds; 1 file with syntax errors), component share 100.0%
   @failte/ds-react 4.2.0 in the repo root: no latest version to compare with.
   @failte/ds-wc 1.3.0 in the repo root: no latest version to compare with.
   1 file has syntax errors; see diagnostics.jsonl.
-  Warning: Has uncommitted changes, so the results may not match commit 91959b06baa5.
+  Token coverage 17.4% (colour 37.5%, spacing 0.0%, type 0.0%, radius 50.0%, shadow 0.0%); 19 hardcoded values, 2 unresolved; see values.jsonl.
+  Warning: Has uncommitted changes, so the results may not match commit bea6e7f7b945.
   Warning: designSystem.latestVersions has no version for @failte/ds-react, so its drift isn't measured.
   Warning: designSystem.latestVersions has no version for @failte/ds-wc, so its drift isn't measured.
 
@@ -272,41 +276,50 @@ Scanned 1 repo. Results are in scan-results.
       &quot;manifest&quot;: &quot;node_modules/@failte/ds-wc/custom-elements.json&quot;,
       &quot;tagPrefix&quot;: &quot;failte-&quot;
     }
+  },
+  &quot;tokens&quot;: {
+    &quot;files&quot;: [&quot;node_modules/@failte/tokens/tokens.json&quot;],
+    &quot;cssPrefix&quot;: &quot;--failte-&quot;
   }
 }
 </code></pre>
+<p>Keep the <code>tokens</code> key <code>init</code> wrote: it names the design tokens, so the scan can measure how much of the repo's styling uses them.</p>
 <p>Then set up each of the other repos the same way, with <code>init</code>, a review of its catalog and its latest versions. Here, they're already set up. See <a href="scan.html#versions">Versions</a> for how drift is measured.</p>
 <h2 id="5-scan-every-repo">5. Scan every repo</h2>
 <p>Name every repo in one scan. The last lines then sum up across them:</p>
 <pre tabindex="0"><code class="language-console">$ hydrometer scan web-react mobile-rn web-vue web-angular web-components
 Scanning 5 repos into scan-results.
 
-web-react: 16 files, 1 ignored (react 16, web-components 16), component share 77.4%
+web-react: 18 files, 1 ignored (react 18, web-components 18), component share 77.4%
   react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
   web-components: 2 instances (2 ds; 1 file with syntax errors), component share 100.0%
   @failte/ds-react 4.2.0 in the repo root: 1 major behind 5.1.0.
   @failte/ds-wc 1.3.0 in the repo root: up to date.
   1 file has syntax errors; see diagnostics.jsonl.
-  Warning: Has uncommitted changes, so the results may not match commit 91959b06baa5.
+  Token coverage 17.4% (colour 37.5%, spacing 0.0%, type 0.0%, radius 50.0%, shadow 0.0%); 19 hardcoded values, 2 unresolved; see values.jsonl.
+  Warning: Has uncommitted changes, so the results may not match commit bea6e7f7b945.
 mobile-rn: 9 files (react-native 9), component share 100.0%
   react-native: 12 instances (11 ds, 1 local), component share 100.0%
   @failte/ds-native 3.0.0 in the repo root: up to date.
-web-vue: 13 files (vue 13, web-components 13), component share 86.7%
+web-vue: 15 files (vue 15, web-components 15), component share 86.7%
   vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
   vue: tags are written both ways (10 PascalCase, 2 kebab-case).
   web-components: 1 instance (1 ds; 1 file with syntax errors), component share 100.0%
   @failte/ds-vue 2.1.0 in the repo root: 3 minors behind 2.4.0.
   @failte/ds-wc 1.3.0 in the repo root: up to date.
   1 file has syntax errors; see diagnostics.jsonl.
+  Token coverage 40.0% (colour 66.7%, spacing 0.0%, type 100.0%, radius 50.0%, shadow 0.0%); 6 hardcoded values, 1 unresolved; see values.jsonl.
 web-angular: 11 files (angular 11, web-components 11), component share 85.7%
   angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
   web-components: 1 instance (1 ds; 1 file with syntax errors), component share 100.0%
   @failte/ds-angular 2.0.3 in the repo root: 2 majors behind 4.0.0.
   @failte/ds-wc 1.1.0 in the repo root: 2 minors behind 1.3.0.
   1 file has syntax errors; see diagnostics.jsonl.
+  Token coverage 50.0% (colour 50.0%, spacing 100.0%, type 0.0%); 2 hardcoded values; see values.jsonl.
 web-components: 8 files (web-components 8), component share 90.0%
   web-components: 10 instances (8 ds, 1 local, 1 third-party), component share 90.0%
   @failte/ds-wc 1.0.0 in the repo root: 3 minors behind 1.3.0.
+  Token coverage 33.3% (colour 0.0%, spacing 0.0%, type 100.0%); 2 hardcoded values, 1 unresolved; see values.jsonl.
 
 Repos adopting the design system: 5 of 5.
 Most reached: Button 5, Card 5, Badge 4, Alert 2, Modal 2; see summary.json.
@@ -337,6 +350,7 @@ diagnostics.jsonl
 files.jsonl
 instances.jsonl
 snapshot.json
+values.jsonl
 </code></pre>
 <div class="table" tabindex="0">
 <table>
@@ -379,13 +393,13 @@ snapshot.json
 <p>The report in the next step is built from these files. Keep them with the report: they're the evidence behind each number.</p>
 <h2 id="7-write-the-report">7. Write the report</h2>
 <pre tabindex="0"><code class="language-console">$ hydrometer report scan-results
-Wrote 6 reports of the scan of 17 Dec 2026, 01:41 UTC:
-  scan-results/reports/2026-12-17T014106Z.html (49 KB)
-  scan-results/reports/2026-12-17T014106Z-mobile-rn.html (15 KB)
-  scan-results/reports/2026-12-17T014106Z-web-angular.html (19 KB)
-  scan-results/reports/2026-12-17T014106Z-web-components.html (16 KB)
-  scan-results/reports/2026-12-17T014106Z-web-react.html (24 KB)
-  scan-results/reports/2026-12-17T014106Z-web-vue.html (20 KB)
+Wrote 6 reports of the scan of 17 Dec 2026, 19:07 UTC:
+  scan-results/reports/2026-12-17T190728Z.html (239 KB)
+  scan-results/reports/2026-12-17T190728Z-mobile-rn.html (197 KB)
+  scan-results/reports/2026-12-17T190728Z-web-angular.html (203 KB)
+  scan-results/reports/2026-12-17T190728Z-web-components.html (198 KB)
+  scan-results/reports/2026-12-17T190728Z-web-react.html (208 KB)
+  scan-results/reports/2026-12-17T190728Z-web-vue.html (203 KB)
 History of 1 scan: scan-results/reports/history.html
 </code></pre>
 <p>Open the first report, the one for the whole scan, in a browser. It links to each repo's report. Each report is one HTML file that works offline, so you can send it to the client as it is. Reports are never overwritten: a later scan gets its own, and <code>history.html</code> lists them all, so the client can see change over time. See <a href="report.html">Write reports with <code>hydrometer report</code></a>.</p>

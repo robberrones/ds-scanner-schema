@@ -43,6 +43,7 @@
 <li><a href="config.html" aria-current="page">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
 <li><a href="definitions.html">Read design system definitions</a></li>
+<li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
 <ul aria-labelledby="nav-group-2">
@@ -342,7 +343,15 @@ samples/ds-scanner.config.json can be used, with 1 warning.
 <td>Patterns of files to leave out, added to the defaults (<code>**/*.test.*</code>, <code>**/*.spec.*</code>, <code>**/*.stories.*</code> and <code>**/dist/</code>). See <a href="scan.html#files-left-out">Files left out</a>.</td>
 </tr>
 <tr>
-<td><code>tokens</code>, <code>ownership</code>, <code>repos.discover</code>, <code>output.publish</code></td>
+<td><code>tokens.files</code></td>
+<td>The design tokens files, in DTCG format, relative to the config. Scans measure how much of the repo's styling uses them; see <a href="tokens.html">Measure token coverage</a>.</td>
+</tr>
+<tr>
+<td><code>tokens.cssPrefix</code>, <code>tokens.sassPrefix</code>, <code>tokens.lessPrefix</code></td>
+<td>What comes before a token's name in CSS custom properties (<code>--failte-</code>), Sass variables (<code>$failte-</code>) and Less variables (<code>@failte-</code>). Sass's and Less's default to the CSS prefix's. See <a href="tokens.html#the-tokens-key">The <code>tokens</code> key</a>.</td>
+</tr>
+<tr>
+<td><code>ownership</code>, <code>repos.discover</code>, <code>output.publish</code></td>
 <td>Reserved for later versions. Accepted with a warning and ignored.</td>
 </tr>
 </tbody>

@@ -43,6 +43,7 @@
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
 <li><a href="definitions.html">Read design system definitions</a></li>
+<li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
 <ul aria-labelledby="nav-group-2">
@@ -127,6 +128,8 @@ Which are your design system packages? Numbers or names, separated by commas [1,
   Vue             @failte/ds-vue      in apps/web-vue
   Angular         @failte/ds-angular  in apps/web-angular
   Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
+
+Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage.
 
 Drafted ds-components.json with 10 components.
 Wrote ds-definitions.json with the definitions of 24 components.
@@ -388,6 +391,10 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
         &quot;apps/web-vue/**&quot;
       ]
     }
+  },
+  &quot;tokens&quot;: {
+    &quot;files&quot;: [&quot;packages/ds-tokens/tokens.json&quot;],
+    &quot;cssPrefix&quot;: &quot;--failte-&quot;
   }
 }
 </code></pre>
@@ -436,6 +443,16 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td>The prefix shared by the design system's tags.</td>
 <td>The prefix shared by every tag in the manifest, up to its last hyphen (<code>failte-button</code> and <code>failte-card</code> give <code>failte-</code>). Left out when the tags share none.</td>
 </tr>
+<tr>
+<td><code>tokens.files</code></td>
+<td>The design tokens, in DTCG format, to measure token coverage. See <a href="tokens.html">Measure token coverage</a>.</td>
+<td>The folder with the most tokens, among the design system packages, the repo's packages in the same npm scope (<code>packages/ds-tokens</code> is <code>@failte/tokens</code>) and that scope's installed packages. Left out when there are none. See <a href="tokens.html#how-init-finds-the-tokens">How <code>init</code> finds the tokens</a>.</td>
+</tr>
+<tr>
+<td><code>tokens.cssPrefix</code></td>
+<td>What comes before a token's name in <code>var()</code>.</td>
+<td>From a stylesheet in the tokens package that sets them, such as <code>--failte-color-brand-primary:</code> in <code>tokens.css</code>. Otherwise a guess from the scope, with a <strong>Check:</strong> line.</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -469,6 +486,14 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <tr>
 <td><code>Add the latest version of &lt;packages&gt; to designSystem.latestVersions to measure version drift.</code></td>
 <td>Add <code>&quot;designSystem&quot;: { &quot;latestVersions&quot;: { &quot;&lt;package&gt;&quot;: &quot;&lt;version&gt;&quot; } }</code>. Without it, version drift is skipped.</td>
+</tr>
+<tr>
+<td><code>Check tokens.cssPrefix, &quot;&lt;prefix&gt;&quot;: no stylesheet in &lt;package&gt; sets the tokens, so it's a guess. ...</code></td>
+<td>Look at how the code writes a token, such as <code>var(--ds-color-primary)</code>, and set <code>cssPrefix</code> to what comes before its path. See <a href="tokens.html#the-tokens-key">The <code>tokens</code> key</a>.</td>
+</tr>
+<tr>
+<td><code>Also found design tokens in &lt;files&gt;, which aren't used. ...</code></td>
+<td>Add them to <code>tokens.files</code> if they're the design system's too.</td>
 </tr>
 <tr>
 <td><code>&lt;folder&gt; uses none of the design system packages and will not be scanned.</code></td>

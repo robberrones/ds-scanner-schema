@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Measure token coverage · Hydrometer</title>
+<meta name="description" content="A design system ships its colours, spacing, type, radii and shadows as design tokens, so that a team that uses them stays in step when the design system changes. Code that writes #5b2bd6 instead of var(--failte-color-brand-primary) looks the same today and drifts tomorrow. hydrometer scan measures token coverage: of the style values in a repo's stylesheets, how many use a token and how many are written out. It lists every hardcoded value with the token it could use instead.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="definitions.html">Read design system definitions</a></li>
+<li><a href="tokens.html" aria-current="page">Measure token coverage</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+<li><a href="wrappers.html">Count wrapper components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="measure-token-coverage">Measure token coverage</h1>
+<p>A design system ships its colours, spacing, type, radii and shadows as design tokens, so that a team that uses them stays in step when the design system changes. Code that writes <code>#5b2bd6</code> instead of <code>var(--failte-color-brand-primary)</code> looks the same today and drifts tomorrow. <a href="scan.html"><code>hydrometer scan</code></a> measures <strong>token coverage</strong>: of the style values in a repo's stylesheets, how many use a token and how many are written out. It lists every hardcoded value with the token it could use instead.</p>
+<p>This page is for consultants and design system leads setting up scans and reading their results, and for anyone checking why a value was or wasn't counted. It covers:</p>
+<ul>
+<li><a href="#before-you-start">Before you start</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#the-tokens-key">The <code>tokens</code> key</a></li>
+<li><a href="#the-tokens-file">The tokens file</a></li>
+<li><a href="#what-is-counted">What is counted</a></li>
+<li><a href="#token-uses-hardcoded-neutral-and-unresolved">Token uses, hardcoded, neutral and unresolved</a></li>
+<li><a href="#suggested-tokens">Suggested tokens</a></li>
+<li><a href="#the-results">The results</a></li>
+<li><a href="#read-the-numbers">Read the numbers</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="before-you-start">Before you start</h2>
+<ul>
+<li><strong>A config.</strong> Write one with <a href="init.html"><code>hydrometer init</code></a>. It looks for the design tokens and writes the <code>tokens</code> key when it finds them.</li>
+<li><strong>The design tokens as a DTCG file.</strong> A JSON file in the <a href="https://www.designtokens.org/">Design Tokens Community Group format</a>, where each token has a <code>$value</code>. Most token tools, such as Style Dictionary, Tokens Studio and Figma's variables export, write one. It's usually in the design system's tokens package, such as <code>node_modules/@failte/tokens/tokens.json</code>.</li>
+<li><strong>Node 20 or later.</strong></li>
+</ul>
+<p><code>scan</code> reads files only. It never runs a build or the repo's code, so a value worked out at build time, such as a Sass function's result, can't be known. See <a href="#limits">Limits</a>.</p>
+<blockquote>
+<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+</blockquote>
+<h2 id="quick-start">Quick start</h2>
+<ol>
+<li>
+<p><strong>Run <code>init</code>.</strong> When it finds a tokens file, it says so and writes the <code>tokens</code> key:</p>
+<pre tabindex="0"><code class="language-text">Found 34 design tokens in node_modules/@failte/tokens/tokens.json, to measure token coverage.
+</code></pre>
+<pre tabindex="0"><code class="language-json">&quot;tokens&quot;: {
+  &quot;files&quot;: [&quot;node_modules/@failte/tokens/tokens.json&quot;],
+  &quot;cssPrefix&quot;: &quot;--failte-&quot;
+}
+</code></pre>
+<p>For a repo with a config already, add the key by hand. See <a href="#the-tokens-key">The <code>tokens</code> key</a>.</p>
+</li>
+<li>
+<p><strong>Scan.</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan .
+</code></pre>
+<p>Each repo gets a line with its coverage:</p>
+<pre tabindex="0"><code class="language-text">Token coverage 27.5% (colour 42.9%, spacing 10.0%, type 20.0%, radius 50.0%, shadow 0.0%); 29 hardcoded values, 4 unresolved; see values.jsonl.
+</code></pre>
+</li>
+<li>
+<p><strong>Look at the hardcoded values.</strong> Each is a line of <code>values.jsonl</code>, with the token it could use:</p>
+<pre tabindex="0"><code class="language-json">{&quot;file&quot;:&quot;apps/web-components/index.html&quot;,&quot;line&quot;:19,&quot;column&quot;:23,&quot;entries&quot;:[&quot;web-components&quot;],&quot;property&quot;:&quot;margin&quot;,&quot;value&quot;:&quot;8px&quot;,&quot;category&quot;:&quot;spacing&quot;,&quot;kind&quot;:&quot;hardcoded&quot;,&quot;suggestion&quot;:{&quot;token&quot;:&quot;space.2&quot;,&quot;code&quot;:&quot;var(--failte-space-2)&quot;,&quot;value&quot;:&quot;8px&quot;,&quot;match&quot;:&quot;exact&quot;},&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;29602b739df2dbff66635db539748f0cff29761a&quot;}
+</code></pre>
+</li>
+<li>
+<p><strong>Write the report.</strong> <a href="report.html"><code>hydrometer report</code></a> charts the coverage of each category and lists the hardcoded values by suggested token, with links to their lines.</p>
+</li>
+</ol>
+<h2 id="the-tokens-key">The <code>tokens</code> key</h2>
+<p>The <code>tokens</code> key in <code>ds-scanner.config.json</code> names the tokens files and how tokens are written in code:</p>
+<pre tabindex="0"><code class="language-json">&quot;tokens&quot;: {
+  &quot;files&quot;: [&quot;node_modules/@failte/tokens/tokens.json&quot;],
+  &quot;cssPrefix&quot;: &quot;--failte-&quot;,
+  &quot;sassPrefix&quot;: &quot;$failte-&quot;,
+  &quot;lessPrefix&quot;: &quot;@failte-&quot;
+}
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>files</code></td>
+<td>Yes</td>
+<td>The DTCG files, relative to the config. Tokens from every file are used together, so a token in one can refer to a token in another.</td>
+</tr>
+<tr>
+<td><code>cssPrefix</code></td>
+<td>No</td>
+<td>What comes before a token's name in a CSS custom property: <code>--failte-</code> for <code>var(--failte-color-brand-primary)</code>. It starts with <code>--</code>. Without it, <code>--</code>.</td>
+</tr>
+<tr>
+<td><code>sassPrefix</code></td>
+<td>No</td>
+<td>The same for Sass variables: <code>$failte-</code> for <code>$failte-color-brand-primary</code>. It starts with <code>$</code>. Without it, the CSS prefix with <code>$</code> for <code>--</code>.</td>
+</tr>
+<tr>
+<td><code>lessPrefix</code></td>
+<td>No</td>
+<td>The same for Less variables: <code>@failte-</code> for <code>@failte-color-brand-primary</code>. It starts with <code>@</code>. Without it, the CSS prefix with <code>@</code> for <code>--</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A token's name in code is its path in the tokens file joined with <code>-</code>. The token <code>color.brand.primary</code> is <code>var(--failte-color-brand-primary)</code> in CSS, <code>$failte-color-brand-primary</code> in Sass and <code>@failte-color-brand-primary</code> in Less. A variable with the prefix whose name isn't a token, such as <code>var(--failte-legacy)</code>, is treated as any other variable: see <a href="#variables">Variables</a>.</p>
+<h3 id="how-init-finds-the-tokens">How <code>init</code> finds the tokens</h3>
+<p><code>init</code> looks for JSON files with a <code>$value</code> in them, up to three folders deep, in:</p>
+<ul>
+<li>the design system packages' folders;</li>
+<li>packages in the repo in the same npm scope, such as <code>packages/ds-tokens</code> for <code>@failte/tokens</code>;</li>
+<li>the installed packages of that scope, in <code>node_modules/@failte/</code>, at the repo's root and in each app.</li>
+</ul>
+<p>It takes the folder with the most tokens. It works out <code>cssPrefix</code> from a stylesheet in the same package that sets the tokens, such as <code>--failte-color-brand-primary: #5b2bd6;</code> in <code>tokens.css</code>. When there's none, it guesses <code>--</code> and the scope, and says so:</p>
+<pre tabindex="0"><code class="language-text">Check tokens.cssPrefix, &quot;--failte-&quot;: no stylesheet in @failte/tokens sets the tokens, so it's a guess. It's what comes before a token's name in var(), such as var(--failte-color-brand-primary).
+</code></pre>
+<p>Tokens it found elsewhere are named in a note, so you can add them to <code>files</code>.</p>
+<h2 id="the-tokens-file">The tokens file</h2>
+<p>The scanner reads both DTCG formats in use:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Colour</th>
+<th>Dimension</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025.10</td>
+<td><code>{&quot;colorSpace&quot;: &quot;srgb&quot;, &quot;components&quot;: [0.357, 0.169, 0.839], &quot;hex&quot;: &quot;#5b2bd6&quot;}</code></td>
+<td><code>{&quot;value&quot;: 16, &quot;unit&quot;: &quot;px&quot;}</code></td>
+</tr>
+<tr>
+<td>Earlier drafts</td>
+<td><code>&quot;#5b2bd6&quot;</code>, or any CSS colour</td>
+<td><code>&quot;16px&quot;</code>, <code>&quot;1rem&quot;</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A token whose <code>$value</code> is an alias, such as <code>&quot;{color.surface.default}&quot;</code>, has the value of the token it names. A token's <code>$type</code> comes from its own <code>$type</code>, or from the nearest group above it that has one.</p>
+<p>Each token is put in a category by its <code>$type</code>, and by the words in its path where the type doesn't settle it:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colour</td>
+<td><code>$type</code> <code>color</code>.</td>
+</tr>
+<tr>
+<td>Spacing</td>
+<td><code>$type</code> <code>dimension</code>, unless its path says it's a radius or type.</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>$type</code> <code>fontFamily</code> and <code>fontWeight</code>, and dimensions and numbers whose path has <code>font</code>, <code>text</code>, <code>typo</code>, <code>letter</code>, <code>line-height</code>, <code>leading</code>, <code>tracking</code> or <code>weight</code>.</td>
+</tr>
+<tr>
+<td>Radius</td>
+<td>Dimensions whose path has <code>radius</code>, <code>radii</code>, <code>rounded</code> or <code>corner</code>.</td>
+</tr>
+<tr>
+<td>Shadow</td>
+<td><code>$type</code> <code>shadow</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Tokens of other types, such as <code>duration</code> and composite <code>typography</code> tokens, are read, so a value that refers to one counts as a token use, but they're never suggested.</p>
+<h2 id="what-is-counted">What is counted</h2>
+<p><strong>Where styles are read.</strong> Stylesheets (<code>.css</code>, <code>.scss</code>, <code>.less</code> and <code>.pcss</code>), <code>&lt;style&gt;</code> blocks and <code>style</code> attributes in <code>.html</code> and <code>.vue</code> files, and the <code>styles</code> and inline <code>template</code> of Angular components. A file is read when the config's entries cover it, as for components. A <code>&lt;style&gt;</code> block in another language, such as Stylus, gets a warning and isn't read.</p>
+<p><strong>What is counted.</strong> Each value of a property that sets one of the five categories:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Properties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Colour</td>
+<td><code>color</code>, <code>background-color</code>, <code>border-color</code> and its sides, <code>outline-color</code>, <code>fill</code>, <code>stroke</code>, <code>caret-color</code>, <code>text-decoration-color</code>, <code>accent-color</code> and the other colour properties. In <code>background</code>, <code>border</code>, <code>outline</code>, <code>text-decoration</code> and <code>column-rule</code>, the colour parts.</td>
+</tr>
+<tr>
+<td>Spacing</td>
+<td><code>margin</code>, <code>padding</code>, <code>gap</code>, <code>inset</code>, <code>scroll-margin</code> and <code>scroll-padding</code>, and their sides.</td>
+</tr>
+<tr>
+<td>Type</td>
+<td><code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>line-height</code> and <code>letter-spacing</code>, and the parts of <code>font</code>.</td>
+</tr>
+<tr>
+<td>Radius</td>
+<td><code>border-radius</code> and its corners.</td>
+</tr>
+<tr>
+<td>Shadow</td>
+<td><code>box-shadow</code> and <code>text-shadow</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>A shorthand counts each part in that part's category.</strong> <code>padding: 8px 16px</code> is two spacing values. <code>border: 1px solid #ccc</code> is one colour value: its width and style aren't counted. <code>font: 600 1rem/1.5 Inter, sans-serif</code> is a weight, a size, a line height and a family, all type.</p>
+<h2 id="token-uses-hardcoded-neutral-and-unresolved">Token uses, hardcoded, neutral and unresolved</h2>
+<p>Each value is one of four kinds:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What it is</th>
+<th>Counted in coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Token use</strong></td>
+<td>It refers to a token: <code>var(--failte-space-2)</code>, <code>$failte-space-2</code>, <code>@failte-space-2</code>, or a variable set to one.</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Hardcoded</strong></td>
+<td>It's written out: <code>#5b2bd6</code>, <code>16px</code>, <code>1.25rem</code>, <code>600</code>, <code>Inter, sans-serif</code>.</td>
+<td>Yes, and listed in <code>values.jsonl</code></td>
+</tr>
+<tr>
+<td><strong>Neutral</strong></td>
+<td>It can't be a token: <code>0</code>, percentages, viewport units such as <code>100vh</code>, and keywords such as <code>auto</code>, <code>inherit</code>, <code>transparent</code>, <code>currentColor</code> and <code>none</code>.</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Unresolved</strong></td>
+<td>It refers to a variable whose value can't be found in the repo, or it's built when the code runs, such as Vue's <code>v-bind()</code> or Less's <code>@{gap}</code>. Sass's <code>#{$gap}</code> is followed like <code>$gap</code>.</td>
+<td>No, and listed in <code>values.jsonl</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="variables">Variables</h3>
+<p>A variable that isn't a token is followed to where it's set, and the value it's set to is counted once, there. With:</p>
+<pre tabindex="0"><code class="language-scss">$card-gap: 12px;
+
+.card { padding: $card-gap; }
+.list { gap: $card-gap; }
+</code></pre>
+<p><code>12px</code> is one hardcoded spacing value, at the line that sets <code>$card-gap</code>, however many places use it. A variable set to a token, such as <code>--card-bg: var(--failte-color-surface-default);</code>, is one token use. Custom properties are followed across the repo's files: one set in one stylesheet and used in another is found. A Sass or Less variable is looked for in its own file first. A variable set more than once, such as in a media query, counts each place it's set, and one used for two kinds of value, such as a size and a line height, counts once for each. A variable that's set but never used isn't counted.</p>
+<p>A variable that isn't set anywhere in the repo is <strong>unresolved</strong>: its value might be a token, set by another package or at run time, so it's left out of coverage rather than guessed. Setting a token's own variable, such as <code>--failte-space-2: 8px;</code> in a theme file, isn't counted.</p>
+<h2 id="suggested-tokens">Suggested tokens</h2>
+<p>Each hardcoded value is given the token it could use instead, when there's one close enough:</p>
+<ul>
+<li><strong>Exact.</strong> A token of the same category has the same value: <code>#5b2bd6</code> and <code>color.brand.primary</code>, or <code>1rem</code> and <code>16px</code>.</li>
+<li><strong>Nearest.</strong> Otherwise, the closest token, with how far off it is:
+<ul>
+<li><strong>Colours</strong> by <a href="https://en.wikipedia.org/wiki/Color_difference#CIEDE2000">CIEDE2000</a> difference (ΔE), a measure of how different two colours look. Under 1 is hard to see; 2 to 10 is seen at a glance. Up to <strong>10</strong>, and only among tokens of the same transparency.</li>
+<li><strong>Lengths</strong> by pixels, with <code>rem</code> as 16px. Up to <strong>25%</strong> of the value off: <code>17px</code> is near <code>16px</code>, but <code>24px</code> isn't near <code>16px</code>. The difference is the value less the token's: <code>-2</code> for <code>12px</code> against a <code>14px</code> token. Font sizes are compared with font size tokens, letter spacing with letter spacing tokens, radii with radius tokens and spacing with spacing tokens.</li>
+</ul>
+</li>
+<li><strong>Exact only.</strong> Font weights, line heights, font families and shadows. A family matches when its fonts are the same, in order; a shadow when every layer is the same.</li>
+<li><strong>None.</strong> Nothing close enough, or a unit that can't be compared, such as <code>em</code>.</li>
+</ul>
+<p>When two tokens have the same value, a token that's an alias of another is suggested last, so <code>#ffffff</code> suggests <code>color.surface.default</code> rather than <code>color.text.inverse</code>, which refers to it.</p>
+<p>The suggestion gives the token's path, its value, and how to write it in that file: <code>var(--failte-space-2)</code> in CSS, <code>$failte-space-2</code> in Sass and <code>@failte-space-2</code> in Less. A nearest match is a hint, not a fix: <code>#5b2bd7</code> near <code>color.brand.primary</code> is very likely meant to be it; <code>18px</code> near <code>font.size.md</code> may be a different size on purpose.</p>
+<h2 id="the-results">The results</h2>
+<p>Token coverage is <code>tokens / (tokens + hardcoded)</code>: the share of the values counted that use a token. It's given for each category and for all of them, in three places.</p>
+<p><strong>In each repo's <code>snapshot.json</code></strong>, <code>tokenCoverage</code> has the files read, the repo's counts and each entry's:</p>
+<pre tabindex="0"><code class="language-json">&quot;tokenCoverage&quot;: {
+  &quot;measured&quot;: true,
+  &quot;files&quot;: 7,
+  &quot;repo&quot;: {
+    &quot;color&quot;: {&quot;tokens&quot;: 6, &quot;hardcoded&quot;: 8, &quot;unresolved&quot;: 2, &quot;coverage&quot;: 0.429},
+    &quot;spacing&quot;: {&quot;tokens&quot;: 1, &quot;hardcoded&quot;: 9, &quot;unresolved&quot;: 1, &quot;coverage&quot;: 0.1},
+    &quot;type&quot;: {&quot;tokens&quot;: 2, &quot;hardcoded&quot;: 8, &quot;unresolved&quot;: 1, &quot;coverage&quot;: 0.2},
+    &quot;radius&quot;: {&quot;tokens&quot;: 2, &quot;hardcoded&quot;: 2, &quot;unresolved&quot;: 0, &quot;coverage&quot;: 0.5},
+    &quot;shadow&quot;: {&quot;tokens&quot;: 0, &quot;hardcoded&quot;: 2, &quot;unresolved&quot;: 0, &quot;coverage&quot;: 0},
+    &quot;all&quot;: {&quot;tokens&quot;: 11, &quot;hardcoded&quot;: 29, &quot;unresolved&quot;: 4, &quot;coverage&quot;: 0.275}
+  },
+  &quot;entries&quot;: {&quot;react&quot;: {...}, &quot;vue&quot;: {...}}
+}
+</code></pre>
+<p><code>coverage</code> is <code>null</code> when no value of a category was found. A file covered by several entries counts in each entry, and once in the repo. When coverage wasn't measured, <code>tokenCoverage</code> says why:</p>
+<pre tabindex="0"><code class="language-json">&quot;tokenCoverage&quot;: {&quot;measured&quot;: false, &quot;reason&quot;: &quot;The config has no \&quot;tokens\&quot; key naming the design tokens files.&quot;}
+</code></pre>
+<p><strong>In <code>summary.json</code></strong>, <code>tokenCoverage</code> has how many repos were measured and not, and the counts summed across the measured ones:</p>
+<pre tabindex="0"><code class="language-json">&quot;tokenCoverage&quot;: {&quot;measured&quot;: 1, &quot;notMeasured&quot;: 0, &quot;coverage&quot;: {&quot;color&quot;: {...}, &quot;all&quot;: {&quot;tokens&quot;: 11, &quot;hardcoded&quot;: 29, &quot;unresolved&quot;: 4, &quot;coverage&quot;: 0.275}}}
+</code></pre>
+<p><strong>In each repo's <code>values.jsonl</code></strong>, one line per hardcoded or unresolved value:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code>, <code>line</code>, <code>column</code></td>
+<td>Where the value is, from the repo's root.</td>
+</tr>
+<tr>
+<td><code>entries</code></td>
+<td>The config entries whose paths cover the file.</td>
+</tr>
+<tr>
+<td><code>property</code></td>
+<td>The property, or the variable where a value is set: <code>color</code>, <code>--card-bg</code>, <code>$brand</code>.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>The part of the value, as written: <code>#5b2bd6</code>, <code>var(--legacy-accent)</code>.</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td><code>color</code>, <code>spacing</code>, <code>type</code>, <code>radius</code> or <code>shadow</code>.</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>hardcoded</code> or <code>unresolved</code>.</td>
+</tr>
+<tr>
+<td><code>suggestion</code></td>
+<td>For a hardcoded value with a token close enough: <code>token</code>, <code>code</code>, <code>value</code> and <code>match</code> (<code>exact</code> or <code>nearest</code>), and for a nearest match <code>difference</code> and <code>measure</code> (<code>deltaE2000</code> or <code>px</code>).</td>
+</tr>
+<tr>
+<td><code>repo</code>, <code>commit</code></td>
+<td>The repo and the commit scanned.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>A nearest suggestion reads:</p>
+<pre tabindex="0"><code class="language-json">&quot;suggestion&quot;:{&quot;token&quot;:&quot;color.brand.primary&quot;,&quot;code&quot;:&quot;var(--failte-color-brand-primary)&quot;,&quot;value&quot;:&quot;#5b2bd6&quot;,&quot;match&quot;:&quot;nearest&quot;,&quot;difference&quot;:0.1,&quot;measure&quot;:&quot;deltaE2000&quot;}
+</code></pre>
+<p>The formats are in the <a href="contract.html">results contract</a>, 1.5.0 and later.</p>
+<h2 id="read-the-numbers">Read the numbers</h2>
+<ul>
+<li><strong>Coverage is about values, not files or lines.</strong> A rule with <code>padding: 8px 16px</code> is two hardcoded values. A repo of a few large stylesheets can move a lot when one changes.</li>
+<li><strong>Compare categories.</strong> Colour is often the first category teams move to tokens, and spacing the last. A low category says where the work is.</li>
+<li><strong>Read the unresolved count with the coverage.</strong> Unresolved values are left out, so many of them make the coverage less certain: they may be tokens set by another package. Follow them in <code>values.jsonl</code>, and add the file that sets them to the scan if it's in the repo.</li>
+<li><strong>Start with exact matches.</strong> A hardcoded value with an exact match can use the token without changing how anything looks. The report groups the values by suggested token, so the token with the most values is the biggest single fix.</li>
+<li><strong>Check nearest matches.</strong> A colour a ΔE under 1 off, or a length a pixel off, is usually the token written by hand. Bigger differences may be on purpose, or a sign the design system lacks a token teams need.</li>
+<li><strong>Values with no suggestion</strong> are worth a look too: many of the same value may be a token the design system should add.</li>
+</ul>
+<h2 id="examples">Examples</h2>
+<p>The sample apps in this repo use <code>@failte/tokens</code>, with 34 tokens. Each value counted has a marker saying how it's counted. From <code>apps/web-react/src/styles/app.css</code>:</p>
+<pre tabindex="0"><code class="language-css">:root {
+  --page-gap: 24px; /* expect-style: hardcoded spacing exact=space.6 */
+  --card-bg: var(--failte-color-surface-default); /* expect-style: token color */
+  --never-used: #123456;
+}
+
+.page {
+  padding: var(--page-gap) 16px; /* expect-style: hardcoded spacing exact=space.4 */
+  gap: var(--page-gap);
+}
+
+.card {
+  background-color: var(--card-bg);
+  border: 1px solid #dad6e4; /* expect-style: hardcoded color nearest=color.border.default~0.2 */
+}
+
+.price {
+  color: #5b2bd7; /* expect-style: hardcoded color nearest=color.brand.primary~0.1 */
+  font-size: 17px; /* expect-style: hardcoded type nearest=font.size.md~1 */
+}
+
+.legacy {
+  color: var(--legacy-accent); /* expect-style: unresolved color */
+  margin: 0 auto;
+}
+</code></pre>
+<ul>
+<li><code>--page-gap</code> is used twice, and its <code>24px</code> is counted once, where it's set, with the exact match <code>space.6</code>.</li>
+<li><code>--card-bg</code> is set to a token, so <code>background-color: var(--card-bg)</code> is one token use, counted where <code>--card-bg</code> is set.</li>
+<li><code>--never-used</code> isn't used, so it isn't counted.</li>
+<li>In <code>border</code>, only <code>#dad6e4</code> is counted: a ΔE of 0.2 from <code>color.border.default</code>.</li>
+<li><code>17px</code> is 1px more than <code>font.size.md</code>, <code>1rem</code>.</li>
+<li><code>--legacy-accent</code> is set nowhere in the repo, so it's unresolved. <code>margin: 0 auto</code> is neutral.</li>
+</ul>
+<p>From <code>apps/web-react/src/pages/settings.module.scss</code>:</p>
+<pre tabindex="0"><code class="language-scss">$card-padding: 12px; // expect-style: hardcoded spacing exact=space.3
+$accent: $failte-color-brand-primary; // expect-style: token color
+
+.settings {
+  padding: $card-padding;
+  color: $accent;
+  border-radius: $failte-radius-lg; // expect-style: token radius
+
+  .settings__note {
+    font-size: 14px; // expect-style: hardcoded type exact=font.size.sm
+    margin: #{$gutter} 0; // expect-style: unresolved spacing
+  }
+}
+</code></pre>
+<p>There, <code>$failte-radius-lg</code> is the token <code>radius.lg</code> written the Sass way, and <code>#{$gutter}</code> is built by interpolation from a variable set nowhere in the file or the repo.</p>
+<p>Scanning the samples gives:</p>
+<pre tabindex="0"><code class="language-text">Token coverage 27.5% (colour 42.9%, spacing 10.0%, type 20.0%, radius 50.0%, shadow 0.0%); 29 hardcoded values, 4 unresolved; see values.jsonl.
+</code></pre>
+<p>The expected numbers for each app are in <code>samples/expected/</code>, and the tests check every scan against them.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Styles in JavaScript aren't read yet</strong>: styled-components, Emotion, <code>style={{...}}</code> props, React Native's <code>StyleSheet.create</code> and Lit's <code>css</code> templates. That's US-65. Angular's <code>styles</code> are read.</li>
+<li><strong>Tailwind classes aren't read yet.</strong> That's US-66.</li>
+<li><strong>Values worked out at build time can't be known</strong>: Sass functions and maths, <code>darken($brand, 10%)</code>, mixins and <code>@each</code> loops. A value built this way is unresolved when it refers to a variable, and hardcoded when it's written out.</li>
+<li><strong><code>em</code> and other relative units</strong> are counted as hardcoded but never suggested, because their size depends on where they're used.</li>
+<li><strong>Media queries and themes.</strong> Each place a variable is set counts, so a variable set in a light and a dark theme counts twice.</li>
+<li><strong>A variable set in another repo or package</strong> is unresolved, even when it's a token by another name.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code></strong>
+The repo has stylesheets but its config has no <code>tokens</code> key. Add it, or run <code>init</code> again in a copy to see if it finds the tokens. A repo without stylesheets, such as a React Native app, gets no line.</p>
+<p><strong><code>Token coverage: node_modules/@failte/tokens/tokens.json doesn't exist.</code></strong>
+A file in <code>tokens.files</code> isn't there. Paths are relative to the config. Install the repo's packages first, or point at the tokens in the repo. When no file can be read, coverage isn't measured, and the line gives the same reason.</p>
+<p><strong><code>Token coverage: tokens.json has no design tokens: a DTCG file gives each token a &quot;$value&quot;.</code></strong>
+The file isn't in DTCG format, such as a Style Dictionary source with <code>value</code> rather than <code>$value</code>. Point at the DTCG file the tokens package builds, or build one.</p>
+<p><strong><code>tokens.cssPrefix must start with --, such as &quot;--failte-&quot;.</code></strong>
+The prefix is the start of the custom property's name, with its <code>--</code>. The same goes for <code>$</code> and <code>@</code> in <code>sassPrefix</code> and <code>lessPrefix</code>.</p>
+<p><strong>Every value is hardcoded, though the code uses tokens.</strong>
+The prefix doesn't match how the code writes them. Look at a token use in the code, such as <code>var(--ds-color-primary)</code>, and set <code>cssPrefix</code> to what comes before the token's path: <code>--ds-</code>.</p>
+<p><strong><code>apps/web/src/theme.scss:12:3: A block is never closed. (1 problem). Styles in this file are counted but may be incomplete.</code></strong>
+The stylesheet has a syntax error. Values before it are counted; some after it may be missing.</p>
+<p><strong><code>apps/web/src/Card.vue:20:1: a &lt;style&gt; block is written in stylus, so its values aren't counted.</code></strong>
+Only CSS, SCSS, Less and PostCSS blocks are read.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+</footer>
+</body>
+</html>

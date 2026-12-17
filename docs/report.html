@@ -43,6 +43,7 @@
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
 <li><a href="definitions.html">Read design system definitions</a></li>
+<li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
 <ul aria-labelledby="nav-group-2">
@@ -87,7 +88,7 @@
 <h2 id="before-you-start">Before you start</h2>
 <ul>
 <li><strong>Node 20 or later.</strong></li>
-<li><strong>A results folder from <code>hydrometer scan</code>.</strong> <code>report</code> reads what <a href="scan.html"><code>scan</code></a> wrote: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code> and <code>diagnostics.jsonl</code>. It doesn't scan anything itself, and it doesn't need the repos.</li>
+<li><strong>A results folder from <code>hydrometer scan</code>.</strong> <code>report</code> reads what <a href="scan.html"><code>scan</code></a> wrote: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code>, <code>diagnostics.jsonl</code> and <code>values.jsonl</code>. It doesn't scan anything itself, and it doesn't need the repos.</li>
 <li><strong>Nothing else.</strong> <code>report</code> works offline, like every command: it makes no network calls, and the reports it writes make none either. See <a href="scan.html#working-offline">Working offline</a>.</li>
 </ul>
 <blockquote>
@@ -257,6 +258,11 @@ Pass --force to write new ones beside them.
 <td><code>props</code>; see <a href="scan.html#prop-usage">Prop usage</a></td>
 </tr>
 <tr>
+<td><strong>Token coverage</strong></td>
+<td>A chart of the coverage of each category: colour, spacing, type, radius and shadow. Then a chart by repo, or by entry in a repo report, and the coverage of each repo and entry, with its token uses, hardcoded and unresolved values. The scan report ends it with <strong>Hardcoded values by suggested token</strong>, collapsed: each token, its value, how many values could use it and in which repos. A repo whose coverage wasn't measured has a note saying why. See <a href="tokens.html">Measure token coverage</a>.</td>
+<td><code>tokenCoverage</code> in each snapshot, <code>values.jsonl</code></td>
+</tr>
+<tr>
 <td><strong>Repo</strong></td>
 <td>For each repo: what was scanned, its status, <code>Scanned</code> or <code>Failed</code> with its error, config, commit, remote, folder in the repo, files and instances. In the scan report, each repo's section is collapsed.</td>
 <td>each <code>snapshot.json</code></td>
@@ -277,6 +283,16 @@ Pass --force to write new ones beside them.
 <td><code>diagnostics.jsonl</code></td>
 </tr>
 <tr>
+<td><strong>Hardcoded style values</strong></td>
+<td>Every hardcoded value, grouped by the token suggested for it, with the way to write the token, such as <code>var(--failte-space-2)</code>. Open a token to list its values, each with its file, line, property, value and how close the match is: <code>exact</code>, <code>nearest, ΔE 0.2</code> or <code>nearest, +1px</code>. Values with no suggestion come last, by category. Only when token coverage was measured.</td>
+<td><code>values.jsonl</code></td>
+</tr>
+<tr>
+<td><strong>Unresolved style values</strong></td>
+<td>Each variable whose value couldn't be found in the repo, with its file, line, property and category. Only when token coverage was measured.</td>
+<td><code>values.jsonl</code></td>
+</tr>
+<tr>
 <td><strong>Every instance by component</strong></td>
 <td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>default: variant</code> or <code>recovered</code>.</td>
 <td><code>instances.jsonl</code></td>
@@ -284,7 +300,7 @@ Pass --force to write new ones beside them.
 </tbody>
 </table>
 </div>
-<p>The last four sections are collapsed, with their counts in their headings, such as <strong>Unresolved instances (2)</strong>. Click a heading to open it. They open without JavaScript; a link to one, such as from the key findings, opens it too.</p>
+<p>The last six sections are collapsed, with their counts in their headings, such as <strong>Unresolved instances (2)</strong>. Click a heading to open it. They open without JavaScript; a link to one, such as from the key findings, opens it too.</p>
 <p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>85.4%</code>, and are whole in the findings and charts, such as <code>85%</code>.</p>
 <h3 id="key-findings">Key findings</h3>
 <p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan where every app is up to date has no finding about drift. For the five sample repos they read:</p>
@@ -294,6 +310,8 @@ All 5 repos use the design system.
 3 catalog components are never used: Banner, Tabs and Tooltip.
 Button and Card reach the most repos: all 5. Heading and TextField are in the fewest: 1 repo.
 2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
+28% of the style values counted use design tokens, across 4 repos. The lowest is shadow, at 0%; the highest is radius, at 50%.
+The most-used hardcoded value is 8px, written twice in 2 repos; the token space.2 has the same value.
 2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
 3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
 </code></pre>
@@ -329,6 +347,14 @@ Button and Card reach the most repos: all 5. Heading and TextField are in the fe
 <tr>
 <td>The instances that still set a deprecated prop</td>
 <td>Any instance does. See <a href="definitions.html">Read design system definitions</a>.</td>
+</tr>
+<tr>
+<td>The share of style values that use design tokens, and the categories with the lowest and highest</td>
+<td>Token coverage was measured, and a style value was counted. It names the repos it wasn't measured in. See <a href="tokens.html">Measure token coverage</a>.</td>
+</tr>
+<tr>
+<td>The hardcoded value written most often, and the token with its value or the nearest one</td>
+<td>Any value is hardcoded.</td>
 </tr>
 <tr>
 <td>Failed repos, unresolved instances, and files with syntax errors or markup problems</td>
@@ -392,6 +418,11 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <td><code>Files aren't linked: only GitHub, GitLab and Bitbucket remotes are ...</code></td>
 <td>The remote is on another host.</td>
 <td>Nothing: file paths are still shown.</td>
+</tr>
+<tr>
+<td><code>&lt;repo&gt;: token coverage wasn't measured. &lt;reason&gt;</code></td>
+<td>The config has no <code>tokens</code> key, or its tokens files couldn't be read.</td>
+<td>Add the <code>tokens</code> key. See <a href="tokens.html">Measure token coverage</a>.</td>
 </tr>
 <tr>
 <td><code>The repo had uncommitted changes when it was scanned, so linked files may not match what was counted.</code></td>
