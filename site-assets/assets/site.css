@@ -1,5 +1,5 @@
 /* The docs website's layout and type, built only from the design system's tokens (tokens.css):
-   semantic colours, so the Dark theme comes free; Bricolage Grotesque for headings, Inter for text,
+   semantic colors, so the Dark theme comes free; Bricolage Grotesque for headings, Inter for text,
    JetBrains Mono for code and numbers. */
 
 *, *::before, *::after { box-sizing: border-box; }

@@ -130,7 +130,7 @@ History of 1 scan: scan-results/reports/history.html
 <tbody>
 <tr>
 <td><code>--brand &lt;file&gt;</code></td>
-<td>Use your brand instead of Hydrometer's: your name, logo and accent colour. See <a href="#use-your-brand">Use your brand</a>.</td>
+<td>Use your brand instead of Hydrometer's: your name, logo and accent color. See <a href="#use-your-brand">Use your brand</a>.</td>
 </tr>
 <tr>
 <td><code>--force</code></td>
@@ -197,9 +197,9 @@ History of 1 scan: scan-results/reports/history.html
 <p>Each report links to the others of the same scan: the repo names in the scan report open the repo reports, and each repo report links back.</p>
 <p>A report is one HTML file with all its styles, fonts, logos and its script inside it. It loads nothing: no fonts, scripts, styles or images from anywhere else, and its content security policy stops it from trying. So it opens the same offline, attached to an email, or from a shared drive.</p>
 <h3 id="how-it-looks">How it looks</h3>
-<p>Reports use the Hydrometer design system, as its website does: its colours, its type (Bricolage Grotesque for headings, Inter for text, JetBrains Mono for code) and its logo. They have a Light and a Dark theme, and follow the reader's system: a reader whose computer is set to Dark sees the Dark theme. A printed report is always Light.</p>
-<p>The fonts are embedded in each report, which adds about 150 KB, so a report reads the same on any computer, offline. Every colour pair in both themes reaches WCAG AA contrast: 4.5:1 for text and 3:1 for chart bars and the focus ring.</p>
-<p>To use your own logo and colour instead, see <a href="#use-your-brand">Use your brand</a>.</p>
+<p>Reports use the Hydrometer design system, as its website does: its colors, its type (Bricolage Grotesque for headings, Inter for text, JetBrains Mono for code) and its logo. They have a Light and a Dark theme, and follow the reader's system: a reader whose computer is set to Dark sees the Dark theme. A printed report is always Light.</p>
+<p>The fonts are embedded in each report, which adds about 150 KB, so a report reads the same on any computer, offline. Every color pair in both themes reaches WCAG AA contrast: 4.5:1 for text and 3:1 for chart bars and the focus ring.</p>
+<p>To use your own logo and color instead, see <a href="#use-your-brand">Use your brand</a>.</p>
 <h3 id="never-overwritten">Never overwritten</h3>
 <p>Each scan replaces its results, so the reports are what keep a scan's numbers. <code>report</code> never overwrites one. When the scan already has reports, it writes nothing and says where they are:</p>
 <pre tabindex="0"><code class="language-text">The scan of 15 Dec 2026, 21:59 UTC already has reports, so nothing was written:
@@ -259,7 +259,7 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Token coverage</strong></td>
-<td>A chart of the coverage of each category: colour, spacing, type, radius and shadow. Then a chart by repo, or by entry in a repo report, and the coverage of each repo and entry, with its token uses, hardcoded and unresolved values. The scan report ends it with <strong>Hardcoded values by suggested token</strong>, collapsed: each token, its value, how many values could use it and in which repos. A repo whose coverage wasn't measured has a note saying why. See <a href="tokens.html">Measure token coverage</a>.</td>
+<td>A chart of the coverage of each category: color, spacing, type, radius and shadow. Then a chart by repo, or by entry in a repo report, and the coverage of each repo and entry, with its token uses, hardcoded and unresolved values. The scan report ends it with <strong>Hardcoded values by suggested token</strong>, collapsed: each token, its value, how many values could use it and in which repos. A repo whose coverage wasn't measured has a note saying why. See <a href="tokens.html">Measure token coverage</a>.</td>
 <td><code>tokenCoverage</code> in each snapshot, <code>values.jsonl</code></td>
 </tr>
 <tr>
@@ -310,7 +310,7 @@ All 5 repos use the design system.
 3 catalog components are never used: Banner, Tabs and Tooltip.
 Button and Card reach the most repos: all 5. Heading and TextField are in the fewest: 1 repo.
 2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
-25% of the style values counted use design tokens, across 5 repos. The lowest is shadow, at 0%; the highest is colour, at 44%.
+25% of the style values counted use design tokens, across 5 repos. The lowest is shadow, at 0%; the highest is color, at 44%.
 The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token color.text.muted has the same value.
 2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
 3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
@@ -364,7 +364,7 @@ The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token 
 </table>
 </div>
 <h3 id="charts">Charts</h3>
-<p>The charts are drawn inside the report as SVG, so it stays one file that works offline and without JavaScript. Each has its numbers written beside its bars, a text alternative that screen readers read out with every number, and its table right below it. The version drift chart's colours have a legend, and each bar's counts are written beside it, so the chart doesn't depend on telling colours apart.</p>
+<p>The charts are drawn inside the report as SVG, so it stays one file that works offline and without JavaScript. Each has its numbers written beside its bars, a text alternative that screen readers read out with every number, and its table right below it. The version drift chart's colors have a legend, and each bar's counts are written beside it, so the chart doesn't depend on telling colors apart.</p>
 <p>For the samples, the prop usage of <code>Button</code> reads:</p>
 <pre tabindex="0"><code class="language-text">Button
 26 instances, 1 with a spread, which may set any prop.
@@ -437,7 +437,7 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <p>A consultant can send reports under their own brand. Write a brand file, and pass it with <code>--brand</code>:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer report scan-results --brand failte-brand.json
 </code></pre>
-<p>The reports then show your logo at the top, with &quot;Prepared by&quot; your name beside it, and use your accent colour for links, buttons, the focus ring and the charts. Everything else stays the Hydrometer design system, so the report stays readable and accessible. A small &quot;Made with Hydrometer&quot; note stays in the footer. The history page uses your brand too.</p>
+<p>The reports then show your logo at the top, with &quot;Prepared by&quot; your name beside it, and use your accent color for links, buttons, the focus ring and the charts. Everything else stays the Hydrometer design system, so the report stays readable and accessible. A small &quot;Made with Hydrometer&quot; note stays in the footer. The history page uses your brand too.</p>
 <p><img src="images/report-brand.png" alt="The top of a scan report with the Failte Design brand: its logo, &quot;Prepared by Failte Design&quot;, and links in its green accent"></p>
 <h3 id="the-brand-file">The brand file</h3>
 <p>A brand file is JSON. Paths in it are from the brand file's folder. For Failte Design, whose design system is <code>@failte/ds-react</code> and friends, it reads:</p>
@@ -481,19 +481,19 @@ hydrometer report scan-results --brand samples/brand/failte-brand.json
 <tr>
 <td><code>accent</code></td>
 <td>Yes</td>
-<td>Your accent colour for the Light theme, as a hex colour such as <code>#0F6E5C</code>.</td>
+<td>Your accent color for the Light theme, as a hex color such as <code>#0F6E5C</code>.</td>
 </tr>
 <tr>
 <td><code>accentDark</code></td>
 <td>In practice</td>
-<td>Your accent colour for the Dark theme. Without it, <code>accent</code> is used in both themes, but no one colour reaches 4.5:1 on both the Light and the Dark backgrounds, so give one. A lighter shade of your accent usually works.</td>
+<td>Your accent color for the Dark theme. Without it, <code>accent</code> is used in both themes, but no one color reaches 4.5:1 on both the Light and the Dark backgrounds, so give one. A lighter shade of your accent usually works.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <p>The brand file is checked before anything is written. A field it doesn't know, a logo that's missing, too large or not SVG or PNG, and an accent that doesn't reach WCAG AA contrast are each refused, all at once, with what to change:</p>
 <pre tabindex="0"><code class="language-text">The brand file failte-brand.json can't be used:
-  - &quot;accent&quot; #5B2BD6 has a contrast of 1.86:1 with the Dark theme's backgrounds, and links need at least 4.50:1 (WCAG AA). Give accentDark, a lighter colour for the Dark theme.
+  - &quot;accent&quot; #5B2BD6 has a contrast of 1.86:1 with the Dark theme's backgrounds, and links need at least 4.50:1 (WCAG AA). Give accentDark, a lighter color for the Dark theme.
 </code></pre>
 <p>An accent is checked against the report's page background and its shaded panels, in its theme, and needs 4.5:1 against both, because links sit on both. The contrast shown is the lower of the two.</p>
 <p>A logo is embedded as it is, so an SVG logo stays sharp at any size. A logo is shown as an image, so any script in an SVG doesn't run. Export a PNG at twice the size it's shown, 80 pixels high, so it stays sharp on high-resolution screens.</p>
@@ -504,7 +504,7 @@ hydrometer report scan-results --brand samples/brand/failte-brand.json
 <thead>
 <tr>
 <th>Host</th>
-<th>Recognised by</th>
+<th>Recognized by</th>
 <th>A file link</th>
 </tr>
 </thead>
@@ -670,7 +670,7 @@ The history file was edited or cut short. Fix it, or move it aside to start a ne
 <p><strong>A repo is missing from the report.</strong>
 It wasn't in the last scan: <code>report</code> shows only the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code> as <code>summary.json</code>. Scan every repo you want in one run.</p>
 <p><strong><code>The brand file &lt;file&gt; can't be used:</code> followed by a list.</strong>
-Each line names a field and what to change. An accent that's too light for the Light theme needs a darker colour; one that's too dark for the Dark theme needs <code>accentDark</code>, a lighter colour. See <a href="#the-brand-file">The brand file</a>.</p>
+Each line names a field and what to change. An accent that's too light for the Light theme needs a darker color; one that's too dark for the Dark theme needs <code>accentDark</code>, a lighter color. See <a href="#the-brand-file">The brand file</a>.</p>
 <p><strong><code>--brand needs the path to a brand file, such as --brand failte-brand.json.</code></strong>
 <code>--brand</code> was the last option, or was followed by another option. Give the brand file's path after it.</p>
 <p><strong>Your logo is hard to see in the Dark theme.</strong>

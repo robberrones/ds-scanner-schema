@@ -129,7 +129,7 @@ samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-c
   @failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.
   @failte/ds-wc 1.3.0 in apps/web-vue: up to date.
   3 files have syntax errors; see diagnostics.jsonl.
-  Token coverage 37.4% (colour 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
+  Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
 
 Repos adopting the design system: 1 of 1.
 Most reached: Alert 1, Badge 1, Button 1, Card 1, Heading 1; see summary.json.
@@ -937,7 +937,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <li><strong>Defaults per platform.</strong> A component's default can differ by platform: <code>variant</code> defaults to <code>solid</code> in React and to <code>primary</code> in Angular and web components. So <code>setToDefault</code> is counted on each instance, against its own platform's definition, from its <code>defaultProps</code> (see <a href="definitions.html">reading design system definitions</a>). Above, 2 of the 6 <code>primary</code> values set the default, in Angular and web components, and the 4 in React and Vue don't. Without <code>ds-definitions.json</code>, <code>setToDefault</code> is always 0.</li>
 <li><strong>Never set means never set in this scan.</strong> <code>neverSet</code> lists a prop on the platforms the component is used on where no instance sets it, so <code>size</code> above is never set on React <code>Button</code>s. Like unused components, it covers only the repos of this scan, and a prop nobody sets may still be needed, for accessibility or a rare case. Scan every repo that might use the design system before removing one. <code>children</code> is left out, and a platform the component isn't used on at all is in <a href="#summaryjson"><code>unused.byPlatform</code></a> instead.</li>
 </ul>
-<p>Prop usage isn't printed in the terminal: read it here. The samples' prop usage, totalled from the hand-written markers, is in <code>samples/expected/summary.json</code>.</p>
+<p>Prop usage isn't printed in the terminal: read it here. The samples' prop usage, totaled from the hand-written markers, is in <code>samples/expected/summary.json</code>.</p>
 <h3 id="the-schemas">The schemas</h3>
 <p><code>snapshot.json</code>, <code>summary.json</code>, <code>instances.jsonl</code>, <code>diagnostics.jsonl</code> and <code>values.jsonl</code> each have a JSON Schema in <code>packages/contract/schema/v1</code>, with what <code>--json</code> prints in <code>scan-output.json</code>. Validate the files against them before building on them, and check <code>schemaVersion</code> first: a reader written for <code>1.0</code> can read any <code>1.x</code>, ignoring fields it doesn't know. See <a href="contract.html#result-files">the adapter contract</a>.</p>
 <h3 id="--json"><code>--json</code></h3>
@@ -1144,7 +1144,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <li><strong>One line for all the files with syntax errors,</strong> however many there are, each counted once even when several entries read it: <code>3 files have syntax errors; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, a second line adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></li>
 <li><strong>One line for all the files with markup problems:</strong> <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code></li>
 <li><strong>One line for files that couldn't be read:</strong> <code>2 files couldn't be read; see diagnostics.jsonl.</code></li>
-<li><strong>One line for token coverage,</strong> with the repo's coverage, each category's, and its hardcoded and unresolved values: <code>Token coverage 37.4% (colour 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.</code> When it wasn't measured and the repo has stylesheets, it says why: <code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code> See <a href="tokens.html">Measure token coverage</a>.</li>
+<li><strong>One line for token coverage,</strong> with the repo's coverage, each category's, and its hardcoded and unresolved values: <code>Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.</code> When it wasn't measured and the repo has stylesheets, it says why: <code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code> See <a href="tokens.html">Measure token coverage</a>.</li>
 <li><strong>Every other warning,</strong> one per line. Warnings about a <code>--config</code> file are printed once, before the first repo.</li>
 </ul>
 <p>Warnings about one file are only in <code>diagnostics.jsonl</code>, so a repo with many of them doesn't flood the terminal. None of them change the exit code.</p>
