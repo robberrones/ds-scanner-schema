@@ -101,14 +101,14 @@
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 52 files, 1 ignored (react 20, react-native 6, vue 12, angular 8, web-components 52), component share 84.3%
-  react: 31 instances (18 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 73.3%
+<pre tabindex="0"><code class="language-text">samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-components 62), component share 85.1%
+  react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.0%
   react-native: 12 instances (11 ds, 1 local), component share 100.0%
-  vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
-  vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+  vue: 17 instances (13 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 87.5%
+  vue: tags are written both ways (12 PascalCase, 2 kebab-case).
   ...
   3 files have syntax errors; see diagnostics.jsonl.
-  Token coverage 25.3% (colour 44.0%, spacing 12.5%, type 12.5%, radius 42.9%, shadow 0.0%); 56 hardcoded values, 8 unresolved; see values.jsonl.
+  Token coverage 37.4% (colour 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
 </code></pre>
 </li>
 <li>
@@ -335,7 +335,7 @@ export default class UserBadge extends Vue {}
 <p>Vue lets a team write a component either way: <code>&lt;FailteModal&gt;</code> or <code>&lt;failte-modal&gt;</code>. Both are the same component and are counted together under <code>FailteModal</code>.</p>
 <p>Every template tag records which way it's written in <code>case</code>. A tag with neither, such as a lowercase one-word tag, has no <code>case</code>, and neither do <code>h()</code> calls, JSX and <code>&lt;component&gt;</code>. <code>snapshot.json</code> gives each Vue entry its count of each in <code>byCase</code>.</p>
 <p>When an entry uses both, the repo's lines in the terminal add one:</p>
-<pre tabindex="0"><code class="language-text">vue: tags are written both ways (10 PascalCase, 2 kebab-case).
+<pre tabindex="0"><code class="language-text">vue: tags are written both ways (12 PascalCase, 2 kebab-case).
 </code></pre>
 <p>Mixed spelling isn't an error, but it's worth pointing out to a team: a codebase that sticks to one is easier to search. A repo that uses only kebab-case gets no line, because it's consistent.</p>
 <h2 id="props">Props</h2>

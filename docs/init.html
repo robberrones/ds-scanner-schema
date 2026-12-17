@@ -107,13 +107,16 @@
 <li>
 <p><code>init</code> lists the dependencies that might be design system packages. The ones marked <code>*</code> look like one and are preselected:</p>
 <pre tabindex="0"><code class="language-text">Candidate design system packages:
-  * 1. @failte/ds-wc             used by apps/web-angular, apps/web-components, apps/web-react, apps/web-vue  (in this repo)
-  * 2. @failte/ds-angular        used by apps/web-angular  (in this repo)
-  * 3. @failte/ds-native         used by apps/mobile-rn  (in this repo)
-  * 4. @failte/ds-react          used by apps/web-react  (in this repo)
-  * 5. @failte/ds-vue            used by apps/web-vue  (in this repo)
-    6. @shoelace-style/shoelace  used by apps/web-components
-    7. react-select              used by apps/web-react
+  *  1. @failte/ds-wc             used by apps/web-angular, apps/web-components, apps/web-react, apps/web-vue  (in this repo)
+  *  2. @failte/ds-react          used by apps/web-react, apps/web-tailwind  (in this repo)
+  *  3. @failte/ds-vue            used by apps/web-tailwind3, apps/web-vue  (in this repo)
+  *  4. @failte/ds-angular        used by apps/web-angular  (in this repo)
+  *  5. @failte/ds-native         used by apps/mobile-rn  (in this repo)
+     6. @shoelace-style/shoelace  used by apps/web-components
+     7. class-variance-authority  used by apps/web-tailwind
+     8. clsx                      used by apps/web-tailwind
+     9. framer-motion             used by apps/web-react
+    10. react-select              used by apps/web-react
   * looks like a design system package
 
 Which are your design system packages? Numbers or names, separated by commas [1,2,3,4,5]:
@@ -123,9 +126,9 @@ Which are your design system packages? Numbers or names, separated by commas [1,
 <li>
 <p><code>init</code> writes <code>ds-scanner.config.json</code>, drafts <code>ds-components.json</code> and prints what it found. On <code>samples/</code>, with its hand-written config and catalog removed:</p>
 <pre tabindex="0"><code class="language-text">Detected 5 platforms:
-  React           @failte/ds-react    in apps/web-react
+  React           @failte/ds-react    in apps/web-react, apps/web-tailwind
   React Native    @failte/ds-native   in apps/mobile-rn
-  Vue             @failte/ds-vue      in apps/web-vue
+  Vue             @failte/ds-vue      in apps/web-tailwind3, apps/web-vue
   Angular         @failte/ds-angular  in apps/web-angular
   Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
 
@@ -366,7 +369,7 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
   &quot;platforms&quot;: {
     &quot;react&quot;: {
       &quot;packages&quot;: [&quot;@failte/ds-react&quot;],
-      &quot;paths&quot;: [&quot;apps/web-react/**&quot;]
+      &quot;paths&quot;: [&quot;apps/web-react/**&quot;, &quot;apps/web-tailwind/**&quot;]
     },
     &quot;react-native&quot;: {
       &quot;packages&quot;: [&quot;@failte/ds-native&quot;],
@@ -374,7 +377,7 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
     },
     &quot;vue&quot;: {
       &quot;packages&quot;: [&quot;@failte/ds-vue&quot;],
-      &quot;paths&quot;: [&quot;apps/web-vue/**&quot;]
+      &quot;paths&quot;: [&quot;apps/web-tailwind3/**&quot;, &quot;apps/web-vue/**&quot;]
     },
     &quot;angular&quot;: {
       &quot;packages&quot;: [&quot;@failte/ds-angular&quot;],
