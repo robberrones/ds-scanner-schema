@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Design system usage over time</title>
+<style>
+:root { color-scheme: light; --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9; --accent: #2f5bd3; --warn: #8a5a00; --warn-bg: #fff7e6; --bad: #a3261b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
+main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 64px; }
+header.top { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 16px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 21px; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 24px 0 8px; }
+.meta { color: var(--muted); margin: 0; }
+nav.toc { background: var(--soft); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+nav.toc ol { margin: 4px 0 0; padding-left: 20px; columns: 2; }
+a { color: var(--accent); }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.stat { background: var(--soft); border-radius: 8px; padding: 12px 16px; min-width: 150px; }
+.stat b { display: block; font-size: 24px; }
+.stat span { color: var(--muted); font-size: 13px; }
+.table { overflow-x: auto; margin: 8px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { text-align: left; color: var(--muted); padding-bottom: 4px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--soft); white-space: nowrap; }
+th button { all: unset; cursor: pointer; font-weight: 600; }
+th button::after { content: " ↕"; color: var(--muted); font-weight: 400; }
+th[aria-sort=ascending] button::after { content: " ↑"; }
+th[aria-sort=descending] button::after { content: " ↓"; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+.error { color: var(--bad); }
+.empty { color: var(--muted); font-style: italic; }
+details { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; }
+details > summary { cursor: pointer; padding: 8px 12px; background: var(--soft); }
+details > *:not(summary) { margin: 8px 12px; }
+section.repo { margin-top: 48px; }
+section.repo > h2 { font-size: 24px; border-top: 3px solid var(--ink); }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+@media print {
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  nav.toc, th button::after { display: none; }
+  th button { cursor: auto; }
+  details { border: none; }
+  details > summary { background: none; padding: 4px 0; font-weight: 600; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  tr, .stat, .note { break-inside: avoid; }
+  thead { display: table-header-group; }
+  h2, h3 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>Design system usage over time</h1>
+<p class="meta">1 scan, newest first. Changes in brackets are since the scan before, in points of component share.</p>
+</header>
+<div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Scanned</button></th><th scope="col"><button type="button">Repos adopting</button></th><th scope="col" class="num"><button type="button">Failed</button></th><th scope="col" class="num"><button type="button">mobile-rn share</button></th><th scope="col" class="num"><button type="button">web-angular share</button></th><th scope="col" class="num"><button type="button">web-components share</button></th><th scope="col" class="num"><button type="button">web-react share</button></th><th scope="col" class="num"><button type="button">web-vue share</button></th><th scope="col"><button type="button">Apps behind</button></th><th scope="col"><button type="button">Reports</button></th></tr></thead><tbody>
+<tr><td data-v="2026-12-17T15:35:16.926Z">17 Dec 2026, 15:35 UTC</td><td data-v="5">5 of 5</td><td class="num" data-v="0">0</td><td class="num" data-v="1">100.0%</td><td class="num" data-v="0.857">85.7%</td><td class="num" data-v="0.9">90.0%</td><td class="num" data-v="0.774">77.4%</td><td class="num" data-v="0.867">86.7%</td><td data-v="@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor">@failte/ds-angular: 1 major; @failte/ds-wc: 2 minor; @failte/ds-react: 1 major; @failte/ds-vue: 1 minor</td><td data-v="6"><a href="2026-12-17T153516Z.html">scan</a>, <a href="2026-12-17T153516Z-mobile-rn.html">mobile-rn</a>, <a href="2026-12-17T153516Z-web-angular.html">web-angular</a>, <a href="2026-12-17T153516Z-web-components.html">web-components</a>, <a href="2026-12-17T153516Z-web-react.html">web-react</a>, <a href="2026-12-17T153516Z-web-vue.html">web-vue</a></td></tr>
+</tbody></table></div>
+<footer>Written by Hydrometer from <code>history.json</code> in this folder. Every report it lists is kept beside it.</footer>
+</main>
+<script type="application/json" id="report-data">{"repos":[],"files":[],"groups":[]}</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('report-data').textContent);
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function draw(details) {
+    if (details.dataset.drawn) return;
+    details.dataset.drawn = '1';
+    var group = data.groups[details.dataset.group];
+    var repo = data.repos[group.repo];
+    var rows = group.rows.map(function (r) {
+      var file = data.files[r[0]];
+      var where = file + ':' + r[1] + ':' + r[2];
+      var href = repo.fileBase ? repo.fileBase + file.split('/').map(encodeURIComponent).join('/') + repo.lineAnchor + r[1] : '';
+      var place = href ? '<a href="' + esc(href) + '">' + esc(where) + '</a>' : esc(where);
+      return '<tr><td data-v="' + esc(file + ':' + String(r[1]).padStart(7, '0')) + '"><code>' + place + '</code></td><td data-v="' + esc(r[3]) + '">' + esc(r[3]) + '</td><td data-v="' + esc(r[4]) + '">' + esc(r[4]) + '</td><td data-v="' + esc(r[5]) + '">' + esc(r[5]) + '</td></tr>';
+    }).join('');
+    details.querySelector('.rows').innerHTML = '<div class="table"><table class="sortable"><thead><tr><th scope="col"><button type="button">Where</button></th><th scope="col"><button type="button">Platform</button></th><th scope="col"><button type="button">Entry</button></th><th scope="col"><button type="button">Notes</button></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  document.addEventListener('toggle', function (e) {
+    if (e.target.dataset && e.target.dataset.group !== undefined && e.target.open) draw(e.target);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('table.sortable th button');
+    if (!button) return;
+    var th = button.parentElement;
+    var table = th.closest('table');
+    var index = Array.prototype.indexOf.call(th.parentElement.children, th);
+    var ascending = th.getAttribute('aria-sort') !== 'ascending';
+    table.querySelectorAll('th').forEach(function (h) { h.removeAttribute('aria-sort'); });
+    th.setAttribute('aria-sort', ascending ? 'ascending' : 'descending');
+    var body = table.tBodies[0];
+    var rows = Array.prototype.slice.call(body.rows);
+    var values = rows.map(function (r) { return r.cells[index].getAttribute('data-v') || ''; });
+    var numeric = values.every(function (v) { return v === '' || !isNaN(Number(v)); });
+    var order = rows.map(function (r, i) { return i; }).sort(function (a, b) {
+      var x = values[a], y = values[b];
+      var c = numeric ? (Number(x || -Infinity) - Number(y || -Infinity)) : x.localeCompare(y, undefined, { numeric: true });
+      return (ascending ? c : -c) || a - b;
+    });
+    order.forEach(function (i) { body.appendChild(rows[i]); });
+  });
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) { if (d.dataset.group !== undefined) draw(d); d.open = true; });
+  });
+})();
+</script>
+</body>
+</html>
