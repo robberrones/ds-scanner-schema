@@ -105,8 +105,8 @@
 <pre tabindex="0"><code class="language-bash">hydrometer report scan-results
 </code></pre>
 <pre tabindex="0"><code class="language-text">Wrote 2 reports of the scan of 15 Dec 2026, 21:59 UTC:
-  scan-results/reports/2026-12-15T215952Z.html (39 KB)
-  scan-results/reports/2026-12-15T215952Z-samples.html (35 KB)
+  scan-results/reports/2026-12-15T215952Z.html (222 KB)
+  scan-results/reports/2026-12-15T215952Z-samples.html (221 KB)
 History of 1 scan: scan-results/reports/history.html
 </code></pre>
 </li>
@@ -127,6 +127,10 @@ History of 1 scan: scan-results/reports/history.html
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>--brand &lt;file&gt;</code></td>
+<td>Use your brand instead of Hydrometer's: your name, logo and accent colour. See <a href="#use-your-brand">Use your brand</a>.</td>
+</tr>
 <tr>
 <td><code>--force</code></td>
 <td>Write new reports for a scan that already has them, beside the old ones. See <a href="#never-overwritten">Never overwritten</a>.</td>
@@ -153,7 +157,7 @@ History of 1 scan: scan-results/reports/history.html
 </tr>
 <tr>
 <td><code>1</code></td>
-<td>Nothing was written: the folder isn't a results folder, holds results this version can't read, or an option was wrong. The reason is printed to stderr.</td>
+<td>Nothing was written: the folder isn't a results folder, holds results this version can't read, an option was wrong, or the brand file can't be used. The reason is printed to stderr.</td>
 </tr>
 </tbody>
 </table>
@@ -190,7 +194,11 @@ History of 1 scan: scan-results/reports/history.html
 </table>
 </div>
 <p>Each report links to the others of the same scan: the repo names in the scan report open the repo reports, and each repo report links back.</p>
-<p>A report is one HTML file with all its styles and its script inside it. It loads nothing: no fonts, scripts, styles or images from anywhere else, and its content security policy stops it from trying. So it opens the same offline, attached to an email, or from a shared drive.</p>
+<p>A report is one HTML file with all its styles, fonts, logos and its script inside it. It loads nothing: no fonts, scripts, styles or images from anywhere else, and its content security policy stops it from trying. So it opens the same offline, attached to an email, or from a shared drive.</p>
+<h3 id="how-it-looks">How it looks</h3>
+<p>Reports use the Hydrometer design system, as its website does: its colours, its type (Bricolage Grotesque for headings, Inter for text, JetBrains Mono for code) and its logo. They have a Light and a Dark theme, and follow the reader's system: a reader whose computer is set to Dark sees the Dark theme. A printed report is always Light.</p>
+<p>The fonts are embedded in each report, which adds about 150 KB, so a report reads the same on any computer, offline. Every colour pair in both themes reaches WCAG AA contrast: 4.5:1 for text and 3:1 for chart bars and the focus ring.</p>
+<p>To use your own logo and colour instead, see <a href="#use-your-brand">Use your brand</a>.</p>
 <h3 id="never-overwritten">Never overwritten</h3>
 <p>Each scan replaces its results, so the reports are what keep a scan's numbers. <code>report</code> never overwrites one. When the scan already has reports, it writes nothing and says where they are:</p>
 <pre tabindex="0"><code class="language-text">The scan of 15 Dec 2026, 21:59 UTC already has reports, so nothing was written:
@@ -394,6 +402,70 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 </table>
 </div>
 <p>A failed repo shows its error in its section, and is left out of every number, as in <code>summary.json</code>.</p>
+<h2 id="use-your-brand">Use your brand</h2>
+<p>A consultant can send reports under their own brand. Write a brand file, and pass it with <code>--brand</code>:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer report scan-results --brand failte-brand.json
+</code></pre>
+<p>The reports then show your logo at the top, with &quot;Prepared by&quot; your name beside it, and use your accent colour for links, buttons, the focus ring and the charts. Everything else stays the Hydrometer design system, so the report stays readable and accessible. A small &quot;Made with Hydrometer&quot; note stays in the footer. The history page uses your brand too.</p>
+<p><img src="images/report-brand.png" alt="The top of a scan report with the Failte Design brand: its logo, &quot;Prepared by Failte Design&quot;, and links in its green accent"></p>
+<h3 id="the-brand-file">The brand file</h3>
+<p>A brand file is JSON. Paths in it are from the brand file's folder. For Failte Design, whose design system is <code>@failte/ds-react</code> and friends, it reads:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;name&quot;: &quot;Failte Design&quot;,
+  &quot;logo&quot;: &quot;failte-logo.svg&quot;,
+  &quot;logoDark&quot;: &quot;failte-logo-dark.svg&quot;,
+  &quot;accent&quot;: &quot;#0F6E5C&quot;,
+  &quot;accentDark&quot;: &quot;#5CC8A8&quot;
+}
+</code></pre>
+<p>This one is in the repo, at <code>samples/brand/failte-brand.json</code>, with its logos beside it. Try it on the samples:</p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan samples
+hydrometer report scan-results --brand samples/brand/failte-brand.json
+</code></pre>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>Yes</td>
+<td>Your name or your company's, shown as &quot;Prepared by&quot; and as the logo's text alternative. At most 80 characters.</td>
+</tr>
+<tr>
+<td><code>logo</code></td>
+<td>Yes</td>
+<td>Your logo for the Light theme: an SVG or PNG file of at most 200 KB. It's shown 40 pixels high.</td>
+</tr>
+<tr>
+<td><code>logoDark</code></td>
+<td>No</td>
+<td>Your logo for the Dark theme. Without it, the Dark theme shows <code>logo</code> on a white plate, so a dark logo still reads.</td>
+</tr>
+<tr>
+<td><code>accent</code></td>
+<td>Yes</td>
+<td>Your accent colour for the Light theme, as a hex colour such as <code>#0F6E5C</code>.</td>
+</tr>
+<tr>
+<td><code>accentDark</code></td>
+<td>In practice</td>
+<td>Your accent colour for the Dark theme. Without it, <code>accent</code> is used in both themes, but no one colour reaches 4.5:1 on both the Light and the Dark backgrounds, so give one. A lighter shade of your accent usually works.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The brand file is checked before anything is written. A field it doesn't know, a logo that's missing, too large or not SVG or PNG, and an accent that doesn't reach WCAG AA contrast are each refused, all at once, with what to change:</p>
+<pre tabindex="0"><code class="language-text">The brand file failte-brand.json can't be used:
+  - &quot;accent&quot; #5B2BD6 has a contrast of 1.86:1 with the Dark theme's backgrounds, and links need at least 4.50:1 (WCAG AA). Give accentDark, a lighter colour for the Dark theme.
+</code></pre>
+<p>An accent is checked against the report's page background and its shaded panels, in its theme, and needs 4.5:1 against both, because links sit on both. The contrast shown is the lower of the two.</p>
+<p>A logo is embedded as it is, so an SVG logo stays sharp at any size. A logo is shown as an image, so any script in an SVG doesn't run. Export a PNG at twice the size it's shown, 80 pixels high, so it stays sharp on high-resolution screens.</p>
 <h2 id="links-to-files">Links to files</h2>
 <p>When a repo's <code>origin</code> remote is on GitHub, GitLab or Bitbucket, every file and line in its sections links to that file on the host, <strong>at the scanned commit</strong>, so the link shows the code as it was counted even after the repo moves on. The commit links to the commit's page.</p>
 <div class="table" tabindex="0">
@@ -528,7 +600,7 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 </div>
 <p>To follow the numbers over time, keep scanning into the same results folder, say nightly, and run <code>report</code> after each scan. Moving <code>reports/</code> elsewhere starts a new history; <code>report</code> never deletes one.</p>
 <h2 id="large-repos">Large repos</h2>
-<p>The report holds every instance, so its size grows with the repos. Each instance is kept as compact data rather than as table rows, and each file path is stored once, so an instance takes about 30 bytes: a repo with 20,000 instances in 50 files gives a report of about 600 KB. A component's instances are drawn only when you open it, so even a large report opens quickly. The terminal gives each file's size.</p>
+<p>Every report starts at about 200 KB, most of it the embedded fonts. The report holds every instance, so its size grows with the repos. Each instance is kept as compact data rather than as table rows, and each file path is stored once, so an instance takes about 30 bytes: a repo with 20,000 instances in 50 files gives a report of about 600 KB. A component's instances are drawn only when you open it, so even a large report opens quickly. The terminal gives each file's size.</p>
 <p>Printing draws and opens everything first, so a printed report of a large repo can run to many pages. Print a repo report rather than the scan report to keep it shorter.</p>
 <h2 id="review-the-report">Review the report</h2>
 <ol>
@@ -537,7 +609,8 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <li><strong>Check the summary's failed repos.</strong> They're in no number. Fix them and scan again; the report of the new scan is a new file.</li>
 <li><strong>Check unresolved instances and files with syntax errors.</strong> They're what the scan was least sure about. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
 <li><strong>Open a few instance links.</strong> They should land on the component on the scanned commit. If they land on the wrong file, the folder may have moved in the repo since the scan.</li>
-<li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it. Printing opens every collapsed section first.</li>
+<li><strong>Look at it in both themes.</strong> Switch your system between Light and Dark: the report follows. With a brand file, check your logo reads in both.</li>
+<li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it. Printing opens every collapsed section first, and always uses the Light theme.</li>
 </ol>
 <h2 id="examples">Examples</h2>
 <p><strong>Scan several repos, then write their reports:</strong></p>
@@ -548,6 +621,9 @@ hydrometer report results
 <pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile --out /audits/failte &amp;&amp; hydrometer report /audits/failte
 </code></pre>
 <p><code>/audits/failte/reports/history.html</code> then shows one row per night.</p>
+<p><strong>Write a client's reports under your brand:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer report results --brand ~/brand/failte-brand.json
+</code></pre>
 <p><strong>Write a newer report of an old scan after upgrading:</strong></p>
 <pre tabindex="0"><code class="language-bash">hydrometer report results --force
 </code></pre>
@@ -562,6 +638,12 @@ The results are from before <code>snapshot.json</code> had a version, when each 
 The history file was edited or cut short. Fix it, or move it aside to start a new history; the reports beside it are kept.</p>
 <p><strong>A repo is missing from the report.</strong>
 It wasn't in the last scan: <code>report</code> shows only the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code> as <code>summary.json</code>. Scan every repo you want in one run.</p>
+<p><strong><code>The brand file &lt;file&gt; can't be used:</code> followed by a list.</strong>
+Each line names a field and what to change. An accent that's too light for the Light theme needs a darker colour; one that's too dark for the Dark theme needs <code>accentDark</code>, a lighter colour. See <a href="#the-brand-file">The brand file</a>.</p>
+<p><strong><code>--brand needs the path to a brand file, such as --brand failte-brand.json.</code></strong>
+<code>--brand</code> was the last option, or was followed by another option. Give the brand file's path after it.</p>
+<p><strong>Your logo is hard to see in the Dark theme.</strong>
+Give <code>logoDark</code>, a version of your logo for dark backgrounds. Without it, the Dark theme shows your logo on a white plate.</p>
 <p><strong>The scan already has reports, but you changed something.</strong>
 Changing the config or the code needs a new scan, which gets its own reports. <code>--force</code> only writes the same scan again.</p>
 </article>
