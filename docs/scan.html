@@ -111,8 +111,8 @@
 </code></pre>
 <pre tabindex="0"><code class="language-text">Scanning 1 repo into scan-results.
 
-samples: 46 files, 1 ignored (react 15, react-native 6, vue 12, angular 8, web-components 46), component share 85.4%
-  react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%
+samples: 52 files, 1 ignored (react 20, react-native 6, vue 12, angular 8, web-components 52), component share 84.3%
+  react: 31 instances (18 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 73.3%
   react-native: 12 instances (11 ds, 1 local), component share 100.0%
   vue: 15 instances (11 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 85.7%
   vue: tags are written both ways (10 PascalCase, 2 kebab-case).
@@ -127,7 +127,7 @@ samples: 46 files, 1 ignored (react 15, react-native 6, vue 12, angular 8, web-c
   @failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.
   @failte/ds-wc 1.3.0 in apps/web-vue: up to date.
   3 files have syntax errors; see diagnostics.jsonl.
-  Token coverage 27.5% (colour 42.9%, spacing 10.0%, type 20.0%, radius 50.0%, shadow 0.0%); 29 hardcoded values, 4 unresolved; see values.jsonl.
+  Token coverage 25.3% (colour 44.0%, spacing 12.5%, type 12.5%, radius 42.9%, shadow 0.0%); 56 hardcoded values, 8 unresolved; see values.jsonl.
 
 Repos adopting the design system: 1 of 1.
 Most reached: Alert 1, Badge 1, Button 1, Card 1, Heading 1; see summary.json.
@@ -449,7 +449,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <h3 id="snapshotjson"><code>snapshot.json</code></h3>
 <p>What one scan found in one repo. Each scan writes a new one, so keep the snapshots of several scans, such as a nightly one, to see a repo change over time. From the quick start, shortened:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;schemaVersion&quot;: &quot;1.2&quot;,
+  &quot;schemaVersion&quot;: &quot;1.3&quot;,
   &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
   &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
   &quot;name&quot;: &quot;samples&quot;,
@@ -526,7 +526,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <tbody>
 <tr>
 <td><code>schemaVersion</code></td>
-<td>The format's version, <code>1.2</code>. A new field raises the minor: <code>1.1</code> added <code>pathInRepo</code>, and <code>1.2</code> added <code>tokenCoverage</code>. A change that can break a reader raises the major. See <a href="#the-schemas">The schemas</a>.</td>
+<td>The format's version, <code>1.3</code>. A new field raises the minor: <code>1.1</code> added <code>pathInRepo</code>, <code>1.2</code> added <code>tokenCoverage</code>, and <code>1.3</code> <code>suggestion.import</code> in <code>values.jsonl</code>. A change that can break a reader raises the major. See <a href="#the-schemas">The schemas</a>.</td>
 </tr>
 <tr>
 <td><code>scannedAt</code></td>
@@ -706,12 +706,12 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <li><strong>A wrapper's own root counts too.</strong> The <code>&lt;Button&gt;</code> inside <code>PrimaryButton</code> is a <code>ds</code> instance, so one use of <code>PrimaryButton</code> adds two design system instances.</li>
 <li><strong>Per entry and per repo.</strong> Each counting entry gets its own share, and the repo's share is over all its instances. An instance counts for the entry that counted it: a web component tag in a React file counts for the web components entry.</li>
 </ul>
-<p>In the samples, the React entry counts 29 instances besides its 1 unresolved one, and 22 of them are design system instances or uses of wrappers, so its share is 22 / 29 = 0.759, shown as 75.9%.</p>
+<p>In the samples, the React entry counts 30 instances besides its 1 unresolved one, and 22 of them are design system instances or uses of wrappers, so its share is 22 / 30 = 0.733, shown as 73.3%.</p>
 <p><strong>To combine repos, add the counts, not the shares.</strong> Two repos with 1 of 2 and 90 of 100 have 91 of 102 together, 0.892, not the average of 0.5 and 0.9.</p>
 <h3 id="summaryjson"><code>summary.json</code></h3>
 <p>Repos adopting, version drift, reach, unused components and prop usage, across the repos of the scan. It starts with the same <code>schemaVersion</code>, <code>scannedAt</code> and <code>scannerVersion</code> as each <a href="#snapshotjson"><code>snapshot.json</code></a>. This is a scan of the five sample repos built by <code>samples/scripts/build-repos.mjs</code> (see One repo per app), shortened:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;schemaVersion&quot;: &quot;1.2&quot;,
+  &quot;schemaVersion&quot;: &quot;1.3&quot;,
   &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
   &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
   &quot;repos&quot;: {
@@ -1126,14 +1126,14 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </table>
 </div>
 <h3 id="valuesjsonl"><code>values.jsonl</code></h3>
-<p>One line per hardcoded or unresolved style value, for <a href="tokens.html">token coverage</a>: where it is, its property, value and category, and for a hardcoded value the token suggested in its place. Each line matches the contract's <code>values-line.json</code> schema. Empty when coverage wasn't measured, or when every value uses a token:</p>
+<p>One line per hardcoded or unresolved style value, in a stylesheet or in code, for <a href="tokens.html">token coverage</a>: where it is, its property, value and category, and for a hardcoded value the token suggested in its place. Each line matches the contract's <code>values-line.json</code> schema. Empty when coverage wasn't measured, or when every value uses a token:</p>
 <pre tabindex="0"><code class="language-json">{&quot;file&quot;:&quot;apps/web-react/src/styles/app.css&quot;,&quot;line&quot;:35,&quot;column&quot;:10,&quot;entries&quot;:[&quot;react&quot;,&quot;web-components&quot;],&quot;property&quot;:&quot;color&quot;,&quot;value&quot;:&quot;#5b2bd7&quot;,&quot;category&quot;:&quot;color&quot;,&quot;kind&quot;:&quot;hardcoded&quot;,&quot;suggestion&quot;:{&quot;token&quot;:&quot;color.brand.primary&quot;,&quot;code&quot;:&quot;var(--failte-color-brand-primary)&quot;,&quot;value&quot;:&quot;#5b2bd6&quot;,&quot;match&quot;:&quot;nearest&quot;,&quot;difference&quot;:0.1,&quot;measure&quot;:&quot;deltaE2000&quot;},&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;29602b739df2dbff66635db539748f0cff29761a&quot;}
 </code></pre>
 <p>Its fields are in <a href="tokens.html#the-results">The results</a>.</p>
 <h3 id="the-terminal">The terminal</h3>
-<p>The repo's line gives its files, the files each entry covers and the repo's <a href="#component-share">component share</a>, as in <code>samples: 46 files, 1 ignored (react 15, ...), component share 85.4%</code>. Under it:</p>
+<p>The repo's line gives its files, the files each entry covers and the repo's <a href="#component-share">component share</a>, as in <code>samples: 52 files, 1 ignored (react 20, ...), component share 84.3%</code>. Under it:</p>
 <ul>
-<li><strong>Each counting entry's instances by source and its component share,</strong> as in <code>react: 30 instances (18 ds, 9 local, 2 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.9%</code>. The same numbers are in <code>instances</code> in <code>snapshot.json</code>. When the entry has recovered instances, files with syntax errors or files with markup problems, they're added after the sources; see <code>notCounted</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>.</li>
+<li><strong>Each counting entry's instances by source and its component share,</strong> as in <code>react: 31 instances (18 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 73.3%</code>. The same numbers are in <code>instances</code> in <code>snapshot.json</code>. When the entry has recovered instances, files with syntax errors or files with markup problems, they're added after the sources; see <code>notCounted</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>.</li>
 <li><strong>One line per app and design system package,</strong> giving its version and drift, as in <code>@failte/ds-react 4.2.0 in apps/web-react: 1 major behind 5.1.0.</code>, <code>@failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.</code> or <code>@failte/ds-wc 1.3.0 in apps/web-react: up to date.</code> A package without a latest version says <code>no latest version to compare with.</code>, and one that isn't a version says <code>drift not measured.</code> The same numbers are in <code>versions</code> in <code>snapshot.json</code>.</li>
 <li><strong>A line for an entry whose tags are written both ways,</strong> as in <code>vue: tags are written both ways (10 PascalCase, 2 kebab-case).</code> The same numbers are in <code>byCase</code> in <code>snapshot.json</code>.</li>
 <li><strong>One line for Vue component tags that aren't imported or registered,</strong> naming them: <code>3 Vue component tags aren't imported or registered (RouterLink, RouterView, FailteTooltip); see diagnostics.jsonl.</code></li>
@@ -1142,7 +1142,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <li><strong>One line for all the files with syntax errors,</strong> however many there are, each counted once even when several entries read it: <code>3 files have syntax errors; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, a second line adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></li>
 <li><strong>One line for all the files with markup problems:</strong> <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code></li>
 <li><strong>One line for files that couldn't be read:</strong> <code>2 files couldn't be read; see diagnostics.jsonl.</code></li>
-<li><strong>One line for token coverage,</strong> with the repo's coverage, each category's, and its hardcoded and unresolved values: <code>Token coverage 27.5% (colour 42.9%, spacing 10.0%, type 20.0%, radius 50.0%, shadow 0.0%); 29 hardcoded values, 4 unresolved; see values.jsonl.</code> When it wasn't measured and the repo has stylesheets, it says why: <code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code> See <a href="tokens.html">Measure token coverage</a>.</li>
+<li><strong>One line for token coverage,</strong> with the repo's coverage, each category's, and its hardcoded and unresolved values: <code>Token coverage 25.3% (colour 44.0%, spacing 12.5%, type 12.5%, radius 42.9%, shadow 0.0%); 56 hardcoded values, 8 unresolved; see values.jsonl.</code> When it wasn't measured and the repo has stylesheets, it says why: <code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code> See <a href="tokens.html">Measure token coverage</a>.</li>
 <li><strong>Every other warning,</strong> one per line. Warnings about a <code>--config</code> file are printed once, before the first repo.</li>
 </ul>
 <p>Warnings about one file are only in <code>diagnostics.jsonl</code>, so a repo with many of them doesn't flood the terminal. None of them change the exit code.</p>

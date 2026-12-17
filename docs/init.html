@@ -129,7 +129,7 @@ Which are your design system packages? Numbers or names, separated by commas [1,
   Angular         @failte/ds-angular  in apps/web-angular
   Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
 
-Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage.
+Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage. Code that imports them from @failte/tokens uses them too.
 
 Drafted ds-components.json with 10 components.
 Wrote ds-definitions.json with the definitions of 24 components.
@@ -394,7 +394,8 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
   },
   &quot;tokens&quot;: {
     &quot;files&quot;: [&quot;packages/ds-tokens/tokens.json&quot;],
-    &quot;cssPrefix&quot;: &quot;--failte-&quot;
+    &quot;cssPrefix&quot;: &quot;--failte-&quot;,
+    &quot;modules&quot;: [&quot;@failte/tokens&quot;]
   }
 }
 </code></pre>
@@ -452,6 +453,11 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td><code>tokens.cssPrefix</code></td>
 <td>What comes before a token's name in <code>var()</code>.</td>
 <td>From a stylesheet in the tokens package that sets them, such as <code>--failte-color-brand-primary:</code> in <code>tokens.css</code>. Otherwise a guess from the scope, with a <strong>Check:</strong> line.</td>
+</tr>
+<tr>
+<td><code>tokens.modules</code></td>
+<td>The JavaScript modules that export the tokens, so styles in code that import them count as token uses. See <a href="tokens.html#styles-in-code">Styles in code</a>.</td>
+<td>The tokens' package, when it has a JavaScript entry: a <code>main</code> or <code>module</code> that's a script, or <code>exports</code>. Left out when it ships only JSON and CSS.</td>
 </tr>
 </tbody>
 </table>

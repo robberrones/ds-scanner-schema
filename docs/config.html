@@ -351,6 +351,10 @@ samples/ds-scanner.config.json can be used, with 1 warning.
 <td>What comes before a token's name in CSS custom properties (<code>--failte-</code>), Sass variables (<code>$failte-</code>) and Less variables (<code>@failte-</code>). Sass's and Less's default to the CSS prefix's. See <a href="tokens.html#the-tokens-key">The <code>tokens</code> key</a>.</td>
 </tr>
 <tr>
+<td><code>tokens.modules</code></td>
+<td>The JavaScript modules that export the tokens, such as <code>[&quot;@failte/tokens&quot;]</code>. Styles in code that import a token from one count it as a token use, and suggestions are written with them. See <a href="tokens.html#styles-in-code">Styles in code</a>.</td>
+</tr>
+<tr>
 <td><code>ownership</code>, <code>repos.discover</code>, <code>output.publish</code></td>
 <td>Reserved for later versions. Accepted with a warning and ignored.</td>
 </tr>

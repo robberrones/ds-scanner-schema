@@ -301,17 +301,17 @@ Pass --force to write new ones beside them.
 </table>
 </div>
 <p>The last six sections are collapsed, with their counts in their headings, such as <strong>Unresolved instances (2)</strong>. Click a heading to open it. They open without JavaScript; a link to one, such as from the key findings, opens it too.</p>
-<p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>85.4%</code>, and are whole in the findings and charts, such as <code>85%</code>.</p>
+<p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>84.3%</code>, and are whole in the findings and charts, such as <code>84%</code>.</p>
 <h3 id="key-findings">Key findings</h3>
 <p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan where every app is up to date has no finding about drift. For the five sample repos they read:</p>
-<pre tabindex="0"><code class="language-text">85% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 77%; the highest is mobile-rn, at 100%.
+<pre tabindex="0"><code class="language-text">84% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 75%; the highest is mobile-rn, at 100%.
 All 5 repos use the design system.
 2 apps are one or more major versions behind: web-angular uses @failte/ds-angular 2.0.3, 2 majors behind 4.0.0; web-react uses @failte/ds-react 4.2.0, 1 major behind 5.1.0.
 3 catalog components are never used: Banner, Tabs and Tooltip.
 Button and Card reach the most repos: all 5. Heading and TextField are in the fewest: 1 repo.
 2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
-28% of the style values counted use design tokens, across 4 repos. The lowest is shadow, at 0%; the highest is radius, at 50%.
-The most-used hardcoded value is 8px, written twice in 2 repos; the token space.2 has the same value.
+25% of the style values counted use design tokens, across 5 repos. The lowest is shadow, at 0%; the highest is colour, at 44%.
+The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token color.text.muted has the same value.
 2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
 3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
 </code></pre>
