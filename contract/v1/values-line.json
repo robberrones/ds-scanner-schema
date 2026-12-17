@@ -38,7 +38,7 @@
         "value": { "description": "The token's value.", "type": "string" },
         "match": { "enum": ["exact", "nearest"] },
         "difference": {
-          "description": "For a nearest match, how far off it is: a CIEDE2000 difference for colours, or the value less the token's, in pixels, for lengths.",
+          "description": "For a nearest match, how far off it is: a CIEDE2000 difference for colors, or the value less the token's, in pixels, for lengths.",
           "type": "number"
         },
         "measure": { "enum": ["deltaE2000", "px"] }
