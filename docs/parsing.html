@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -154,7 +156,7 @@
 </code></pre>
 </li>
 <li>
-<p>Each entry's line in the terminal adds its recovered instances and files with syntax errors, as in <code>react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors)</code>, and <code>snapshot.json</code> gives them in <code>notCounted</code>; see <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>. Then the terminal prints one line for the repo, not one per file: <code>3 files have syntax errors; see diagnostics.jsonl.</code>, and one for markup problems: <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, it adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></p>
+<p>Each entry's line in the terminal adds its recovered instances and files with syntax errors, as in <code>react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors)</code>, and <code>snapshot.json</code> gives them in <code>notCounted</code>; see <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>. Then the terminal prints one line for the repo, not one per file: <code>3 files have syntax errors; see diagnostics.jsonl.</code>, and one for markup problems: <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, it adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></p>
 </li>
 <li>
 <p>None of this changes the exit code.</p>
@@ -213,7 +215,7 @@
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

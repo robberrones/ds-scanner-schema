@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -238,6 +240,16 @@ Pass --force to write new ones beside them.
 <td><code>componentShare</code> in each snapshot; see <a href="scan.html#component-share">Component share</a></td>
 </tr>
 <tr>
+<td><strong>Design system and third-party</strong></td>
+<td>A chart of the six lines every counted instance is on, from the design system's own components to the team's own built on a third-party library, then a table of the lines and one of each third-party library on each line. Notes say whether component share includes design system components built on a third-party library, and name the components the catalog doesn't mark yet. See <a href="third-party.html#in-the-report">See each third-party library's share</a>.</td>
+<td><code>breakdown</code> in <code>summary.json</code>, or in the snapshot for a repo report</td>
+</tr>
+<tr>
+<td><strong>By team</strong></td>
+<td>A chart of each owner's component share, then a table of each owner's kind, repos, sources, files, instances, component share and share of third-party components used directly. Owners are teams, shared owners, people without a team, app folders and repos. A note says where they come from; when no source names a team, it says these are app folders and repos, not teams. See <a href="teams.html#in-the-report">See adoption by team</a>.</td>
+<td><code>byOwner</code> in <code>summary.json</code>, or in the snapshot for a repo report</td>
+</tr>
+<tr>
 <td><strong>Reach</strong></td>
 <td>A chart of how many repos use each component, when the scan has more than one, then each design system component used, the repos that use it and on which platforms.</td>
 <td><code>reach</code></td>
@@ -294,7 +306,7 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Every instance by component</strong></td>
-<td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>default: variant</code> or <code>recovered</code>.</td>
+<td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>default: variant</code>, <code>guessed</code> or <code>recovered</code>.</td>
 <td><code>instances.jsonl</code></td>
 </tr>
 </tbody>
@@ -304,15 +316,17 @@ Pass --force to write new ones beside them.
 <p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>85.1%</code>, and are whole in the findings and charts, such as <code>85%</code>.</p>
 <h3 id="key-findings">Key findings</h3>
 <p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan where every app is up to date has no finding about drift. For the five sample repos they read:</p>
-<pre tabindex="0"><code class="language-text">84% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 75%; the highest is mobile-rn, at 100%.
+<pre tabindex="0"><code class="language-text">82% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 71%; the highest is mobile-rn, at 100%.
+framer-motion is the largest third-party library, at 3% of the component instances counted: 2 used directly and 1 inside the team's own components.
 All 5 repos use the design system.
 2 apps are one or more major versions behind: web-angular uses @failte/ds-angular 2.0.3, 2 majors behind 4.0.0; web-react uses @failte/ds-react 4.2.0, 1 major behind 5.1.0.
-3 catalog components are never used: Banner, Tabs and Tooltip.
-Button and Card reach the most repos: all 5. Heading and TextField are in the fewest: 1 repo.
+2 catalog components are never used: Banner and Tabs.
+Button and Card reach the most repos: all 5. Chip, DatePicker, Field, Heading, Link, TextField and Tooltip are in the fewest: 1 repo.
 2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
 25% of the style values counted use design tokens, across 5 repos. The lowest is shadow, at 0%; the highest is color, at 44%.
 The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token color.text.muted has the same value.
 2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
+1 instance in web-angular was matched to its component only by Angular's naming convention, so the match may be wrong. Design system components listed in the catalog are matched by their selectors instead.
 3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
 </code></pre>
 <div class="table" tabindex="0">
@@ -327,6 +341,14 @@ The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token 
 <tr>
 <td>The share of instances from the design system, and the repos with the lowest and highest</td>
 <td>Something was counted. A repo report gives its entries' lowest and highest instead.</td>
+</tr>
+<tr>
+<td>The largest third-party library, with its share and its uses directly, inside design system components and inside the team's own</td>
+<td>Any third-party component with a known package was counted. See <a href="third-party.html">See each third-party library's share</a>.</td>
+</tr>
+<tr>
+<td>The team with the lowest component share, and the one with the highest</td>
+<td>Two or more teams were counted, from a teams file, CODEOWNERS or Backstage. See <a href="teams.html">See adoption by team</a>.</td>
 </tr>
 <tr>
 <td>How many repos use the design system, and any that don't</td>
@@ -357,8 +379,8 @@ The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token 
 <td>Any value is hardcoded.</td>
 </tr>
 <tr>
-<td>Failed repos, unresolved instances, and files with syntax errors or markup problems</td>
-<td>Any of them happened: they make the numbers less certain.</td>
+<td>Failed repos, unresolved instances, instances matched only by Angular's naming convention, and files with syntax errors or markup problems</td>
+<td>Any of them happened: they make the numbers less certain. See <a href="angular.html#the-naming-convention-is-a-guess">The naming convention is a guess</a>.</td>
 </tr>
 </tbody>
 </table>
@@ -423,6 +445,11 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <td><code>&lt;repo&gt;: token coverage wasn't measured. &lt;reason&gt;</code></td>
 <td>The config has no <code>tokens</code> key, or its tokens files couldn't be read.</td>
 <td>Add the <code>tokens</code> key. See <a href="tokens.html">Measure token coverage</a>.</td>
+</tr>
+<tr>
+<td><code>These results are from a scan before owners were added.</code></td>
+<td>The results were written by a scanner older than results <code>1.6</code>.</td>
+<td>Scan again. See <a href="teams.html">See adoption by team</a>.</td>
 </tr>
 <tr>
 <td><code>The repo had uncommitted changes when it was scanned, so linked files may not match what was counted.</code></td>
@@ -638,7 +665,7 @@ hydrometer report scan-results --brand samples/brand/failte-brand.json
 <li><strong>Read the key findings.</strong> They're what the client reads first, so check each one is right and that its link lands on the section it comes from.</li>
 <li><strong>Read the notes.</strong> Each one is a number the report couldn't give, and what to do about it.</li>
 <li><strong>Check the summary's failed repos.</strong> They're in no number. Fix them and scan again; the report of the new scan is a new file.</li>
-<li><strong>Check unresolved instances and files with syntax errors.</strong> They're what the scan was least sure about. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
+<li><strong>Check unresolved and guessed instances, and files with syntax errors.</strong> They're what the scan was least sure about. Many guessed Angular instances usually mean the catalog has no Angular names for the entry. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
 <li><strong>Open a few instance links.</strong> They should land on the component on the scanned commit. If they land on the wrong file, the folder may have moved in the repo since the scan.</li>
 <li><strong>Look at it in both themes.</strong> Switch your system between Light and Dark: the report follows. With a brand file, check your logo reads in both.</li>
 <li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it. Printing opens every collapsed section first, and always uses the Light theme.</li>
@@ -681,7 +708,7 @@ Changing the config or the code needs a new scan, which gets its own reports. <c
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

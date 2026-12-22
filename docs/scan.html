@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -111,12 +113,12 @@
 </code></pre>
 <pre tabindex="0"><code class="language-text">Scanning 1 repo into scan-results.
 
-samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-components 62), component share 85.1%
-  react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.0%
+samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
+  react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%
   react-native: 12 instances (11 ds, 1 local), component share 100.0%
   vue: 17 instances (13 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 87.5%
   vue: tags are written both ways (12 PascalCase, 2 kebab-case).
-  angular: 13 instances (10 ds, 2 local, 1 third-party, 1 recovered; 1 file with syntax errors), component share 84.6%
+  angular: 21 instances (16 ds, 2 local, 3 third-party, 1 recovered, 1 guessed; 1 file with syntax errors), component share 81.0%
   web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
   @failte/ds-native 3.0.0 in apps/mobile-rn: up to date.
   @failte/ds-angular 2.0.3 in apps/web-angular: 2 majors behind 4.0.0.
@@ -132,8 +134,10 @@ samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-c
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
 
 Repos adopting the design system: 1 of 1.
-Most reached: Alert 1, Badge 1, Button 1, Card 1, Heading 1; see summary.json.
-Unused components: Banner, Tabs, Tooltip; see summary.json.
+Most reached: Alert 1, Badge 1, Button 1, Card 1, Chip 1; see summary.json.
+Unused components: Banner, Tabs; see summary.json.
+Unused on some platforms: failte-tooltip on web-components; see summary.json.
+Third-party components used directly, by library: @angular/material 2, framer-motion 2, ngx-spinner 1, react-select 1, styled-components 1, and 1 more; see summary.json.
 
 Scanned 1 repo. Results are in scan-results.
 </code></pre>
@@ -178,6 +182,10 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <td>Where results go, one folder per repo. Defaults to <code>scan-results</code> in the current folder. Created if it doesn't exist.</td>
 </tr>
 <tr>
+<td><code>--teams &lt;file&gt;</code></td>
+<td>A teams file for every repo, mapping repos, folders and CODEOWNERS owners to teams. See <a href="teams.html#the-teams-file">See adoption by team</a>.</td>
+</tr>
+<tr>
 <td><code>--strict</code></td>
 <td>Fail a repo whose config has unknown keys, instead of warning. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
 </tr>
@@ -212,7 +220,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </tr>
 <tr>
 <td><code>1</code></td>
-<td>Nothing was scanned: an argument or option was wrong, or the <code>--config</code> file can't be used. The reason is printed to stderr.</td>
+<td>Nothing was scanned: an argument or option was wrong, or the <code>--config</code> or <code>--teams</code> file can't be used. The reason is printed to stderr.</td>
 </tr>
 <tr>
 <td><code>130</code></td>
@@ -451,7 +459,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <h3 id="snapshotjson"><code>snapshot.json</code></h3>
 <p>What one scan found in one repo. Each scan writes a new one, so keep the snapshots of several scans, such as a nightly one, to see a repo change over time. From the quick start, shortened:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;schemaVersion&quot;: &quot;1.3&quot;,
+  &quot;schemaVersion&quot;: &quot;1.6&quot;,
   &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
   &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
   &quot;name&quot;: &quot;samples&quot;,
@@ -485,17 +493,40 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
       &quot;vue&quot;: { &quot;share&quot;: 0.857, &quot;designSystem&quot;: 12, &quot;counted&quot;: 14 },
       &quot;angular&quot;: { &quot;share&quot;: 0.846, &quot;designSystem&quot;: 11, &quot;counted&quot;: 13 },
       &quot;web-components&quot;: { &quot;share&quot;: 0.929, &quot;designSystem&quot;: 13, &quot;counted&quot;: 14 }
-    }
+    },
+    &quot;includesBuiltOnThirdParty&quot;: true
+  },
+  &quot;breakdown&quot;: {
+    &quot;repo&quot;: {
+      &quot;counted&quot;: 98,
+      &quot;lines&quot;: {
+        &quot;designSystem&quot;: { &quot;count&quot;: 72, &quot;share&quot;: 0.735 },
+        &quot;designSystemOnThirdParty&quot;: { &quot;count&quot;: 1, &quot;share&quot;: 0.01, &quot;libraries&quot;: [{ &quot;package&quot;: &quot;react-datepicker&quot;, &quot;count&quot;: 1, &quot;share&quot;: 0.01 }] },
+        &quot;thirdParty&quot;: { &quot;count&quot;: 8, &quot;share&quot;: 0.082, &quot;libraries&quot;: [{ &quot;package&quot;: &quot;@angular/material&quot;, &quot;count&quot;: 2, &quot;share&quot;: 0.02 }, ...] },
+        &quot;local&quot;: { &quot;count&quot;: 8, &quot;share&quot;: 0.082 },
+        &quot;localOnThirdParty&quot;: { &quot;count&quot;: 1, &quot;share&quot;: 0.01, &quot;libraries&quot;: [{ &quot;package&quot;: &quot;framer-motion&quot;, &quot;count&quot;: 1, &quot;share&quot;: 0.01 }] },
+        &quot;localOnDesignSystem&quot;: { &quot;count&quot;: 8, &quot;share&quot;: 0.082 }
+      },
+      &quot;undecided&quot;: { &quot;instances&quot;: 0, &quot;components&quot;: [] }
+    },
+    &quot;entries&quot;: { &quot;react&quot;: {...}, ... }
+  },
+  &quot;byOwner&quot;: {
+    &quot;coverage&quot;: { &quot;codeowners&quot;: { &quot;files&quot;: 46, &quot;share&quot;: 0.73 }, &quot;app&quot;: { &quot;files&quot;: 17, &quot;share&quot;: 0.27 } },
+    &quot;owners&quot;: [
+      { &quot;owner&quot;: &quot;@failte/web&quot;, &quot;kind&quot;: &quot;team&quot;, &quot;sources&quot;: [&quot;codeowners&quot;], &quot;files&quot;: 25, &quot;componentShare&quot;: { &quot;share&quot;: 0.737, &quot;designSystem&quot;: 28, &quot;counted&quot;: 38 }, &quot;breakdown&quot;: {...} },
+      ...
+    ]
   },
   &quot;byCase&quot;: {
     &quot;vue&quot;: { &quot;pascal&quot;: 10, &quot;kebab&quot;: 2 }
   },
   &quot;notCounted&quot;: {
-    &quot;react&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
-    &quot;react-native&quot;: { &quot;syntaxErrorFiles&quot;: 0, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
-    &quot;vue&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
-    &quot;angular&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;unreadableFiles&quot;: 0 },
-    &quot;web-components&quot;: { &quot;syntaxErrorFiles&quot;: 3, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 }
+    &quot;react&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;guessedInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
+    &quot;react-native&quot;: { &quot;syntaxErrorFiles&quot;: 0, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;guessedInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
+    &quot;vue&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;guessedInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
+    &quot;angular&quot;: { &quot;syntaxErrorFiles&quot;: 1, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 1, &quot;guessedInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 },
+    &quot;web-components&quot;: { &quot;syntaxErrorFiles&quot;: 3, &quot;markupProblemFiles&quot;: 0, &quot;recoveredInstances&quot;: 0, &quot;guessedInstances&quot;: 0, &quot;unreadableFiles&quot;: 0 }
   },
   &quot;versions&quot;: [
     { &quot;package&quot;: &quot;@failte/ds-native&quot;, &quot;app&quot;: &quot;apps/mobile-rn&quot;, &quot;installed&quot;: &quot;3.0.0&quot;, &quot;from&quot;: &quot;apps/mobile-rn/package-lock.json&quot;, &quot;latest&quot;: &quot;3.0.0&quot;, &quot;majorsBehind&quot;: 0, &quot;minorsBehind&quot;: 0 },
@@ -528,7 +559,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <tbody>
 <tr>
 <td><code>schemaVersion</code></td>
-<td>The format's version, <code>1.3</code>. A new field raises the minor: <code>1.1</code> added <code>pathInRepo</code>, <code>1.2</code> added <code>tokenCoverage</code>, and <code>1.3</code> <code>suggestion.import</code> in <code>values.jsonl</code>. A change that can break a reader raises the major. See <a href="#the-schemas">The schemas</a>.</td>
+<td>The format's version, <code>1.6</code>. A new field raises the minor: <code>1.1</code> added <code>pathInRepo</code>, <code>1.2</code> added <code>tokenCoverage</code>, <code>1.3</code> <code>suggestion.import</code> in <code>values.jsonl</code>, <code>1.4</code> <code>guessedInstances</code>, <code>1.5</code> <code>breakdown</code>, <code>componentShare.includesBuiltOnThirdParty</code>, and <code>package</code> and <code>builtOn</code> in <code>instances.jsonl</code>, and <code>1.6</code> <code>byOwner</code>, and <code>owner</code> and <code>ownerSource</code> in <code>instances.jsonl</code>. A change that can break a reader raises the major. See <a href="#the-schemas">The schemas</a>.</td>
 </tr>
 <tr>
 <td><code>scannedAt</code></td>
@@ -588,7 +619,15 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </tr>
 <tr>
 <td><code>componentShare</code></td>
-<td>The repo's <a href="#component-share">component share</a> in <code>repo</code>, and each counting entry's in <code>entries</code>, keyed by entry name, in config order. Each has <code>share</code>, rounded to 3 decimals, and the <code>designSystem</code> and <code>counted</code> instances it's made from. <code>share</code> is <code>null</code> when nothing was counted. Not there when the repo failed.</td>
+<td>The repo's <a href="#component-share">component share</a> in <code>repo</code>, and each counting entry's in <code>entries</code>, keyed by entry name, in config order. Each has <code>share</code>, rounded to 3 decimals, and the <code>designSystem</code> and <code>counted</code> instances it's made from. <code>share</code> is <code>null</code> when nothing was counted. <code>includesBuiltOnThirdParty</code> says whether design system instances built on a third-party library count, as set by <a href="config.html#metrics"><code>metrics.componentShare.includeBuiltOnThirdParty</code></a>; added in <code>1.5</code>. Not there when the repo failed.</td>
+</tr>
+<tr>
+<td><code>breakdown</code></td>
+<td>Every counted instance on one of six lines, for the repo in <code>repo</code> and each counting entry in <code>entries</code>: <code>counted</code>, then <code>lines</code> with each line's <code>count</code> and <code>share</code>, and for the three lines built on or from third-party code, its <code>libraries</code>, each with <code>package</code>, <code>count</code> and <code>share</code>. <code>undecided</code> gives the design system instances whose component the catalog doesn't mark as built on a library or not, and those <code>components</code>. Added in <code>1.5</code>. See <a href="third-party.html#the-six-lines">The six lines</a>. Not there when the repo failed.</td>
+</tr>
+<tr>
+<td><code>byOwner</code></td>
+<td>Who owns the code (US-32): <code>coverage</code>, each owner source's <code>files</code> and <code>share</code> of the scan's files, and <code>owners</code>, each with its <code>owner</code>, <code>kind</code> (<code>team</code>, <code>shared</code>, <code>people</code>, <code>app</code> or <code>repo</code>), <code>sources</code>, <code>files</code>, <code>componentShare</code> and <code>breakdown</code>. The owners' instances add up to the repo's. Added in <code>1.6</code>. See <a href="teams.html#where-the-numbers-are">See adoption by team</a>. Not there when the repo failed.</td>
 </tr>
 <tr>
 <td><code>byCase</code></td>
@@ -596,7 +635,7 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </tr>
 <tr>
 <td><code>notCounted</code></td>
-<td>What each counting entry read with less certainty or couldn't read, keyed by entry name, in config order, zeros included. <code>syntaxErrorFiles</code>: files with <a href="parsing.html#files-with-syntax-errors">syntax errors</a> the framework itself rejects, which were still read. <code>markupProblemFiles</code>: files with markup the framework accepts but that is likely not what was meant, such as an element without its end tag, which were still read; see <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>. <code>recoveredInstances</code>: the entry's instances from both kinds of file, marked <code>&quot;recovered&quot;: true</code>. <code>unreadableFiles</code>: files that <a href="parsing.html#files-that-cant-be-read">couldn't be read</a>, and were skipped. A file read by two entries counts for both: in the samples, <code>web-components</code> covers every app and reads the React, Vue and Angular files with errors for tags. Its unresolved instances are in <code>instances</code>. Empty when the repo failed.</td>
+<td>What each counting entry read with less certainty or couldn't read, keyed by entry name, in config order, zeros included. <code>syntaxErrorFiles</code>: files with <a href="parsing.html#files-with-syntax-errors">syntax errors</a> the framework itself rejects, which were still read. <code>markupProblemFiles</code>: files with markup the framework accepts but that is likely not what was meant, such as an element without its end tag, which were still read; see <a href="parsing.html#real-errors-and-newer-syntax">Real errors, and newer syntax</a>. <code>recoveredInstances</code>: the entry's instances from both kinds of file, marked <code>&quot;recovered&quot;: true</code>. <code>guessedInstances</code>: the entry's instances matched only by a naming convention, marked <code>&quot;guessed&quot;: true</code>, added in <code>1.4</code>; see <a href="angular.html#the-naming-convention-is-a-guess">The naming convention is a guess</a>. <code>unreadableFiles</code>: files that <a href="parsing.html#files-that-cant-be-read">couldn't be read</a>, and were skipped. A file read by two entries counts for both: in the samples, <code>web-components</code> covers every app and reads the React, Vue and Angular files with errors for tags. Its unresolved instances are in <code>instances</code>. Empty when the repo failed.</td>
 </tr>
 <tr>
 <td><code>versions</code></td>
@@ -704,16 +743,17 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </code></pre>
 <ul>
 <li><strong>Design system instances</strong> have <code>source</code> <code>ds</code>. <strong>Uses of wrappers</strong> are <code>local</code> instances with <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>.</li>
+<li><strong>Design system components built on a third-party library count, unless you leave them out.</strong> A <code>DatePicker</code> that renders <code>react-datepicker</code> is a design system instance with <code>builtOn</code>. Set <a href="config.html#metrics"><code>metrics.componentShare.includeBuiltOnThirdParty</code></a> to <code>false</code> to leave them out of the design system's part; they still count among the counted instances. See <a href="third-party.html">See each third-party library's share</a>.</li>
 <li><strong>Counted instances</strong> are every instance except <code>unresolved</code> ones, whose component isn't known. Third-party instances count, and so do <code>recovered</code> ones.</li>
 <li><strong>A wrapper's own root counts too.</strong> The <code>&lt;Button&gt;</code> inside <code>PrimaryButton</code> is a <code>ds</code> instance, so one use of <code>PrimaryButton</code> adds two design system instances.</li>
 <li><strong>Per entry and per repo.</strong> Each counting entry gets its own share, and the repo's share is over all its instances. An instance counts for the entry that counted it: a web component tag in a React file counts for the web components entry.</li>
 </ul>
-<p>In the samples, the React entry counts 32 instances besides its 1 unresolved one, and 24 of them are design system instances or uses of wrappers, so its share is 24 / 32 = 0.75, shown as 75.0%.</p>
+<p>In the samples, the React entry counts 35 instances besides its 1 unresolved one, and 25 of them are design system instances or uses of wrappers, so its share is 25 / 35 = 0.714, shown as 71.4%.</p>
 <p><strong>To combine repos, add the counts, not the shares.</strong> Two repos with 1 of 2 and 90 of 100 have 91 of 102 together, 0.892, not the average of 0.5 and 0.9.</p>
 <h3 id="summaryjson"><code>summary.json</code></h3>
-<p>Repos adopting, version drift, reach, unused components and prop usage, across the repos of the scan. It starts with the same <code>schemaVersion</code>, <code>scannedAt</code> and <code>scannerVersion</code> as each <a href="#snapshotjson"><code>snapshot.json</code></a>. This is a scan of the five sample repos built by <code>samples/scripts/build-repos.mjs</code> (see One repo per app), shortened:</p>
+<p>Repos adopting, version drift, reach, unused components, prop usage and each third-party library's share, across the repos of the scan. It starts with the same <code>schemaVersion</code>, <code>scannedAt</code> and <code>scannerVersion</code> as each <a href="#snapshotjson"><code>snapshot.json</code></a>. This is a scan of the five sample repos built by <code>samples/scripts/build-repos.mjs</code> (see One repo per app), shortened:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;schemaVersion&quot;: &quot;1.3&quot;,
+  &quot;schemaVersion&quot;: &quot;1.6&quot;,
   &quot;scannedAt&quot;: &quot;2026-12-15T21:34:54.571Z&quot;,
   &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
   &quot;repos&quot;: {
@@ -799,7 +839,29 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
         { &quot;name&quot;: &quot;size&quot;, &quot;platforms&quot;: [&quot;react&quot;] }
       ]
     }
-  ]
+  ],
+  &quot;breakdown&quot;: {
+    &quot;counted&quot;: 94,
+    &quot;lines&quot;: {
+      &quot;designSystem&quot;: { &quot;count&quot;: 68, &quot;share&quot;: 0.723 },
+      &quot;designSystemOnThirdParty&quot;: { &quot;count&quot;: 1, &quot;share&quot;: 0.011, &quot;libraries&quot;: [{ &quot;package&quot;: &quot;react-datepicker&quot;, &quot;count&quot;: 1, &quot;share&quot;: 0.011 }] },
+      &quot;thirdParty&quot;: {
+        &quot;count&quot;: 8,
+        &quot;share&quot;: 0.085,
+        &quot;libraries&quot;: [
+          { &quot;package&quot;: &quot;@angular/material&quot;, &quot;count&quot;: 2, &quot;share&quot;: 0.021 },
+          { &quot;package&quot;: &quot;framer-motion&quot;, &quot;count&quot;: 2, &quot;share&quot;: 0.021 },
+          ...
+          { &quot;package&quot;: null, &quot;count&quot;: 1, &quot;share&quot;: 0.011 }
+        ]
+      },
+      &quot;local&quot;: { &quot;count&quot;: 8, &quot;share&quot;: 0.085 },
+      &quot;localOnThirdParty&quot;: { &quot;count&quot;: 1, &quot;share&quot;: 0.011, &quot;libraries&quot;: [{ &quot;package&quot;: &quot;framer-motion&quot;, &quot;count&quot;: 1, &quot;share&quot;: 0.011 }] },
+      &quot;localOnDesignSystem&quot;: { &quot;count&quot;: 8, &quot;share&quot;: 0.085 }
+    },
+    &quot;undecided&quot;: { &quot;instances&quot;: 0, &quot;components&quot;: [] },
+    &quot;builtOnThirdPartyLeftOut&quot;: []
+  }
 }
 </code></pre>
 <div class="table" tabindex="0">
@@ -908,6 +970,14 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <td>Token coverage across the repos: how many were <code>measured</code> and <code>notMeasured</code>, and in <code>coverage</code> the counts of each category summed across the measured repos, with their coverage. See <a href="tokens.html#the-results">Measure token coverage</a>. Added in <code>1.2</code>.</td>
 </tr>
 <tr>
+<td><code>breakdown</code></td>
+<td>Every counted instance across the repos on one of <a href="third-party.html#the-six-lines">six lines</a>, as <code>breakdown.repo</code> in each <a href="#snapshotjson"><code>snapshot.json</code></a>, with the counts summed: <code>undecided.components</code> lists each component once, and <code>builtOnThirdPartyLeftOut</code> names the repos whose component share leaves out design system instances built on a third-party library. Added in <code>1.5</code>. See <a href="third-party.html">See each third-party library's share</a>.</td>
+</tr>
+<tr>
+<td><code>byOwner</code></td>
+<td>Each owner across the repos, as <code>byOwner</code> in each <a href="#snapshotjson"><code>snapshot.json</code></a>, with <code>repos</code> added: a team, shared owner or people in several repos is one line with its numbers summed, and an app folder or repo keeps its own repo. <code>coverage</code> sums each source's files across the repos. Added in <code>1.6</code>. See <a href="teams.html#where-the-numbers-are">See adoption by team</a>.</td>
+</tr>
+<tr>
 <td><code>unused.byPlatform</code></td>
 <td>Each catalog name no scanned repo uses on its platform, with its <code>platform</code>, <code>component</code> and <code>canonical</code>, sorted by canonical name, then platform. It includes the names of every unused component, and also catches a component used on one platform but not another, such as <code>FailteModal</code> unused on <code>vue</code> while React's <code>Modal</code> is used.</td>
 </tr>
@@ -956,8 +1026,8 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 <pre tabindex="0"><code class="language-json">{&quot;file&quot;:&quot;apps/web-react/src/components/PrimaryButton.tsx&quot;,&quot;entries&quot;:[&quot;react&quot;,&quot;web-components&quot;]}
 </code></pre>
 <h3 id="instancesjsonl"><code>instances.jsonl</code></h3>
-<p>One line per component instance, sorted by file, line and column. Each line is an <a href="contract.html#instance">instance</a> with the <code>repo</code> and <code>commit</code> added, so lines from several repos can be combined into one file:</p>
-<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;],&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;0660ebe35dd718a5e241127931522335a19270c3&quot;}
+<p>One line per component instance, sorted by file, line and column. Each line is an <a href="contract.html#instance">instance</a>, with its file's <code>owner</code> and <code>ownerSource</code> (<a href="teams.html">See adoption by team</a>) and the <code>repo</code> and <code>commit</code> added, so lines from several repos can be combined into one file:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;],&quot;owner&quot;:&quot;@failte/web&quot;,&quot;ownerSource&quot;:&quot;codeowners&quot;,&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;0660ebe35dd718a5e241127931522335a19270c3&quot;}
 </code></pre>
 <p>Empty when the repo failed, or when no entry's platform is counted yet. See <a href="react.html">Count React components</a> for what each field means for React.</p>
 <h3 id="diagnosticsjsonl"><code>diagnostics.jsonl</code></h3>
@@ -1133,27 +1203,30 @@ Git URLs start with https://, ssh:// or user@host: (such as git@github.com:).
 </code></pre>
 <p>Its fields are in <a href="tokens.html#the-results">The results</a>.</p>
 <h3 id="the-terminal">The terminal</h3>
-<p>The repo's line gives its files, the files each entry covers and the repo's <a href="#component-share">component share</a>, as in <code>samples: 62 files, 1 ignored (react 24, ...), component share 85.1%</code>. Under it:</p>
+<p>The repo's line gives its files, the files each entry covers and the repo's <a href="#component-share">component share</a>, as in <code>samples: 63 files, 1 ignored (react 25, ...), component share 82.7% (includes 1 use built on third-party)</code>. When design system components built on a third-party library were used, the share says whether it includes them or leaves them out, as set by <a href="config.html#metrics"><code>metrics.componentShare.includeBuiltOnThirdParty</code></a>. Under it:</p>
 <ul>
-<li><strong>Each counting entry's instances by source and its component share,</strong> as in <code>react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.0%</code>. The same numbers are in <code>instances</code> in <code>snapshot.json</code>. When the entry has recovered instances, files with syntax errors or files with markup problems, they're added after the sources; see <code>notCounted</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>.</li>
+<li><strong>Each counting entry's instances by source and its component share,</strong> as in <code>react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%</code>. The same numbers are in <code>instances</code> in <code>snapshot.json</code>. When the entry has recovered instances, guessed instances, files with syntax errors or files with markup problems, they're added after the sources, as in <code>1 recovered, 1 guessed; 1 file with syntax errors</code>; see <code>notCounted</code> in <a href="#snapshotjson"><code>snapshot.json</code></a>.</li>
 <li><strong>One line per app and design system package,</strong> giving its version and drift, as in <code>@failte/ds-react 4.2.0 in apps/web-react: 1 major behind 5.1.0.</code>, <code>@failte/ds-vue 2.1.0 in apps/web-vue: 3 minors behind 2.4.0.</code> or <code>@failte/ds-wc 1.3.0 in apps/web-react: up to date.</code> A package without a latest version says <code>no latest version to compare with.</code>, and one that isn't a version says <code>drift not measured.</code> The same numbers are in <code>versions</code> in <code>snapshot.json</code>.</li>
 <li><strong>A line for an entry whose tags are written both ways,</strong> as in <code>vue: tags are written both ways (12 PascalCase, 2 kebab-case).</code> The same numbers are in <code>byCase</code> in <code>snapshot.json</code>.</li>
 <li><strong>One line for Vue component tags that aren't imported or registered,</strong> naming them: <code>3 Vue component tags aren't imported or registered (RouterLink, RouterView, FailteTooltip); see diagnostics.jsonl.</code></li>
 <li><strong>One line for Angular tags that don't match a component,</strong> naming them: <code>2 Angular tags don't match a component (x-chart, sl-dialog); see diagnostics.jsonl.</code></li>
 <li><strong>One line for web component tags that start with the design system's prefix but aren't in its manifest,</strong> naming them: <code>1 web component tag starts with the design system's prefix but isn't in its manifest (failte-buton); see diagnostics.jsonl.</code></li>
+<li><strong>One line for design system components the catalog doesn't mark as built on a third-party library or not,</strong> with their uses: <code>9 design system components aren't marked as built on a third-party library or not, so their 21 uses can't be told apart; run hydrometer init --catalog-only to mark them.</code> Only when the repo has a catalog. See <a href="third-party.html#mark-what-a-component-is-built-on">See each third-party library's share</a>.</li>
 <li><strong>One line for all the files with syntax errors,</strong> however many there are, each counted once even when several entries read it: <code>3 files have syntax errors; see diagnostics.jsonl.</code> When a quarter or more of the files read have errors, a second line adds <code>The repo may use syntax the parser doesn't support, such as Flow.</code></li>
 <li><strong>One line for all the files with markup problems:</strong> <code>1 file has markup problems that may be misread; see diagnostics.jsonl.</code></li>
 <li><strong>One line for files that couldn't be read:</strong> <code>2 files couldn't be read; see diagnostics.jsonl.</code></li>
+<li><strong>One line for owners,</strong> with each source's share of the files, as whole percentages: <code>Owners: CODEOWNERS 73%, apps 27%</code>. Only when a teams file, CODEOWNERS or Backstage names an owner for some of the files. See <a href="teams.html">See adoption by team</a>.</li>
 <li><strong>One line for token coverage,</strong> with the repo's coverage, each category's, and its hardcoded and unresolved values: <code>Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.</code> When it wasn't measured and the repo has stylesheets, it says why: <code>Token coverage wasn't measured: The config has no &quot;tokens&quot; key naming the design tokens files. See the tokens guide.</code> See <a href="tokens.html">Measure token coverage</a>.</li>
 <li><strong>Every other warning,</strong> one per line. Warnings about a <code>--config</code> file are printed once, before the first repo.</li>
 </ul>
 <p>Warnings about one file are only in <code>diagnostics.jsonl</code>, so a repo with many of them doesn't flood the terminal. None of them change the exit code.</p>
-<p>After every repo, two lines sum up the scan, from <a href="#summaryjson"><code>summary.json</code></a>:</p>
+<p>After every repo, a few lines sum up the scan, from <a href="#summaryjson"><code>summary.json</code></a>:</p>
 <ul>
 <li><strong>Repos adopting:</strong> <code>Repos adopting the design system: 5 of 5.</code> Failed repos aren't counted, and the line says how many there were: <code>4 of 4. 1 failed repo isn't counted.</code></li>
 <li><strong>The five components used by the most repos:</strong> <code>Most reached: Button 5, Card 5, Badge 4, Alert 2, Modal 2; see summary.json.</code> Left out when no repo uses a design system component.</li>
-<li><strong>The components no repo uses:</strong> <code>Unused components: Banner, Tabs, Tooltip; see summary.json.</code> Left out when every component is used.</li>
+<li><strong>The components no repo uses:</strong> <code>Unused components: Banner, Tabs; see summary.json.</code> Left out when every component is used.</li>
 <li><strong>The names unused on a platform, for components used elsewhere:</strong> <code>Unused on some platforms: FailteModal on vue; see summary.json.</code> Left out when there are none.</li>
+<li><strong>The third-party components used directly, by library,</strong> most used first, the top five and then how many more: <code>Third-party components used directly, by library: @angular/material 2, framer-motion 2, ngx-spinner 1, react-select 1, styled-components 1, and 1 more; see summary.json.</code> A component whose package isn't known, such as a web component tag, is <code>unknown package</code>. Left out when no third-party component was used directly. See <a href="third-party.html">See each third-party library's share</a>.</li>
 </ul>
 <p>Prop usage isn't printed: see <a href="#prop-usage">Prop usage</a> in <code>summary.json</code>.</p>
 <h2 id="review-the-results">Review the results</h2>
@@ -1252,7 +1325,7 @@ The definitions file is missing, can't be read, or is older than the design syst
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

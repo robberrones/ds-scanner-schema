@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -101,8 +103,8 @@
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-components 62), component share 85.1%
-  react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.0%
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
+  react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%
   react-native: 12 instances (11 ds, 1 local), component share 100.0%
   vue: 17 instances (13 ds, 3 local, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 87.5%
   vue: tags are written both ways (12 PascalCase, 2 kebab-case).
@@ -417,7 +419,7 @@ export default class UserBadge extends Vue {}
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

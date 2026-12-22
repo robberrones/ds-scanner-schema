@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -76,6 +78,7 @@
 <li><a href="#before-you-start">Before you start</a></li>
 <li><a href="#quick-start">Quick start</a></li>
 <li><a href="#choose-the-design-system-packages">Choose the design system packages</a></li>
+<li><a href="#choose-the-directives-to-count">Choose the directives to count</a></li>
 <li><a href="#options">Options</a></li>
 <li><a href="#what-init-detects">What init detects</a></li>
 <li><a href="#the-config-file-it-writes">The config file it writes</a></li>
@@ -124,6 +127,16 @@ Which are your design system packages? Numbers or names, separated by commas [1,
 <p>Press Enter to accept the suggestion, or type your own choice (see <a href="#choose-the-design-system-packages">Choose the design system packages</a>).</p>
 </li>
 <li>
+<p>If an Angular design system package exports directives, <code>init</code> lists them with how many times the repo uses each, and asks which count as design system components:</p>
+<pre tabindex="0"><code class="language-text">Directives in @failte/ds-angular:
+  1. [ftngTooltip]  1 use  (FtngTooltipDirective)
+  2. [ftngTrack]    1 use  (FtngTrackDirective)
+
+Which directives should count as design system components? Numbers or names, separated by commas [none]: 1
+</code></pre>
+<p>The tooltip is part of the design system's UI and the tracker isn't, so this counts the first. See <a href="#choose-the-directives-to-count">Choose the directives to count</a>.</p>
+</li>
+<li>
 <p><code>init</code> writes <code>ds-scanner.config.json</code>, drafts <code>ds-components.json</code> and prints what it found. On <code>samples/</code>, with its hand-written config and catalog removed:</p>
 <pre tabindex="0"><code class="language-text">Detected 5 platforms:
   React           @failte/ds-react    in apps/web-react, apps/web-tailwind
@@ -134,11 +147,13 @@ Which are your design system packages? Numbers or names, separated by commas [1,
 
 Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage. Code that imports them from @failte/tokens uses them too.
 
-Drafted ds-components.json with 10 components.
-Wrote ds-definitions.json with the definitions of 24 components.
+Drafted ds-components.json with 14 components, 1 of them a directive.
+Read what 14 components are built on from their source: 1 on a third-party library.
+Wrote ds-definitions.json with the definitions of 30 components.
 
 Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
 </code></pre>
+<p>The samples' design system packages are in the repo, so <code>init</code> read what each component is built on from its source: <code>DatePicker</code> renders <code>react-datepicker</code>. See <a href="#mark-what-components-are-built-on">Mark what components are built on</a>.</p>
 <p><code>ds-definitions.json</code> holds each component's props, defaults and deprecations. It's generated, so there's nothing to review in it; see <a href="definitions.html">Read design system definitions</a>.</p>
 </li>
 <li>
@@ -202,6 +217,66 @@ hydrometer init --ds @failte/ds-react --ds @failte/ds-wc
 <pre tabindex="0"><code class="language-text">Name yours with --ds &lt;package...&gt;, for example:
   hydrometer init --ds @failte/ds-wc @failte/ds-angular @failte/ds-native @failte/ds-react @failte/ds-vue
 </code></pre>
+<h2 id="choose-the-directives-to-count">Choose the directives to count</h2>
+<p>An Angular directive, such as <code>[ftngTooltip]</code>, adds behavior to an element rather than drawing one, so whether it counts toward design system share is the team's choice. When the design system packages export directives, <code>init</code> scans the repo for their uses, lists them most used first, and asks:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>You type</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing (just Enter)</td>
+<td>None are counted.</td>
+</tr>
+<tr>
+<td><code>1</code> or <code>1,2</code></td>
+<td>Those directives from the list are counted.</td>
+</tr>
+<tr>
+<td><code>[ftngTooltip]</code> or <code>FtngTooltipDirective</code></td>
+<td>That directive is counted, by its selector or class name.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The ones chosen go in the catalog's <code>components</code>, and are counted by every scan. The others go in its <code>ignored</code> list, so <code>init</code> doesn't ask about them again. An answer with something not in the list is asked again.</p>
+<p><strong>Without a terminal,</strong> <code>init</code> counts and ignores none, and lists them under <strong>Check:</strong>. <strong>With a catalog already there,</strong> <code>init</code> keeps it, and lists the directives it doesn't decide. In both cases, run <code>init --catalog-only</code> in a terminal to choose: it asks about the undecided directives only, and adds them to the catalog.</p>
+<p>How chosen directives are written, and how to change a decision, is in <a href="catalog.html#directives">Directives</a>. How they're counted is in <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>.</p>
+<h2 id="mark-what-components-are-built-on">Mark what components are built on</h2>
+<p>A design system component can be built on a third-party library, such as a <code>DatePicker</code> that renders <code>react-datepicker</code>. Scans count its uses apart, so you can see each library's share; see <a href="third-party.html">See each third-party library's share</a>. <code>init</code> marks each component it drafts in the catalog's <code>builtOn</code>:</p>
+<ul>
+<li>
+<p><strong>Packages in the repo</strong> are read from their source: <code>Read what 14 components are built on from their source: 1 on a third-party library.</code></p>
+</li>
+<li>
+<p><strong>Packages installed from a registry,</strong> and components found only in type declarations, can't be read. In a terminal, <code>init</code> lists them and asks which are built on each library the package depends on, then on any other:</p>
+<pre tabindex="0"><code class="language-text">Can't tell what these components in @failte/kit are built on, because it is installed from a registry, so only its built files are there:
+  1. KitButton
+  2. KitCard
+Which are built on @mui/material? Numbers, names or &quot;all&quot; [none]: 1
+Built on another library? A package name, then numbers, names or &quot;all&quot;, such as &quot;@mui/material 2 4&quot; [none]:
+</code></pre>
+<p>The components you don't name are built on none, so <code>init</code> doesn't ask again.</p>
+</li>
+<li>
+<p><strong>Without a terminal,</strong> <code>init</code> lists them under <strong>Check:</strong>, with how to mark them:</p>
+<pre tabindex="0"><code class="language-text">  - Can't tell whether these 2 components in @failte/kit are built on a third-party library, because it is installed from a registry, so only its built files are there: KitButton, KitCard. Run init --catalog-only in a terminal to mark them, or add &quot;builtOn&quot; to each in ds-components.json, such as &quot;builtOn&quot;: { &quot;react&quot;: &quot;@mui/material&quot; }, or null for none.
+</code></pre>
+</li>
+</ul>
+<p><strong>With a catalog already there,</strong> <code>init</code> keeps it, and says how many of its components aren't marked. Run <code>init --catalog-only</code> to mark them: it reads or asks about those only, and keeps everything else. See <a href="catalog.html#built-on-a-third-party-library">Built on a third-party library</a>.</p>
+<h2 id="find-who-owns-the-code">Find who owns the code</h2>
+<p>Scans count every instance for the owner of its file, so each team sees its own numbers; see <a href="teams.html">See adoption by team</a>. <code>init</code> looks for the sources owners come from, CODEOWNERS and Backstage's <code>catalog-info.yaml</code>, and says how much of the code its config covers each gives an owner:</p>
+<pre tabindex="0"><code class="language-text">Owners: CODEOWNERS 73%, apps 27%, from .github/CODEOWNERS. The scan groups code with no owner there by app folder; a teams file can give it to teams.
+</code></pre>
+<p>With neither, the code is grouped by app folder, or by the repo when it's one app:</p>
+<pre tabindex="0"><code class="language-text">Owners: repo 100%. No CODEOWNERS or catalog-info.yaml names an owner, so the scan groups the code by repo; to see it by team, give the scan a teams file.
+</code></pre>
+<p>Under <strong>Check:</strong>, it lists each CODEOWNERS rule that gives a folder to several teams, which counts once for all of them together, and the people named as owners who aren't in a team, which count together and are never named in the results. A <a href="teams.html#the-teams-file">teams file</a> settles both.</p>
 <h2 id="options">Options</h2>
 <div class="table" tabindex="0">
 <table>
@@ -292,7 +367,7 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <h3 id="apps-and-libraries">Apps and libraries</h3>
 <p>Every <code>package.json</code> is either an <strong>app</strong>, whose code is scanned for component usage, or a <strong>library</strong>:</p>
 <ul>
-<li>A package that another package in the repo depends on is a library, such as a design system or a shared utilities package. Libraries are never scanned.</li>
+<li>A package that another package in the repo depends on is a library, such as a design system or a shared utilities package. Libraries are never scanned. A dependency under another name counts too: pnpm's <code>&quot;@failte/native&quot;: &quot;workspace:@failte/native-kit@*&quot;</code> depends on <code>@failte/native-kit</code>, and so does <code>npm:@failte/native-kit@^2</code>.</li>
 <li>Any other package with at least one dependency is an app.</li>
 </ul>
 <p>In <code>samples/</code>, <code>packages/ds-react</code> and the other design system packages are libraries because the apps depend on them. The five folders under <code>apps/</code> are apps.</p>
@@ -349,14 +424,14 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <p><strong>Neither, or the package can't be found</strong>: the platform is guessed from the frameworks of the apps that use it, and a note under <strong>Check:</strong> says so.</p>
 </li>
 </ol>
-<p>To read a package, <code>init</code> looks for it in the repo first, then in <code>node_modules</code>, starting from the app that uses it and moving up to the repo root, the way Node finds packages. If dependencies aren't installed, packages from outside the repo fall back to step 3.</p>
+<p>To read a package, <code>init</code> looks for it in the repo first, also under the name an alias points to, so <code>--ds @failte/native</code> reads <code>@failte/native-kit</code> from the repo when the app depends on it as <code>workspace:@failte/native-kit@*</code>. Otherwise it looks in <code>node_modules</code>, starting from the app that uses it and moving up to the repo root, the way Node finds packages. If dependencies aren't installed, packages from outside the repo fall back to step 3.</p>
 <h3 id="which-apps-each-platform-covers">Which apps each platform covers</h3>
 <p>A platform covers every app that depends on at least one of its design system packages. One app can be under several platforms. In <code>samples/</code>, the React app uses both <code>@failte/ds-react</code> and the web component <code>@failte/ds-wc</code>, so it's covered by both React and Web Components. That way, web component tags used inside React code are counted too.</p>
 <p>A platform appears in the config only if at least one of the packages you chose belongs to it.</p>
 <h2 id="the-config-file-it-writes">The config file it writes</h2>
 <p>Running <code>init</code> on <code>samples/</code> writes:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+  &quot;$schema&quot;: &quot;https://hydrometer-ds.com/schemas/config.v1.json&quot;,
   &quot;designSystem&quot;: {
     &quot;latestVersions&quot;: {
       &quot;@failte/ds-angular&quot;: &quot;4.0.0&quot;,
@@ -508,6 +583,14 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td><code>&lt;folder&gt; uses none of the design system packages and will not be scanned.</code></td>
 <td>Expected if that app really doesn't use the design system. Otherwise, run <code>init</code> again and add the package it does use.</td>
 </tr>
+<tr>
+<td><code>CODEOWNERS gives &lt;pattern&gt; to several teams, so its &lt;n&gt; files are counted once, for &quot;&lt;A + B&gt;&quot;. ...</code></td>
+<td>Leave it if the teams share the code. To give it to one team, add the folder to that team's <code>paths</code> in a <a href="teams.html#files-several-teams-own">teams file</a>.</td>
+</tr>
+<tr>
+<td><code>A person named as an owner isn't in a team (&lt;handle&gt;), so the files are counted for &quot;People without a team&quot; ...</code></td>
+<td>Add the handle to the team's <code>owners</code> in a <a href="teams.html#people-without-a-team">teams file</a>.</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -535,7 +618,7 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 </code></pre>
 <p><strong>A single-app repo.</strong> With one app at the root and <code>@failte/ui</code> installed in <code>node_modules</code>, <code>init --ds @failte/ui</code> writes:</p>
 <pre tabindex="0"><code class="language-json">{
-  &quot;$schema&quot;: &quot;https://robberrones.github.io/ds-scanner-schema/config.v1.json&quot;,
+  &quot;$schema&quot;: &quot;https://hydrometer-ds.com/schemas/config.v1.json&quot;,
   &quot;platforms&quot;: {
     &quot;react&quot;: {
       &quot;packages&quot;: [&quot;@failte/ui&quot;]
@@ -576,7 +659,7 @@ It can't prompt there. Pass <code>--ds</code>.</p>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

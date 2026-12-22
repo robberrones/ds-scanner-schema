@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -96,8 +98,8 @@
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-components 62), component share 85.1%
-  react: 33 instances (20 ds, 9 local, 3 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 75.0%
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
+  react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%
   ...
   3 files have syntax errors; see diagnostics.jsonl.
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
@@ -133,7 +135,7 @@
 <tr>
 <td>A JSX tag of a component, <code>&lt;Button&gt;</code> or <code>&lt;Button /&gt;</code></td>
 <td><code>jsx</code></td>
-<td><code>App.tsx:18</code></td>
+<td><code>App.tsx:19</code></td>
 </tr>
 <tr>
 <td>A <code>createElement(Button, …)</code> call, with <code>createElement</code> imported from <code>react</code></td>
@@ -156,9 +158,9 @@
 <p><strong>Not counted:</strong></p>
 <ul>
 <li>HTML elements: lowercase tags such as <code>&lt;div&gt;</code>. Sample: <code>AccountSummary.tsx:6</code>.</li>
-<li>Custom elements: hyphenated tags such as <code>&lt;failte-badge&gt;</code>. Design system web component tags are counted by the Web Components adapter; see <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a>. Sample: <code>App.tsx:22</code>.</li>
-<li>Fragments, <code>&lt;&gt;…&lt;/&gt;</code>. Sample: <code>App.tsx:40</code>.</li>
-<li>React's own components: <code>Fragment</code>, <code>Suspense</code>, <code>StrictMode</code> and <code>Profiler</code>. Sample: <code>App.tsx:39</code>.</li>
+<li>Custom elements: hyphenated tags such as <code>&lt;failte-badge&gt;</code>. Design system web component tags are counted by the Web Components adapter; see <a href="web-components.html#tags-in-other-frameworks">Tags in other frameworks</a>. Sample: <code>App.tsx:23</code>.</li>
+<li>Fragments, <code>&lt;&gt;…&lt;/&gt;</code>. Sample: <code>App.tsx:45</code>.</li>
+<li>React's own components: <code>Fragment</code>, <code>Suspense</code>, <code>StrictMode</code> and <code>Profiler</code>. Sample: <code>App.tsx:44</code>.</li>
 <li>A component passed as a value, as in <code>&lt;Dynamic fallback={FailteCard} /&gt;</code>: only <code>Dynamic</code> is an instance. Sample: <code>Settings.tsx:11</code>.</li>
 <li>Declaration files (<code>.d.ts</code>), because they describe components and never use them. Sample: <code>custom-elements.d.ts:7</code>.</li>
 </ul>
@@ -293,7 +295,7 @@
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

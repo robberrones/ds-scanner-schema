@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html" aria-current="page">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -118,7 +120,7 @@
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 62 files, 1 ignored (react 24, react-native 6, vue 18, angular 8, web-components 62), component share 85.1%
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
   ...
   web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
   ...
@@ -171,7 +173,7 @@
 <td>JSX, in a React app or a Vue render function</td>
 <td><code>jsx</code></td>
 <td>Design system tags only</td>
-<td><code>App.tsx:22</code></td>
+<td><code>App.tsx:23</code></td>
 </tr>
 <tr>
 <td>A Vue template</td>
@@ -231,7 +233,7 @@
 <tr>
 <td>4</td>
 <td>Any other tag.</td>
-<td><code>third-party</code></td>
+<td><code>third-party</code>, with no <code>package</code>, since a tag doesn't say which package defines it</td>
 <td><code>&lt;sl-button&gt;</code> from Shoelace</td>
 </tr>
 </tbody>
@@ -361,7 +363,7 @@
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

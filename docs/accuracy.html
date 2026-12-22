@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Accuracy against a hand count · Hydrometer</title>
-<meta name="description" content="The sample apps check every case the scanner handles, but they were written for the scanner. This page records a check against real code: two public open-source repos, pinned to a commit, where 10 design system components were counted by hand and compared with a scan.">
+<meta name="description" content="The sample apps check every case the scanner handles, but they were written for the scanner. This page records checks against real code: public open-source repos on every platform, pinned to a commit, where design system components were counted by hand and compared with a scan.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
@@ -53,6 +53,8 @@
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
 <li><a href="wrappers.html">Count wrapper components</a></li>
+<li><a href="third-party.html">See each third-party library's share</a></li>
+<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -70,7 +72,7 @@
 <main id="content" tabindex="-1">
 <article>
 <h1 id="accuracy-against-a-hand-count">Accuracy against a hand count</h1>
-<p>The sample apps check every case the scanner handles, but they were written for the scanner. This page records a check against real code: two public open-source repos, pinned to a commit, where 10 design system components were counted by hand and compared with a scan.</p>
+<p>The sample apps check every case the scanner handles, but they were written for the scanner. This page records checks against real code: public open-source repos on every platform, pinned to a commit, where design system components were counted by hand and compared with a scan.</p>
 <p>This page is for anyone deciding whether to trust the numbers, and for maintainers repeating the check. It covers:</p>
 <ul>
 <li><a href="#result">Result</a></li>
@@ -81,7 +83,9 @@
 <li><a href="#repeat-the-check">Repeat the check</a></li>
 </ul>
 <h2 id="result">Result</h2>
-<p>Checked on 16 December 2026. Every one of the 10 components matched the hand count exactly, and so did every instance's file and line: 419 instances, with no differences to explain.</p>
+<p>Every one of the 38 components matched the hand count exactly, and so did every instance's file and line: 1,922 instances, with no differences to explain. React was checked on 16 December 2026, and Vue, Angular, React Native and web components on 21 December 2026.</p>
+<p>The pass mark was each component within 2% of the hand count, or exact below 50 instances, with every difference explained.</p>
+<p><strong>React</strong>, 419 instances:</p>
 <div class="table" tabindex="0">
 <table>
 <thead>
@@ -167,12 +171,267 @@
 </tbody>
 </table>
 </div>
-<p>The pass mark was each component within 2% of the hand count, or exact below 50 instances, with every difference explained.</p>
+<p><strong>Vue</strong>, <code>nextcloud/deck</code>, 138 instances:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Hand count</th>
+<th>Scan</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NcActionButton</code></td>
+<td>63</td>
+<td>63</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>NcButton</code></td>
+<td>31</td>
+<td>31</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>NcActions</code></td>
+<td>21</td>
+<td>21</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>NcModal</code></td>
+<td>10</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>NcAppSidebarTab</code></td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>NcColorPicker</code></td>
+<td>5</td>
+<td>5</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Angular</strong>, <code>bitwarden/clients</code>, 713 instances:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Selector</th>
+<th>Kind</th>
+<th>Hand count</th>
+<th>Scan</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BitIconButton</code></td>
+<td><code>button[bitIconButton]:not(button[bitButton])</code></td>
+<td>Attribute component</td>
+<td>249</td>
+<td>249</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>BitLink</code></td>
+<td><code>a[bitLink], button[bitLink]</code></td>
+<td>Attribute component</td>
+<td>181</td>
+<td>181</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>BitCallout</code></td>
+<td><code>bit-callout</code></td>
+<td>Element component</td>
+<td>147</td>
+<td>147</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>BitBadge</code></td>
+<td><code>span[bitBadge], bit-badge</code></td>
+<td>Both</td>
+<td>89</td>
+<td>89</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Tooltip</code></td>
+<td><code>[bitTooltip]</code></td>
+<td>Directive</td>
+<td>37</td>
+<td>37</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>BitRadio</code></td>
+<td><code>input[type=radio][bitRadio]</code></td>
+<td>Attribute component</td>
+<td>10</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>BitKbd</code></td>
+<td><code>bit-kbd</code></td>
+<td>Element component</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>None of these instances is <code>guessed</code>. <code>BitKbd</code> was chosen from the design system's exports before anything was counted; the apps don't use it, and the scan agrees.</p>
+<p><strong>React Native</strong>, <code>pagopa/io-app</code>, 398 instances:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Hand count</th>
+<th>Scan</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IoButton</code></td>
+<td>195</td>
+<td>195</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>ListItemNav</code></td>
+<td>83</td>
+<td>83</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Banner</code></td>
+<td>57</td>
+<td>57</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>Badge</code></td>
+<td>29</td>
+<td>29</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>ListItemTransaction</code></td>
+<td>17</td>
+<td>17</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>LoadingSpinner</code></td>
+<td>9</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>H1</code></td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Web components</strong>, <code>GoogleChrome/chromium-dashboard</code>, 254 instances:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Hand count</th>
+<th>Scan</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sl-skeleton</code></td>
+<td>121</td>
+<td>121</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-button</code></td>
+<td>72</td>
+<td>72</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-icon-button</code></td>
+<td>18</td>
+<td>18</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-dialog</code></td>
+<td>15</td>
+<td>15</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-checkbox</code></td>
+<td>15</td>
+<td>15</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-relative-time</code></td>
+<td>11</td>
+<td>11</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-drawer</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>sl-popup</code></td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Bugs found and fixed on the way.</strong> The first scans of the four new repos found scanner bugs, which were fixed before the counts above, each with a sample or test written for it, never code copied from the repos:</p>
+<ul>
+<li><strong>Angular NgModules.</strong> A catalog drafted from Bitwarden's design system left out the components its NgModules export, such as <code>bit-label</code> in <code>FormControlModule</code>, so about 1,000 instances were <code>unresolved</code>. <code>init</code> now reads <code>exports: [...]</code> in source and <code>static ɵmod</code> in built packages. See <a href="catalog.html#angular">Angular</a> in the catalog guide.</li>
+<li><strong>Attribute component names.</strong> <code>input[type=radio][bitRadio]</code> was named <code>Type</code>, from the first attribute. It's now named from the attribute without a value, <code>BitRadio</code>.</li>
+<li><strong>Angular Material.</strong> A design system built on Material scanned at 0% component share, because Material counted as <code>third-party</code>. When an entry's packages include <code>@angular/material</code>, it's now <code>ds</code>. See <a href="angular.html#angular-material">Angular Material</a>.</li>
+<li><strong>Vue packages built by vue-tsc.</strong> <code>init</code> drafted no components from <code>@nextcloud/vue</code>: its declarations import <code>./index.ts</code>, meaning <code>index.d.ts</code>, and wrap components with slots in <code>__VLS_WithTemplateSlots</code>. Both are now followed, and its custom directives are left out. See <a href="catalog.html#vue">Vue</a> in the catalog guide.</li>
+<li><strong>pnpm workspace aliases and unbuilt packages.</strong> io-app imports its design system as <code>@io-app/design-system</code>, an alias for the package in the repo, and that package's <code>types</code> names a build output that isn't committed. <code>init</code> now follows <code>workspace:</code> and <code>npm:</code> aliases, and falls back to a package's <code>source</code> field. See <a href="init.html#apps-and-libraries">Apps and libraries</a> and <a href="catalog.html#type-declarations">Type declarations</a>.</li>
+<li><strong>Heading names.</strong> <code>H1</code> to <code>H6</code> weren't drafted, because component names needed a lowercase letter to tell them from constants. They're now components. See <a href="catalog.html#react-and-react-native">React and React Native</a> in the catalog guide.</li>
+</ul>
+<p>One problem needs a decision, so it's its own story, US-70: Bitwarden's design system is a TypeScript path alias, not a dependency, and <code>init</code> can't set that up yet. The workaround is in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
 <h2 id="the-repos-and-components">The repos and components</h2>
 <div class="table" tabindex="0">
 <table>
 <thead>
 <tr>
+<th>Platform</th>
 <th>Repo</th>
 <th>License</th>
 <th>Commit</th>
@@ -181,72 +440,156 @@
 </thead>
 <tbody>
 <tr>
+<td>React</td>
 <td><a href="https://github.com/tektoncd/dashboard"><code>tektoncd/dashboard</code></a></td>
 <td>Apache-2.0</td>
 <td><code>8b54391f277ce825d72d717671789aae0441ccf9</code></td>
 <td>IBM's Carbon, <code>@carbon/react</code> 1.121.0</td>
 </tr>
 <tr>
+<td>React</td>
 <td><a href="https://github.com/gitify-app/gitify"><code>gitify-app/gitify</code></a></td>
 <td>MIT</td>
 <td><code>2b7188632ac7273012c4b6b754ae533140689d60</code></td>
 <td>GitHub's Primer, <code>@primer/react</code> 38.49.0</td>
 </tr>
+<tr>
+<td>Vue</td>
+<td><a href="https://github.com/nextcloud/deck"><code>nextcloud/deck</code></a></td>
+<td>AGPL-3.0</td>
+<td><code>cb54933da3f3c52d1f6c6a3c2d410d7ff3d56262</code></td>
+<td><code>@nextcloud/vue</code> 9.15.0</td>
+</tr>
+<tr>
+<td>Angular</td>
+<td><a href="https://github.com/bitwarden/clients"><code>bitwarden/clients</code></a></td>
+<td>GPL-3.0, with some folders under the Bitwarden License v1.0</td>
+<td><code>85ec15a97f9f138af9c040a4b2cd0d4afc07e174</code></td>
+<td>Bitwarden's own, <code>@bitwarden/components</code> in <code>libs/components</code></td>
+</tr>
+<tr>
+<td>React Native</td>
+<td><a href="https://github.com/pagopa/io-app"><code>pagopa/io-app</code></a></td>
+<td>EUPL-1.2</td>
+<td><code>b131866ae2faa4217274122aa8fd9994dc8c09ff</code></td>
+<td><code>@pagopa/io-app-design-system</code> 10.2.0, in <code>libs/design-system</code></td>
+</tr>
+<tr>
+<td>Web components</td>
+<td><a href="https://github.com/GoogleChrome/chromium-dashboard"><code>GoogleChrome/chromium-dashboard</code></a></td>
+<td>Apache-2.0</td>
+<td><code>2b572257e0bc411b29895c333016c7ae42d0a95e</code></td>
+<td>Shoelace, <code>@shoelace-style/shoelace</code> 2.20.1</td>
+</tr>
 </tbody>
 </table>
 </div>
-<p>They were chosen because each is a real, maintained app built on a public design system, and they differ: the Tekton dashboard is a monorepo with its own component package built on Carbon, and Gitify is an Electron app.</p>
-<p>The 10 components were chosen before anything was counted, from the names each repo imports from its design system, without looking at how often they're used. They include a common component in each repo (<code>Button</code>, <code>Text</code>), rarer ones (<code>Dropdown</code>, <code>Banner</code>), and one imported under another name: Tekton's own <code>TextInput</code> wraps Carbon's, imported as <code>CarbonTextInput</code>.</p>
-<h2 id="how-the-hand-count-was-done">How the hand count was done</h2>
-<p>The count followed the scanner's documented rules, worked out from the source without running the scanner:</p>
+<p>Each is a real, maintained product built on a design system, and they differ:</p>
 <ul>
-<li><strong>Files.</strong> Every JavaScript and TypeScript file git tracks, except declaration files (<code>.d.ts</code>) and the files a scan leaves out by default: <code>*.test.*</code>, <code>*.spec.*</code>, <code>*.stories.*</code> and <code>dist/</code> folders. See <a href="scan.html#files-left-out">Files left out</a>.</li>
-<li><strong>Instances.</strong> Each JSX tag of the component, <code>&lt;Button&gt;</code> or <code>&lt;Button /&gt;</code>, in a file that imports it from the design system package, under its own name or another. A closing tag isn't an instance, and neither is a tag inside a comment. A tag written once inside a <code>.map()</code> is one instance, because the count is of the code, not of what renders. A subcomponent such as <code>Stack.Item</code> is counted under its own name, not as <code>Stack</code>. See <a href="react.html#what-is-counted">What is counted</a>.</li>
+<li><strong>The Tekton dashboard</strong> is a monorepo with its own component package built on Carbon. <strong>Gitify</strong> is an Electron app.</li>
+<li><strong>Deck</strong>, the Nextcloud Kanban board, uses a public Vue 3 design system package.</li>
+<li><strong>Bitwarden's</strong> design system is in the same repo, with many attribute selectors such as <code>button[bitButton]</code>, and it scanned at 0% before US-55 fixed Angular selectors.</li>
+<li><strong>io-app</strong>, Italy's public services app, is a pnpm monorepo whose app imports its design system under an alias.</li>
+<li><strong>chromestatus.com</strong>, the Chromium dashboard, writes Shoelace tags directly in its Lit screens. Home Assistant was tried first and rejected: its design system is its own <code>ha-*</code> elements, which subclass Web Awesome classes and have no manifest, so only 141 direct Web Awesome tags could be counted, 120 of them <code>wa-divider</code>.</li>
 </ul>
-<p>A short script listed, for each file, its imports from the design system package, with any <code>as</code> names, and every line that mentions an imported name. It didn't decide anything:</p>
+<p>The components were chosen before anything was counted, from the names each repo imports from its design system, without looking at how often they're used. Each platform's set includes a common component and a rare one, and these where the repo has them:</p>
+<ul>
+<li><strong>React:</strong> one imported under another name. Tekton's own <code>TextInput</code> wraps Carbon's, imported as <code>CarbonTextInput</code>.</li>
+<li><strong>Vue:</strong> a parent and its items, <code>NcActions</code> and <code>NcActionButton</code>. Deck has no design system component written in kebab case, such as <code>&lt;nc-button&gt;</code>, or registered globally, so that case isn't covered.</li>
+<li><strong>Angular:</strong> three attribute components, two element components, one that's both (<code>BitBadge</code>), and a directive (<code>[bitTooltip]</code>).</li>
+<li><strong>React Native:</strong> <code>H1</code>, a name the scanner used to skip. io-app's only platform file, <code>AnimatedNumericText.ios.tsx</code>, uses no design system component, so a <code>.ios.tsx</code> or <code>.android.tsx</code> file isn't covered.</li>
+<li><strong>Web components:</strong> a parent and its child, <code>sl-dialog</code> and <code>sl-button</code>. No file in chromium-dashboard uses Shoelace from JSX, Vue or Angular, so a tag inside another framework isn't covered.</li>
+</ul>
+<h2 id="how-the-hand-count-was-done">How the hand count was done</h2>
+<p>Each count followed the rules in the platform's guide, worked out from the source without running the scanner:</p>
+<ul>
+<li><strong>Files.</strong> Every file git tracks that the platform reads, except declaration files (<code>.d.ts</code>) and the files a scan leaves out by default: <code>*.test.*</code>, <code>*.spec.*</code>, <code>*.stories.*</code> and <code>dist/</code> folders. See <a href="scan.html#files-left-out">Files left out</a>.</li>
+<li><strong>Instances.</strong> Each start tag of the component, in a comment-free part of the code the platform reads. A closing tag isn't an instance. A tag written once inside a <code>.map()</code>, a <code>v-for</code> or an <code>@for</code> is one instance, because the count is of the code, not of what renders.</li>
+</ul>
+<p>A short script listed every candidate for each repo, with where it sits. It didn't decide anything: the lists were read, and the rules applied by hand.</p>
+<p><strong>React</strong>, as <a href="react.html#what-is-counted">What is counted</a> describes: JSX tags in a file that imports the component from the design system package, under its own name or another. A subcomponent such as <code>Stack.Item</code> counts under its own name.</p>
 <ul>
 <li><strong>Tekton dashboard:</strong> all 173 listed lines were read. One <code>&lt;Button&gt;</code> is inside a JSX comment and wasn't counted.</li>
-<li><strong>Gitify:</strong> the 347 tags were tallied, and every other line naming a component was read: all three are comments, such as <code>// Primer's Stack zeroes its own padding</code>. No tag is inside a comment or a string.</li>
+<li><strong>Gitify:</strong> the 347 tags were tallied, and every other line naming a component was read: all three are comments, such as <code>// Primer's Stack zeroes its own padding</code>.</li>
 </ul>
 <p>Neither repo re-exports these components from its own files, imports the package as a namespace (<code>import * as</code>), or uses a default import from it.</p>
+<p><strong>Vue</strong>, as <a href="vue.html">counting Vue components</a> describes: tags in <code>.vue</code> templates of files that import the component from <code>@nextcloud/vue</code> or a subpath such as <code>@nextcloud/vue/components/NcButton</code>. The script also listed kebab-case tags such as <code>&lt;nc-button&gt;</code> and tags inside HTML comments. There were none of either for these components: all 138 instances are PascalCase tags in 31 <code>.vue</code> files. Deck's only kebab-case tags are vue-router's <code>&lt;router-view&gt;</code> and <code>&lt;router-link&gt;</code>.</p>
+<p><strong>Angular</strong>, as <a href="angular.html">counting Angular components</a> describes: elements in inline templates and in the <code>.html</code> files a component's <code>templateUrl</code> names, matched against each selector, under <code>apps/</code> and <code>libs/</code> but not the design system's own <code>libs/components/</code>. The script printed every start tag with its attributes, so each selector could be checked by hand, including <code>:not(button[bitButton])</code>. Three <code>&lt;bit-callout&gt;</code> tags weren't counted: one is inside an HTML comment, and two are in <code>.html</code> files that no <code>templateUrl</code> names.</p>
+<p>The directives follow <code>init</code>'s directive question. <code>[bitTooltip]</code> was chosen to count: it's in the catalog under <code>components</code>, as <code>Tooltip</code>. The other 40 directives were left undecided, so they aren't counted. One of them, <code>bit-hint</code>, has an element selector, so its 166 tags are <code>unresolved</code>; they're not in the chosen components.</p>
+<p><strong>React Native</strong>, as <a href="react-native.html">counting React Native components</a> describes: JSX tags in a file that imports the component from <code>@io-app/design-system</code>, under <code>apps/main-app/</code>. The script found one more <code>ListItemNav</code> than the scan, at <code>CiePlaygrounds.tsx:66</code>: it's <code>ReadonlyArray&lt;ListItemNav&gt;</code>, a TypeScript type argument, not a tag, so the hand count is 83. No tag of these components is inside a comment. <code>RadioItem</code>, chosen at first as the rare component, turned out to be unused in <code>main-app</code>, so three more were chosen from the imports list: <code>LoadingSpinner</code>, <code>ListItemTransaction</code> and <code>ButtonLink</code>. <code>RadioItem</code> and <code>ButtonLink</code> have no instances in either count, and aren't in the table.</p>
+<p><strong>Web components</strong>, as <a href="web-components.html">counting web components</a> describes: tags in HTML files and in Lit <code>html</code> templates, in every tracked file. The script parsed each JavaScript and TypeScript file and said whether each tag is in an <code>html</code> template, another string, or a comment. Four tags weren't counted:</p>
+<ul>
+<li>One <code>&lt;sl-icon-button&gt;</code> in <code>client-src/components.js</code> is in a comment.</li>
+<li>Three <code>&lt;sl-relative-time&gt;</code> tags in <code>chromedash-link_test.ts</code> are in plain template strings, the expected output of a test, not in <code>html</code> templates.</li>
+</ul>
+<p>Ten files have markup problems, such as an unclosed <code>&lt;b&gt;</code>. The scan still counts their instances and marks them <code>recovered</code>, and the 18 recovered instances of these components match the hand count too.</p>
 <h2 id="how-the-scan-was-run">How the scan was run</h2>
-<p>Each repo was set up with <code>init</code>, naming its design system package, and the two were scanned together:</p>
+<p>Each repo was set up with <code>init</code>, naming its design system package, and scanned. The clones of Bitwarden, io-app and chromium-dashboard are named <code>bw</code>, <code>io</code> and <code>cd</code>:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer init --dir dashboard --ds @carbon/react
 hydrometer init --dir gitify --ds @primer/react
+hydrometer init --dir deck --ds @nextcloud/vue
+hydrometer init --dir io --ds @io-app/design-system
+hydrometer init --dir cd --ds @shoelace-style/shoelace
 hydrometer scan dashboard gitify --out out
+hydrometer scan deck bw io cd --out out
 </code></pre>
+<p>Dependencies weren't installed. Two repos needed one package's files for <code>init</code> to draft the catalog: <code>@nextcloud/vue</code> 9.15.0 for its declarations, and <code>@shoelace-style/shoelace</code> 2.20.1 for its manifest. Each package's published tarball was unpacked into the repo's <code>node_modules</code>, with nothing else. The scans themselves don't need them.</p>
+<p><strong>Bitwarden needs a workaround</strong> until US-70. <code>@bitwarden/components</code> is a TypeScript path alias to <code>libs/components</code>, not a dependency, so <code>init</code> doesn't offer it, and its <code>package.json</code> names no types entry. In the clone, <code>&quot;types&quot;: &quot;src/index.ts&quot;</code> was added to <code>libs/components/package.json</code>, the config was written by hand, and <code>init --catalog-only</code> drafted the catalog. <code>[bitTooltip]</code> was then added under <code>components</code>, as <a href="#how-the-hand-count-was-done">How the hand count was done</a> says. The config:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;platforms&quot;: {
+    &quot;angular&quot;: {
+      &quot;packages&quot;: [&quot;@bitwarden/components&quot;],
+      &quot;paths&quot;: [&quot;apps/**&quot;, &quot;libs/**&quot;]
+    }
+  },
+  &quot;scan&quot;: { &quot;ignore&quot;: [&quot;libs/components/**&quot;] }
+}
+</code></pre>
+<p>The scans printed:</p>
 <pre tabindex="0"><code class="language-text">dashboard: 458 files, 118 ignored (react 458), component share 57.2%
   react: 627 instances (280 ds, 305 local, 29 third-party, 13 unresolved), component share 57.2%
 gitify: 569 files, 288 ignored (react 569), component share 67.7%
   react: 765 instances (451 ds, 242 local, 60 third-party, 12 unresolved), component share 67.7%
+deck: 769 files, 9 ignored (vue 769), component share 58.1%
+  vue: 471 instances (260 ds, 92 local, 111 third-party, 8 unresolved), component share 58.1%
+bw: 6613 files, 2109 ignored (angular 6613), component share 88.7%
+  angular: 5752 instances (4778 ds, 784 local, 24 third-party, 166 unresolved, 24 guessed), component share 88.7%
+io: 2821 files, 1424 ignored (react-native 2821), component share 61.3%
+  react-native: 6565 instances (3759 ds, 2409 local, 324 third-party, 73 unresolved), component share 61.3%
+cd: 1029 files (web-components 1029), component share 60.7%
+  web-components: 794 instances (455 ds, 339 local, 24 recovered; 10 files with markup problems), component share 60.7%
 </code></pre>
-<p>The scan's counts are the <code>ds</code> instances of each component in <code>out/&lt;repo&gt;/instances.jsonl</code>. Dependencies weren't installed, which the scan doesn't need. Each scan warns that the repo has uncommitted changes, because <code>init</code> wrote its config into the clone.</p>
+<p>Bitwarden's 24 <code>guessed</code> instances are Angular's own <code>&lt;router-outlet&gt;</code> and <code>&lt;cdk-virtual-scroll-viewport&gt;</code>, which are third-party, not design system components. The scans each took under 5 seconds; Bitwarden's, the largest, used about 320 MB of memory.</p>
+<p>The scan's counts are the <code>ds</code> instances of each component in <code>out/&lt;repo&gt;/instances.jsonl</code>. Each scan warns that the repo has uncommitted changes, because <code>init</code> wrote its config into the clone.</p>
 <h2 id="what-this-check-doesnt-cover">What this check doesn't cover</h2>
 <ul>
-<li><strong>Two repos, 10 components, React only.</strong> The other platforms are checked against the samples only. See Compare a scan with the expected results.</li>
 <li><strong>Counted instances, not the rest.</strong> Component share, props, wrappers and unresolved instances weren't counted by hand.</li>
+<li><strong>Props from <code>@nextcloud/vue</code>.</strong> <code>init</code> can't read the props of many of its components from their declarations, so they aren't in <code>ds-definitions.json</code>, and default and deprecated props aren't marked for them.</li>
+<li><strong>Cases these repos don't have:</strong> a Vue component written in kebab case or registered globally, a React Native design system component in a <code>.ios.tsx</code> or <code>.android.tsx</code> file, and a web component used from JSX, Vue or Angular. The samples cover them. See Compare a scan with the expected results.</li>
+<li><strong>A design system that's a TypeScript path alias,</strong> such as Bitwarden's, which <code>init</code> can't set up yet (US-70).</li>
 <li><strong>A count of the code.</strong> Like the scanner, the hand count counts tags as written, not how many times they render.</li>
 </ul>
 <h2 id="repeat-the-check">Repeat the check</h2>
 <ol>
 <li>
-<p>Clone each repo at its commit:</p>
-<pre tabindex="0"><code class="language-bash">git clone https://github.com/tektoncd/dashboard.git
-git -C dashboard checkout 8b54391f277ce825d72d717671789aae0441ccf9
-git clone https://github.com/gitify-app/gitify.git
-git -C gitify checkout 2b7188632ac7273012c4b6b754ae533140689d60
+<p>Clone each repo and check out its commit from <a href="#the-repos-and-components">The repos and components</a>:</p>
+<pre tabindex="0"><code class="language-bash">git clone https://github.com/bitwarden/clients.git bw
+git -C bw checkout 85ec15a97f9f138af9c040a4b2cd0d4afc07e174
 </code></pre>
+</li>
+<li>
+<p>For Deck and chromium-dashboard, unpack the design system package's tarball into <code>node_modules</code>, at the version in the table. For Bitwarden, apply the workaround in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
 </li>
 <li>
 <p>Run <code>init</code> and <code>scan</code> as in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
 </li>
 <li>
 <p>Count each component's <code>ds</code> instances in <code>out/&lt;repo&gt;/instances.jsonl</code>:</p>
-<pre tabindex="0"><code class="language-bash">node -e 'const n={};for(const l of require(&quot;fs&quot;).readFileSync(process.argv[1],&quot;utf8&quot;).split(&quot;\n&quot;).filter(Boolean)){const i=JSON.parse(l);if(i.source===&quot;ds&quot;)n[i.component]=(n[i.component]??0)+1}console.log(n)' out/dashboard/instances.jsonl
+<pre tabindex="0"><code class="language-bash">node -e 'const n={};for(const l of require(&quot;fs&quot;).readFileSync(process.argv[1],&quot;utf8&quot;).split(&quot;\n&quot;).filter(Boolean)){const i=JSON.parse(l);if(i.source===&quot;ds&quot;)n[i.component]=(n[i.component]??0)+1}console.log(n)' out/deck/instances.jsonl
 </code></pre>
 </li>
 <li>
-<p>Compare them with the table in <a href="#result">Result</a>. A difference means the scanner, or one of these repos at that commit, has changed; check it by hand as in <a href="#how-the-hand-count-was-done">How the hand count was done</a>, and record what you find here.</p>
+<p>Compare them with the tables in <a href="#result">Result</a>. A difference means the scanner, or one of these repos at that commit, has changed; check it by hand as in <a href="#how-the-hand-count-was-done">How the hand count was done</a>, and record what you find here.</p>
 </li>
 </ol>
 <p>To check other repos or components, choose the components before counting, count by hand first, then scan, and add the results to this page.</p>
@@ -254,7 +597,7 @@ git -C gitify checkout 2b7188632ac7273012c4b6b754ae533140689d60
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://robberrones.github.io/ds-scanner-schema/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>
