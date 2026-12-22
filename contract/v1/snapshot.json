@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/snapshot.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/snapshot.json",
   "title": "snapshot.json",
   "description": "What one scan found in one repo.",
   "type": "object",
@@ -150,6 +150,10 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "includesBuiltOnThirdParty": {
+          "description": "Whether uses of design system components built on a third-party one count: the config's `metrics.componentShare.includeBuiltOnThirdParty`, true by default. Left out by results before 1.5.",
+          "type": "boolean"
+        },
         "repo": {
           "type": "object",
           "required": [
@@ -211,6 +215,30 @@
         }
       }
     },
+    "breakdown": {
+      "type": "object",
+      "description": "Each line's share, and each library's, for the repo and each counting entry (US-68). Left out when the repo failed, and by results before 1.5.",
+      "required": [
+        "repo",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "type": "object",
+          "$ref": "summary.json#/$defs/breakdown",
+          "unevaluatedProperties": false
+        },
+        "entries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "$ref": "summary.json#/$defs/breakdown",
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
     "byCase": {
       "description": "How each entry's template tags are written, for entries with any.",
       "type": "object",
@@ -255,6 +283,11 @@
             "minimum": 0
           },
           "recoveredInstances": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "guessedInstances": {
+            "description": "Instances marked `guessed`: matched only by a naming convention. Since 1.4.",
             "type": "integer",
             "minimum": 0
           },

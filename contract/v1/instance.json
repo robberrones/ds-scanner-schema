@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/instance.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/instance.json",
   "title": "Instance",
   "description": "One use of a component in a file, as an adapter reports it.",
   "type": "object",
@@ -107,8 +107,18 @@
           },
           "minItems": 1
         },
+        "package": {
+          "description": "For a third-party component, the package it comes from, such as `@angular/material`. Left out when it isn't known, as for a custom element tag nothing imports. Since `1.8.0`.",
+          "type": "string",
+          "minLength": 1
+        },
         "wraps": {
           "description": "For a local component whose root element is a design system component, that component.",
+          "type": "string",
+          "minLength": 1
+        },
+        "builtOn": {
+          "description": "The third-party package the component is built on. For a local component whose root element is a third-party component, found by the adapter. For a design system component, filled by the core from the catalog's `builtOn`. Since `1.8.0`.",
           "type": "string",
           "minLength": 1
         },
@@ -142,6 +152,10 @@
         "deprecatedProps": {
           "description": "Props the component marks as deprecated. Filled by the core from the component's definition.",
           "$ref": "#/$defs/propNames"
+        },
+        "guessed": {
+          "description": "The component was matched only by the platform's naming convention, such as Angular's `FtngCardComponent` for `<ftng-card>`, not by its selector, so it may be wrong.",
+          "const": true
         },
         "recovered": {
           "description": "The file has syntax errors, so this instance was read from what the parser recovered and may be incomplete.",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/message.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/message.json",
   "title": "Message",
   "description": "A line of the out-of-process protocol, in either direction: one JSON object per line on the adapter's stdin and stdout. Its `type` says which message it is.",
   "anyOf": [

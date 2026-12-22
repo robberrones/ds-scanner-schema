@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/message-request.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/message-request.json",
   "title": "request",
   "description": "Core to adapter, after `hello`: the config entry the files that follow belong to. One process serves one entry.",
   "type": "object",

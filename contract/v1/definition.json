@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/definition.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/definition.json",
   "title": "Definition",
   "description": "A design system component's props, their defaults and deprecations, as an adapter reads them from the package.",
   "type": "object",

@@ -44,6 +44,24 @@
       },
       "additionalProperties": { "$ref": "#/definitions/namedEntry" }
     },
+    "metrics": {
+      "description": "How the scan works out its numbers.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "componentShare": {
+          "description": "What component share counts as the design system's.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "includeBuiltOnThirdParty": {
+              "description": "Whether uses of design system components built on a third-party component, such as a button that renders a Material button, count toward component share. Defaults to true.",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
     "scan": {
       "description": "Settings for every entry's scan.",
       "type": "object",

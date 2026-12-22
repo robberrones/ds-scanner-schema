@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/summary.json",
+  "title": "summary.json",
+  "description": "Across the repos of one scan: repos adopting, version drift, reach, unused components, prop usage and token coverage.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "scannedAt",
+    "scannerVersion",
+    "repos",
+    "versions",
+    "reach",
+    "unused",
+    "props"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "breakdown": {
+      "type": "object",
+      "description": "The breakdown across every repo of the scan. Left out by results before 1.5.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/breakdown"
+        }
+      ],
+      "properties": {
+        "counted": true,
+        "lines": true,
+        "undecided": true,
+        "builtOnThirdPartyLeftOut": {
+          "description": "The repos whose component share leaves out `designSystemOnThirdParty`, as their config's `metrics.componentShare.includeBuiltOnThirdParty` says.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "tokenCoverage": {
+      "description": "Token coverage across the repos of the scan. Left out by results before 1.2.",
+      "$ref": "token-coverage.json#/$defs/scan"
+    },
+    "schemaVersion": {
+      "description": "The format's version. A new major is a change that can break readers.",
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$"
+    },
+    "scannedAt": {
+      "description": "When the scan started, as an ISO time. Every file of one scan has the same.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "scannerVersion": {
+      "description": "The version of the scanner that wrote it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "repos": {
+      "type": "object",
+      "required": [
+        "scanned",
+        "failed",
+        "adopting"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "scanned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Repos scanned successfully."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Repos that failed, left out of everything else."
+        },
+        "adopting": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Repos with at least one design system instance."
+        }
+      }
+    },
+    "versions": {
+      "description": "For each design system package, how many apps are up to date, behind or not measured.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "package",
+          "apps",
+          "upToDate",
+          "minorsBehind",
+          "majorsBehind",
+          "notMeasured"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1
+          },
+          "apps": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "upToDate": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minorsBehind": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "majorsBehind": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notMeasured": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Apps without a latest version, or with a version that can't be compared."
+          }
+        }
+      }
+    },
+    "reach": {
+      "description": "One line per component, most repos first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "canonical",
+          "repos",
+          "reposUsing",
+          "byPlatform"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "canonical": {
+            "description": "The component's canonical name in the catalog, or its own name when the catalog doesn't list it.",
+            "type": "string",
+            "minLength": 1
+          },
+          "inCatalog": {
+            "description": "Only there, as false, for a design system component its repo's catalog doesn't list.",
+            "const": false
+          },
+          "repos": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many repos use it."
+          },
+          "reposUsing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "byPlatform": {
+            "description": "The repos using it on each platform.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "unused": {
+      "$ref": "#/$defs/unused"
+    },
+    "props": {
+      "description": "Prop usage, one entry per design system component used.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/componentProps"
+      }
+    }
+  },
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "scannedAt",
+        "scannerVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "description": "The format's version. A new major is a change that can break readers.",
+          "type": "string",
+          "pattern": "^1\\.[0-9]+$"
+        },
+        "scannedAt": {
+          "description": "When the scan started, as an ISO time. Every file of one scan has the same.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "scannerVersion": {
+          "description": "The version of the scanner that wrote it.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "unused": {
+      "type": "object",
+      "description": "Unused components: catalog components no scanned repo uses.",
+      "required": [
+        "components",
+        "byPlatform"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "description": "The canonical names no scanned repo uses, sorted.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "byPlatform": {
+          "description": "Each catalog name unused on its platform.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "platform",
+              "component",
+              "canonical"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "platform": {
+                "description": "A platform, such as `react` or `web-components`.",
+                "type": "string",
+                "minLength": 1
+              },
+              "component": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical": {
+                "description": "The component's canonical name in the catalog, or its own name when the catalog doesn't list it.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "componentProps": {
+      "type": "object",
+      "description": "Prop usage of one component.",
+      "required": [
+        "canonical",
+        "instances",
+        "spreads",
+        "props"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonical": {
+          "description": "The component's canonical name in the catalog, or its own name when the catalog doesn't list it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "inCatalog": {
+          "description": "Only there, as false, for a design system component its repo's catalog doesn't list.",
+          "const": false
+        },
+        "instances": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Its design system instances."
+        },
+        "spreads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Instances with a spread, which may set any prop."
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "set",
+              "byPlatform",
+              "expressions",
+              "setToDefault",
+              "values"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "set": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The instances that set it."
+              },
+              "byPlatform": {
+                "description": "Those instances on each platform.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "expressions": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The instances that set it to an expression, whose value isn't known."
+              },
+              "setToDefault": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The instances that set it to its default on their platform."
+              },
+              "values": {
+                "description": "The five literal values set most, most first.",
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "count"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "setToDefault": {
+                      "description": "Only there when some instances set the value as the default on their platform.",
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "neverSet": {
+          "description": "The props the definitions give that no instance sets, with the platforms where none does. Left out without definitions.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "platforms"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "description": "A platform, such as `react` or `web-components`.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": [
+        "count",
+        "share"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "share": {
+          "description": "The line's uses over counted ones, or null when none are counted.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "libraries": {
+          "description": "For `designSystemOnThirdParty`, `thirdParty` and `localOnThirdParty`: each library's uses, most used first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "package",
+              "count",
+              "share"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "package": {
+                "description": "The package, such as `@angular/material`, or null when it isn't known.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "description": "The library's uses over all counted ones, or null when none are counted.",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "breakdown": {
+      "type": "object",
+      "description": "Every counted use, in one of six lines that add up to the counted total, as for component share (US-68). Since 1.5.",
+      "required": [
+        "counted",
+        "lines",
+        "undecided"
+      ],
+      "properties": {
+        "counted": {
+          "description": "Every instance except unresolved ones.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "object",
+          "required": [
+            "designSystem",
+            "designSystemOnThirdParty",
+            "thirdParty",
+            "local",
+            "localOnThirdParty",
+            "localOnDesignSystem"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "designSystem": {
+              "description": "A. A design system component built on no third-party component, or not marked either way.",
+              "$ref": "#/$defs/line"
+            },
+            "designSystemOnThirdParty": {
+              "description": "B. A design system component the catalog's `builtOn` says is built on a third-party component.",
+              "$ref": "#/$defs/line"
+            },
+            "thirdParty": {
+              "description": "C. A third-party component used directly.",
+              "$ref": "#/$defs/line"
+            },
+            "local": {
+              "description": "D. A component from the repo that wraps neither.",
+              "$ref": "#/$defs/line"
+            },
+            "localOnThirdParty": {
+              "description": "E. A component from the repo whose root element is a third-party component.",
+              "$ref": "#/$defs/line"
+            },
+            "localOnDesignSystem": {
+              "description": "F. A component from the repo whose root element is a design system component.",
+              "$ref": "#/$defs/line"
+            }
+          }
+        },
+        "undecided": {
+          "description": "Design system components the catalog doesn't mark as built on a third-party component or not. Their uses are counted under `designSystem`, since A and B can't be told apart for them.",
+          "type": "object",
+          "required": [
+            "instances",
+            "components"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "instances": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

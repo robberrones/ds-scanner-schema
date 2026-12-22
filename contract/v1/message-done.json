@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/message-done.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/message-done.json",
   "title": "done",
   "description": "Core to adapter, last: there are no more calls. The adapter exits with code 0.",
   "type": "object",

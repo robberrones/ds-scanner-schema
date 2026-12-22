@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/message-scan-file.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/message-scan-file.json",
   "title": "scanFile",
   "description": "Core to adapter: read one file for instances. The adapter may send `resolve` calls before it replies.",
   "type": "object",

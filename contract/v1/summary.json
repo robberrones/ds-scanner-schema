@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/summary.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/summary.json",
   "title": "summary.json",
   "description": "Across the repos of one scan: repos adopting, version drift, reach, unused components, prop usage and token coverage.",
   "type": "object",
@@ -16,6 +16,29 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "breakdown": {
+      "type": "object",
+      "description": "The breakdown across every repo of the scan. Left out by results before 1.5.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/breakdown"
+        }
+      ],
+      "properties": {
+        "counted": true,
+        "lines": true,
+        "undecided": true,
+        "builtOnThirdPartyLeftOut": {
+          "description": "The repos whose component share leaves out `designSystemOnThirdParty`, as their config's `metrics.componentShare.includeBuiltOnThirdParty` says.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
     "tokenCoverage": {
       "description": "Token coverage across the repos of the scan. Left out by results before 1.2.",
       "$ref": "token-coverage.json#/$defs/scan"
@@ -366,6 +389,141 @@
                   "type": "string",
                   "minLength": 1
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": [
+        "count",
+        "share"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "share": {
+          "description": "The line's uses over counted ones, or null when none are counted.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "libraries": {
+          "description": "For `designSystemOnThirdParty`, `thirdParty` and `localOnThirdParty`: each library's uses, most used first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "package",
+              "count",
+              "share"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "package": {
+                "description": "The package, such as `@angular/material`, or null when it isn't known.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "share": {
+                "description": "The library's uses over all counted ones, or null when none are counted.",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "breakdown": {
+      "type": "object",
+      "description": "Every counted use, in one of six lines that add up to the counted total, as for component share (US-68). Since 1.5.",
+      "required": [
+        "counted",
+        "lines",
+        "undecided"
+      ],
+      "properties": {
+        "counted": {
+          "description": "Every instance except unresolved ones.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "object",
+          "required": [
+            "designSystem",
+            "designSystemOnThirdParty",
+            "thirdParty",
+            "local",
+            "localOnThirdParty",
+            "localOnDesignSystem"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "designSystem": {
+              "description": "A. A design system component built on no third-party component, or not marked either way.",
+              "$ref": "#/$defs/line"
+            },
+            "designSystemOnThirdParty": {
+              "description": "B. A design system component the catalog's `builtOn` says is built on a third-party component.",
+              "$ref": "#/$defs/line"
+            },
+            "thirdParty": {
+              "description": "C. A third-party component used directly.",
+              "$ref": "#/$defs/line"
+            },
+            "local": {
+              "description": "D. A component from the repo that wraps neither.",
+              "$ref": "#/$defs/line"
+            },
+            "localOnThirdParty": {
+              "description": "E. A component from the repo whose root element is a third-party component.",
+              "$ref": "#/$defs/line"
+            },
+            "localOnDesignSystem": {
+              "description": "F. A component from the repo whose root element is a design system component.",
+              "$ref": "#/$defs/line"
+            }
+          }
+        },
+        "undecided": {
+          "description": "Design system components the catalog doesn't mark as built on a third-party component or not. Their uses are counted under `designSystem`, since A and B can't be told apart for them.",
+          "type": "object",
+          "required": [
+            "instances",
+            "components"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "instances": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }

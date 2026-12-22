@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robberrones.github.io/ds-scanner-schema/contract/v1/message-error.json",
+  "$id": "https://hydrometer-ds.com/schemas/contract/v1/message-error.json",
   "title": "error",
   "description": "Adapter to core: a call failed, as an in-process adapter would throw. With `id`, the call it answers; without, the adapter can't go on. Either way the core fails the repo with the message.",
   "type": "object",
