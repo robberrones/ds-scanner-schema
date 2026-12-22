@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Design system scanner teams file",
+  "description": "Which team owns what, for every repo of a scan (US-32): whole repos, folders within them, and the CODEOWNERS and Backstage owners that belong to each team. Given to the scan with --teams. See docs/teams.md.",
+  "type": "object",
+  "required": ["teams"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "The JSON Schema for this file, which gives editors autocomplete and validation.",
+      "type": "string"
+    },
+    "teams": {
+      "description": "One key for each team, named as the results and the report should name it.",
+      "type": "object",
+      "propertyNames": {
+        "minLength": 1,
+        "not": { "anyOf": [{ "pattern": "\\+" }, { "const": "People without a team" }] }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repos": {
+            "description": "Repos the team owns whole, named as their results folders are, such as \"web-checkout\". A repo belongs to one team; give parts of it to others with \"paths\".",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "paths": {
+            "description": "Folders and files the team owns, by repo: globs from the scanned folder, like the config's \"paths\", such as { \"web-react\": [\"apps/checkout/**\"] }. They come before everything else, so they also give a shared folder to one team.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          },
+          "owners": {
+            "description": "CODEOWNERS owners, team handles, people and emails, and Backstage owners that belong to the team, such as \"@failte/payments\" or \"group:payments\". Compared without case. An owner belongs to one team.",
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

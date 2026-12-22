@@ -39,6 +39,52 @@
       },
       "unevaluatedProperties": false
     },
+    "byOwner": {
+      "type": "object",
+      "description": "Each owner across the repos of the scan (US-32): a team in several repos is one line, and an app or repo owner keeps its repo. Left out by results before 1.6.",
+      "required": [
+        "coverage",
+        "owners"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/ownerCoverage"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/$defs/owner"
+              }
+            ],
+            "required": [
+              "repos"
+            ],
+            "properties": {
+              "owner": true,
+              "kind": true,
+              "sources": true,
+              "files": true,
+              "componentShare": true,
+              "breakdown": true,
+              "repos": {
+                "description": "The repos the owner has files in. An app or repo owner has one.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
     "tokenCoverage": {
       "description": "Token coverage across the repos of the scan. Left out by results before 1.2.",
       "$ref": "token-coverage.json#/$defs/scan"
@@ -527,6 +573,207 @@
               }
             }
           }
+        }
+      }
+    },
+    "share": {
+      "type": "object",
+      "required": [
+        "share",
+        "designSystem",
+        "counted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "share": {
+          "description": "Design system instances over counted ones, or null when none are counted.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "designSystem": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counted": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ownerCoverage": {
+      "description": "Each owner source's share of the scan's files, sources with none left out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "teams-file": {
+          "type": "object",
+          "required": [
+            "files",
+            "share"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "codeowners": {
+          "type": "object",
+          "required": [
+            "files",
+            "share"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "backstage": {
+          "type": "object",
+          "required": [
+            "files",
+            "share"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "app": {
+          "type": "object",
+          "required": [
+            "files",
+            "share"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "repo": {
+          "type": "object",
+          "required": [
+            "files",
+            "share"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "owner": {
+      "type": "object",
+      "description": "One owner's numbers (US-32). Since 1.6.",
+      "required": [
+        "owner",
+        "kind",
+        "sources",
+        "files",
+        "componentShare",
+        "breakdown"
+      ],
+      "properties": {
+        "owner": {
+          "description": "A team, a shared owner such as `Payments + Web`, `People without a team`, an app or package folder, or the repo's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "description": "`team`; `shared`, for files several teams own, counted once; `people`, for files owned only by people not in a team; `app` or `repo`, for code no team source names.",
+          "enum": [
+            "team",
+            "shared",
+            "people",
+            "app",
+            "repo"
+          ]
+        },
+        "sources": {
+          "description": "The sources that gave the owner its files, in order.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "teams-file",
+              "codeowners",
+              "backstage",
+              "app",
+              "repo"
+            ]
+          },
+          "minItems": 1
+        },
+        "files": {
+          "description": "The scan's files the owner has.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "componentShare": {
+          "$ref": "#/$defs/share"
+        },
+        "breakdown": {
+          "type": "object",
+          "$ref": "#/$defs/breakdown",
+          "unevaluatedProperties": false
         }
       }
     }

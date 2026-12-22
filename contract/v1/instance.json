@@ -160,6 +160,21 @@
         "recovered": {
           "description": "The file has syntax errors, so this instance was read from what the parser recovered and may be incomplete.",
           "const": true
+        },
+        "owner": {
+          "description": "Who owns the file, filled by the core (US-32): a team, a shared owner such as `Payments + Web`, `People without a team`, an app or package folder, or the repo's name. Never a person's handle. Adapters leave it out. Since `1.9.0`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "ownerSource": {
+          "description": "Where `owner` came from, the first of these that names one: `teams-file`, `codeowners`, `backstage`, `app` or `repo`. Filled by the core. Since `1.9.0`.",
+          "enum": [
+            "teams-file",
+            "codeowners",
+            "backstage",
+            "app",
+            "repo"
+          ]
         }
       },
       "if": {

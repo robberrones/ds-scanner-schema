@@ -239,6 +239,28 @@
         }
       }
     },
+    "byOwner": {
+      "type": "object",
+      "description": "Each owner's component share and breakdown, and each owner source's coverage (US-32). Left out when the repo failed, and by results before 1.6.",
+      "required": [
+        "coverage",
+        "owners"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "$ref": "summary.json#/$defs/ownerCoverage"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "summary.json#/$defs/owner",
+            "unevaluatedProperties": false
+          }
+        }
+      }
+    },
     "byCase": {
       "description": "How each entry's template tags are written, for entries with any.",
       "type": "object",
