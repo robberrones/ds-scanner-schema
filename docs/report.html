@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Write HTML reports with hydrometer report · Hydrometer</title>
-<meta name="description" content="hydrometer report turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the whole scan and one for each repo, keeps the reports of earlier scans, and adds them to a history page so you can follow the numbers over time.">
-<meta name="robots" content="noindex">
+<meta name="description" content="hydrometer report turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the scan and one for its repo, and keeps the reports of earlier scans.">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/report.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html" aria-current="page">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,13 +62,14 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
 <main id="content" tabindex="-1">
 <article>
 <h1 id="write-html-reports-with-hydrometer-report">Write HTML reports with <code>hydrometer report</code></h1>
-<p><code>hydrometer report</code> turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the whole scan and one for each repo, keeps the reports of earlier scans, and adds them to a history page so you can follow the numbers over time.</p>
+<p><code>hydrometer report</code> turns the results of a scan into HTML reports you can send to a client. Each report is one file that opens in any browser, offline, with nothing to install. Every run writes a report of the scan and one for its repo, and keeps the reports of earlier scans.</p>
 <p>This page covers:</p>
 <ul>
 <li><a href="#before-you-start">Before you start</a></li>
@@ -81,7 +78,6 @@
 <li><a href="#the-reports-it-writes">The reports it writes</a></li>
 <li><a href="#what-each-report-shows">What each report shows</a></li>
 <li><a href="#links-to-files">Links to files</a></li>
-<li><a href="#the-history">The history</a></li>
 <li><a href="#large-repos">Large repos</a></li>
 <li><a href="#review-the-report">Review the report</a></li>
 <li><a href="#examples">Examples</a></li>
@@ -89,17 +85,17 @@
 </ul>
 <h2 id="before-you-start">Before you start</h2>
 <ul>
-<li><strong>Node 20 or later.</strong></li>
-<li><strong>A results folder from <code>hydrometer scan</code>.</strong> <code>report</code> reads what <a href="scan.html"><code>scan</code></a> wrote: <code>summary.json</code>, and each repo's <code>snapshot.json</code>, <code>instances.jsonl</code>, <code>diagnostics.jsonl</code> and <code>values.jsonl</code>. It doesn't scan anything itself, and it doesn't need the repos.</li>
+<li><strong>Node 22 or later.</strong></li>
+<li><strong>A results folder from <code>hydrometer scan</code>.</strong> <code>report</code> reads what <a href="scan.html"><code>scan</code></a> wrote: <code>summary.json</code>, and the repo's <code>snapshot.json</code>, <code>instances.jsonl</code>, <code>diagnostics.jsonl</code> and <code>values.jsonl</code>. It doesn't scan anything itself, and it doesn't need the repo.</li>
 <li><strong>Nothing else.</strong> <code>report</code> works offline, like every command: it makes no network calls, and the reports it writes make none either. See <a href="scan.html#working-offline">Working offline</a>.</li>
 </ul>
 <blockquote>
-<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+<p><strong>Install:</strong> <code>npm install -g hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
 </blockquote>
 <h2 id="quick-start">Quick start</h2>
 <ol>
 <li>
-<p>Scan one or more repos. This writes <code>scan-results/</code> in the current folder:</p>
+<p>Scan a repo. This writes <code>scan-results/</code> in the current folder:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
 </li>
@@ -108,16 +104,14 @@
 <pre tabindex="0"><code class="language-bash">hydrometer report scan-results
 </code></pre>
 <pre tabindex="0"><code class="language-text">Wrote 2 reports of the scan of 15 Dec 2026, 21:59 UTC:
-  scan-results/reports/2026-12-15T215952Z.html (222 KB)
-  scan-results/reports/2026-12-15T215952Z-samples.html (221 KB)
-History of 1 scan: scan-results/reports/history.html
+  scan-results/reports/2026-12-15T215952Z.html (233 KB)
+  scan-results/reports/2026-12-15T215952Z-samples.html (227 KB)
 </code></pre>
 </li>
 <li>
 <p>Open <code>scan-results/reports/2026-12-15T215952Z.html</code> in a browser. To send it to a client, attach the file: it has everything in it.</p>
 </li>
 </ol>
-<p><img src="images/report-summary.png" alt="The top of a scan report of five sample repos: the key findings, the contents, the summary and the start of the component share chart"></p>
 <h2 id="options-and-exit-codes">Options and exit codes</h2>
 <pre tabindex="0"><code class="language-text">hydrometer report &lt;results-folder&gt; [options]
 </code></pre>
@@ -130,10 +124,6 @@ History of 1 scan: scan-results/reports/history.html
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>--brand &lt;file&gt;</code></td>
-<td>Use your brand instead of Hydrometer's: your name, logo and accent color. See <a href="#use-your-brand">Use your brand</a>.</td>
-</tr>
 <tr>
 <td><code>--force</code></td>
 <td>Write new reports for a scan that already has them, beside the old ones. See <a href="#never-overwritten">Never overwritten</a>.</td>
@@ -160,13 +150,13 @@ History of 1 scan: scan-results/reports/history.html
 </tr>
 <tr>
 <td><code>1</code></td>
-<td>Nothing was written: the folder isn't a results folder, holds results this version can't read, an option was wrong, or the brand file can't be used. The reason is printed to stderr.</td>
+<td>Nothing was written: the folder isn't a results folder, holds results this version can't read, or an option was wrong. The reason is printed to stderr.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h2 id="the-reports-it-writes">The reports it writes</h2>
-<p><code>report</code> reads the <strong>last scan</strong> in the folder: <code>summary.json</code>, and the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code>. A results folder can still hold folders from an older scan of other repos, because each scan replaces only its own repos' folders; those are left out.</p>
+<p><code>report</code> reads the <strong>last scan</strong> in the folder: <code>summary.json</code>, and the repo whose <code>snapshot.json</code> has the same <code>scannedAt</code>. A results folder can still hold the folder of an older scan of another repo, because each scan replaces only its own repo's folder; that one is left out. To report on several repos, scan each into its own results folder and report on each; see <a href="#examples">Examples</a>.</p>
 <p>Each run writes into <code>&lt;results-folder&gt;/reports/</code>:</p>
 <div class="table" tabindex="0">
 <table>
@@ -179,29 +169,20 @@ History of 1 scan: scan-results/reports/history.html
 <tbody>
 <tr>
 <td><code>2026-12-15T215952Z.html</code></td>
-<td>The <strong>scan report</strong>: the summary across repos, then a section for each repo. Named after the time the scan started, in UTC.</td>
+<td>The <strong>scan report</strong>: the summary, then a section for the repo. Named after the time the scan started, in UTC.</td>
 </tr>
 <tr>
 <td><code>2026-12-15T215952Z-samples.html</code></td>
-<td>A <strong>repo report</strong> for each repo, named after its results folder: the same sections, for that repo alone, without the summary across repos.</td>
-</tr>
-<tr>
-<td><code>history.json</code></td>
-<td>One entry for every report written so far. See <a href="#the-history">The history</a>.</td>
-</tr>
-<tr>
-<td><code>history.html</code></td>
-<td>Every scan reported so far, newest first.</td>
+<td>The <strong>repo report</strong>, named after the repo's results folder: the same sections, for the repo alone, without the summary.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Each report links to the others of the same scan: the repo names in the scan report open the repo reports, and each repo report links back.</p>
+<p>The two link to each other: the repo's name in the scan report opens the repo report, and the repo report links back.</p>
 <p>A report is one HTML file with all its styles, fonts, logos and its script inside it. It loads nothing: no fonts, scripts, styles or images from anywhere else, and its content security policy stops it from trying. So it opens the same offline, attached to an email, or from a shared drive.</p>
 <h3 id="how-it-looks">How it looks</h3>
 <p>Reports use the Hydrometer design system, as its website does: its colors, its type (Bricolage Grotesque for headings, Inter for text, JetBrains Mono for code) and its logo. They have a Light and a Dark theme, and follow the reader's system: a reader whose computer is set to Dark sees the Dark theme. A printed report is always Light.</p>
 <p>The fonts are embedded in each report, which adds about 150 KB, so a report reads the same on any computer, offline. Every color pair in both themes reaches WCAG AA contrast: 4.5:1 for text and 3:1 for chart bars and the focus ring.</p>
-<p>To use your own logo and color instead, see <a href="#use-your-brand">Use your brand</a>.</p>
 <h3 id="never-overwritten">Never overwritten</h3>
 <p>Each scan replaces its results, so the reports are what keep a scan's numbers. <code>report</code> never overwrites one. When the scan already has reports, it writes nothing and says where they are:</p>
 <pre tabindex="0"><code class="language-text">The scan of 15 Dec 2026, 21:59 UTC already has reports, so nothing was written:
@@ -213,7 +194,7 @@ Pass --force to write new ones beside them.
 <p><code>scan</code> never touches <code>reports/</code>. A repo whose name would be <code>reports</code> gets the results folder <code>reports-2</code> instead.</p>
 <h2 id="what-each-report-shows">What each report shows</h2>
 <p>A report is written for the person the audit is for, as well as for whoever runs it. It opens with <strong>key findings</strong> in plain words, shows the main numbers as <strong>charts</strong>, starts each section with a sentence saying what it shows and how to read it, and keeps the long detail <strong>collapsed</strong> until it's opened.</p>
-<p>The scan report has these sections, in this order. A repo report has the same ones for its repo, from its own <code>snapshot.json</code>, apart from the summary.</p>
+<p>The scan report has these sections, in this order. The repo report has the same ones for its repo, apart from the summary.</p>
 <div class="table" tabindex="0">
 <table>
 <thead>
@@ -231,53 +212,23 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Summary</strong></td>
-<td>Repos scanned, adopting and failed, components used and unused, and a line per repo with its files, instances, component share and commit.</td>
-<td><code>summary.json</code>, each <code>snapshot.json</code></td>
+<td>Repos scanned and failed, and a line for the repo with its status, files, instances and commit.</td>
+<td><code>summary.json</code>, <code>snapshot.json</code></td>
 </tr>
 <tr>
-<td><strong>Component share</strong></td>
-<td>A chart of each repo's share, then each repo's share and each entry's, with the instances from the design system and the instances counted. A repo report charts its entries.</td>
-<td><code>componentShare</code> in each snapshot; see <a href="scan.html#component-share">Component share</a></td>
-</tr>
-<tr>
-<td><strong>Design system and third-party</strong></td>
-<td>A chart of the six lines every counted instance is on, from the design system's own components to the team's own built on a third-party library, then a table of the lines and one of each third-party library on each line. Notes say whether component share includes design system components built on a third-party library, and name the components the catalog doesn't mark yet. See <a href="third-party.html#in-the-report">See each third-party library's share</a>.</td>
-<td><code>breakdown</code> in <code>summary.json</code>, or in the snapshot for a repo report</td>
-</tr>
-<tr>
-<td><strong>By team</strong></td>
-<td>A chart of each owner's component share, then a table of each owner's kind, repos, sources, files, instances, component share and share of third-party components used directly. Owners are teams, shared owners, people without a team, app folders and repos. A note says where they come from; when no source names a team, it says these are app folders and repos, not teams. See <a href="teams.html#in-the-report">See adoption by team</a>.</td>
-<td><code>byOwner</code> in <code>summary.json</code>, or in the snapshot for a repo report</td>
-</tr>
-<tr>
-<td><strong>Reach</strong></td>
-<td>A chart of how many repos use each component, when the scan has more than one, then each design system component used, the repos that use it and on which platforms.</td>
-<td><code>reach</code></td>
-</tr>
-<tr>
-<td><strong>Unused components</strong></td>
-<td>The catalog components no repo uses, and the names unused on a platform.</td>
-<td><code>unused</code></td>
-</tr>
-<tr>
-<td><strong>Version drift</strong></td>
-<td>A chart of each package's apps by how far behind they are, then by package, how many apps are up to date or behind, then each app's installed and latest version and its drift. An app at the repo's root is called that, not <code>.</code>.</td>
-<td><code>versions</code>; see <a href="scan.html#versions">Versions</a></td>
-</tr>
-<tr>
-<td><strong>Prop usage</strong></td>
-<td>For the 20 components with the most instances: each prop's count by platform, expressions, props set to their default, the top values, and the props never set. The rest are in <code>summary.json</code>.</td>
-<td><code>props</code>; see <a href="scan.html#prop-usage">Prop usage</a></td>
+<td><strong>Most used components</strong></td>
+<td>Each design system component's uses, by its name on each platform, most used first.</td>
+<td><code>components</code> in <code>snapshot.json</code></td>
 </tr>
 <tr>
 <td><strong>Token coverage</strong></td>
-<td>A chart of the coverage of each category: color, spacing, type, radius and shadow. Then a chart by repo, or by entry in a repo report, and the coverage of each repo and entry, with its token uses, hardcoded and unresolved values. The scan report ends it with <strong>Hardcoded values by suggested token</strong>, collapsed: each token, its value, how many values could use it and in which repos. A repo whose coverage wasn't measured has a note saying why. See <a href="tokens.html">Measure token coverage</a>.</td>
-<td><code>tokenCoverage</code> in each snapshot, <code>values.jsonl</code></td>
+<td>A chart of the coverage of each category: color, spacing, type, radius and shadow. Then the coverage of the repo and of each entry, with its token uses, hardcoded and unresolved values. The scan report ends it with <strong>Hardcoded values by suggested token</strong>, collapsed: each token, its value and how many values could use it. A repo whose coverage wasn't measured has a note saying why. See <a href="tokens.html">Measure token coverage</a>.</td>
+<td><code>tokenCoverage</code> in <code>snapshot.json</code>, <code>values.jsonl</code></td>
 </tr>
 <tr>
 <td><strong>Repo</strong></td>
-<td>For each repo: what was scanned, its status, <code>Scanned</code> or <code>Failed</code> with its error, config, commit, remote, folder in the repo, files and instances. In the scan report, each repo's section is collapsed.</td>
-<td>each <code>snapshot.json</code></td>
+<td>What was scanned, its status, <code>Scanned</code> or <code>Failed</code> with its error, config, commit, remote, folder in the repo, files and instances. In the scan report, the repo's section is collapsed.</td>
+<td><code>snapshot.json</code></td>
 </tr>
 <tr>
 <td><strong>Unresolved instances</strong></td>
@@ -306,7 +257,7 @@ Pass --force to write new ones beside them.
 </tr>
 <tr>
 <td><strong>Every instance by component</strong></td>
-<td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>default: variant</code>, <code>guessed</code> or <code>recovered</code>.</td>
+<td>Every instance, grouped by component and source. Open a group to list its instances, each with its file, line, platform, entry and notes, such as <code>as DSButton</code>, <code>wraps Button</code>, <code>guessed</code> or <code>recovered</code>.</td>
 <td><code>instances.jsonl</code></td>
 </tr>
 </tbody>
@@ -315,19 +266,12 @@ Pass --force to write new ones beside them.
 <p>The last six sections are collapsed, with their counts in their headings, such as <strong>Unresolved instances (2)</strong>. Click a heading to open it. They open without JavaScript; a link to one, such as from the key findings, opens it too.</p>
 <p>Every table sorts by any column: click its heading, and click again to reverse. Percentages have one decimal place in tables, such as <code>85.1%</code>, and are whole in the findings and charts, such as <code>85%</code>.</p>
 <h3 id="key-findings">Key findings</h3>
-<p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan where every app is up to date has no finding about drift. For the five sample repos they read:</p>
-<pre tabindex="0"><code class="language-text">82% of the component instances counted are from the design system, across 5 repos. The lowest is web-react, at 71%; the highest is mobile-rn, at 100%.
-framer-motion is the largest third-party library, at 3% of the component instances counted: 2 used directly and 1 inside the team's own components.
-All 5 repos use the design system.
-2 apps are one or more major versions behind: web-angular uses @failte/ds-angular 2.0.3, 2 majors behind 4.0.0; web-react uses @failte/ds-react 4.2.0, 1 major behind 5.1.0.
-2 catalog components are never used: Banner and Tabs.
-Button and Card reach the most repos: all 5. Chip, DatePicker, Field, Heading, Link, TextField and Tooltip are in the fewest: 1 repo.
-2 instances still set a deprecated prop: in web-angular, ftng-alert sets kind; in web-react, Alert sets kind.
-25% of the style values counted use design tokens, across 5 repos. The lowest is shadow, at 0%; the highest is color, at 44%.
-The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token color.text.muted has the same value.
-2 instances (in web-react and web-vue) are unresolved: their component can't be known without running the code, so they aren't counted in component share.
-1 instance in web-angular was matched to its component only by Angular's naming convention, so the match may be wrong. Design system components listed in the catalog are matched by their selectors instead.
-3 files (in web-angular, web-react and web-vue) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
+<p>The key findings are worked out from the results, never written by hand, so they're the same every time for the same scan. Each is left out when it has nothing to say: a scan with no hardcoded values has no finding about them. For the samples they read:</p>
+<pre tabindex="0"><code class="language-text">Button and FailteButton are the most used design system components, with 7 uses each.
+37% of the style values counted use design tokens, across 1 repo. The lowest is shadow, at 0%; the highest is radius, at 60%.
+The most-used hardcoded value is #5c5770, written 4 times in 1 repo; the token color.text.muted has the same value.
+2 instances (in samples) are unresolved: their component can't be known without running the code.
+3 files (in samples) have syntax errors or markup problems. They were still read, but some of their instances may be missing or misread.
 </code></pre>
 <div class="table" tabindex="0">
 <table>
@@ -339,66 +283,34 @@ The most-used hardcoded value is #5c5770, written 4 times in 4 repos; the token 
 </thead>
 <tbody>
 <tr>
-<td>The share of instances from the design system, and the repos with the lowest and highest</td>
-<td>Something was counted. A repo report gives its entries' lowest and highest instead.</td>
-</tr>
-<tr>
-<td>The largest third-party library, with its share and its uses directly, inside design system components and inside the team's own</td>
-<td>Any third-party component with a known package was counted. See <a href="third-party.html">See each third-party library's share</a>.</td>
-</tr>
-<tr>
-<td>The team with the lowest component share, and the one with the highest</td>
-<td>Two or more teams were counted, from a teams file, CODEOWNERS or Backstage. See <a href="teams.html">See adoption by team</a>.</td>
-</tr>
-<tr>
-<td>How many repos use the design system, and any that don't</td>
-<td>The scan report, always.</td>
-</tr>
-<tr>
-<td>The apps one or more majors behind, with their versions</td>
-<td>Any app is a major behind.</td>
-</tr>
-<tr>
-<td>The catalog components never used</td>
-<td>Any component is unused.</td>
-</tr>
-<tr>
-<td>The components in the most and fewest repos</td>
-<td>The scan has more than one repo. A repo report gives its most used component instead.</td>
-</tr>
-<tr>
-<td>The instances that still set a deprecated prop</td>
-<td>Any instance does. See <a href="definitions.html">Read design system definitions</a>.</td>
+<td>The most used design system components, with their uses</td>
+<td>Any design system component was used.</td>
 </tr>
 <tr>
 <td>The share of style values that use design tokens, and the categories with the lowest and highest</td>
-<td>Token coverage was measured, and a style value was counted. It names the repos it wasn't measured in. See <a href="tokens.html">Measure token coverage</a>.</td>
+<td>Token coverage was measured, and a style value was counted. See <a href="tokens.html">Measure token coverage</a>.</td>
 </tr>
 <tr>
 <td>The hardcoded value written most often, and the token with its value or the nearest one</td>
 <td>Any value is hardcoded.</td>
 </tr>
 <tr>
-<td>Failed repos, unresolved instances, instances matched only by Angular's naming convention, and files with syntax errors or markup problems</td>
+<td>A failed repo, unresolved instances, instances matched only by Angular's naming convention, and files with syntax errors or markup problems</td>
 <td>Any of them happened: they make the numbers less certain. See <a href="angular.html#the-naming-convention-is-a-guess">The naming convention is a guess</a>.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <h3 id="charts">Charts</h3>
-<p>The charts are drawn inside the report as SVG, so it stays one file that works offline and without JavaScript. Each has its numbers written beside its bars, a text alternative that screen readers read out with every number, and its table right below it. The version drift chart's colors have a legend, and each bar's counts are written beside it, so the chart doesn't depend on telling colors apart.</p>
-<p>For the samples, the prop usage of <code>Button</code> reads:</p>
-<pre tabindex="0"><code class="language-text">Button
-26 instances, 1 with a spread, which may set any prop.
-
-Prop     Set  Platforms                                       Expressions  Set to default  Top values
-variant  12   react 4, vue 3, angular 3, web-components 2     0            3               &quot;primary&quot; 6 (2 default), &quot;secondary&quot; 5, &quot;solid&quot; 1 (1 default)
-label    5    react-native 5                                  0            0               &quot;Cancel&quot; 1, &quot;Save&quot; 1, &quot;See all&quot; 1, &quot;Use Face ID&quot; 1, &quot;Use fingerprint&quot; 1
-onClick  2    react 1, vue 1                                  2            0               –
-
-Never set: disabled on react; onPress on react-native; size on react.
+<p>The charts are drawn inside the report as SVG, so it stays one file that works offline and without JavaScript. Each has its numbers written beside its bars, a text alternative that screen readers read out with every number, and its table right below it, so the chart doesn't depend on telling colors apart.</p>
+<p>For the samples, the token coverage chart reads:</p>
+<pre tabindex="0"><code class="language-text">Color     50% (18 of 36)
+Spacing   29% (10 of 34)
+Type      26% (6 of 23)
+Radius    60% (6 of 10)
+Shadow    0% (0 of 4)
 </code></pre>
-<p>And its files with syntax errors:</p>
+<p>The files with syntax errors read:</p>
 <pre tabindex="0"><code class="language-text">Where                                                     Kind           First problem                                  Recovered instances
 apps/web-angular/src/app/promo/promo.component.html:2:3  Syntax errors  Opening tag &quot;div&quot; not terminated. (1 syntax error).  1: ftng-card
 apps/web-react/src/pages/Promo.tsx:5:22                  Syntax errors  Expression expected. (1 syntax error).               1: Alert
@@ -417,21 +329,6 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;package&gt; has no version in designSystem.latestVersions, so its drift isn't measured.</code></td>
-<td>The config doesn't give the package's latest version.</td>
-<td>Add it to <code>designSystem.latestVersions</code>.</td>
-</tr>
-<tr>
-<td><code>&lt;repo&gt; has no usable ds-definitions.json, so props set to their default aren't counted and props never set aren't listed.</code></td>
-<td>The definitions are missing or can't be read.</td>
-<td>Run <code>hydrometer init --definitions-only</code>. See <a href="definitions.html">Read design system definitions</a>.</td>
-</tr>
-<tr>
-<td><code>&lt;repo&gt; has no ds-components.json, so components aren't grouped across platforms ...</code> or <code>Components marked &quot;No&quot; aren't in their repo's catalog ...</code></td>
-<td>No catalog, or a component it doesn't list.</td>
-<td>Run <code>hydrometer init --catalog-only</code>, or add the component. See <a href="catalog.html">Review the component catalog</a>.</td>
-</tr>
-<tr>
 <td><code>Not in a git repo, so the commit is unknown and files aren't linked.</code></td>
 <td>The scanned folder isn't in a git repo.</td>
 <td>Scan a git checkout, or a git URL.</td>
@@ -447,11 +344,6 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 <td>Add the <code>tokens</code> key. See <a href="tokens.html">Measure token coverage</a>.</td>
 </tr>
 <tr>
-<td><code>These results are from a scan before owners were added.</code></td>
-<td>The results were written by a scanner older than results <code>1.6</code>.</td>
-<td>Scan again. See <a href="teams.html">See adoption by team</a>.</td>
-</tr>
-<tr>
 <td><code>The repo had uncommitted changes when it was scanned, so linked files may not match what was counted.</code></td>
 <td>The scan warned about changes not committed.</td>
 <td>Commit, then scan again.</td>
@@ -460,70 +352,6 @@ apps/web-vue/src/components/PromoCard.vue:7:5            Syntax errors  Element 
 </table>
 </div>
 <p>A failed repo shows its error in its section, and is left out of every number, as in <code>summary.json</code>.</p>
-<h2 id="use-your-brand">Use your brand</h2>
-<p>A consultant can send reports under their own brand. Write a brand file, and pass it with <code>--brand</code>:</p>
-<pre tabindex="0"><code class="language-bash">hydrometer report scan-results --brand failte-brand.json
-</code></pre>
-<p>The reports then show your logo at the top, with &quot;Prepared by&quot; your name beside it, and use your accent color for links, buttons, the focus ring and the charts. Everything else stays the Hydrometer design system, so the report stays readable and accessible. A small &quot;Made with Hydrometer&quot; note stays in the footer. The history page uses your brand too.</p>
-<p><img src="images/report-brand.png" alt="The top of a scan report with the Failte Design brand: its logo, &quot;Prepared by Failte Design&quot;, and links in its green accent"></p>
-<h3 id="the-brand-file">The brand file</h3>
-<p>A brand file is JSON. Paths in it are from the brand file's folder. For Failte Design, whose design system is <code>@failte/ds-react</code> and friends, it reads:</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;name&quot;: &quot;Failte Design&quot;,
-  &quot;logo&quot;: &quot;failte-logo.svg&quot;,
-  &quot;logoDark&quot;: &quot;failte-logo-dark.svg&quot;,
-  &quot;accent&quot;: &quot;#0F6E5C&quot;,
-  &quot;accentDark&quot;: &quot;#5CC8A8&quot;
-}
-</code></pre>
-<p>This one is in the repo, at <code>samples/brand/failte-brand.json</code>, with its logos beside it. Try it on the samples:</p>
-<pre tabindex="0"><code class="language-bash">hydrometer scan samples
-hydrometer report scan-results --brand samples/brand/failte-brand.json
-</code></pre>
-<div class="table" tabindex="0">
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Required</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>name</code></td>
-<td>Yes</td>
-<td>Your name or your company's, shown as &quot;Prepared by&quot; and as the logo's text alternative. At most 80 characters.</td>
-</tr>
-<tr>
-<td><code>logo</code></td>
-<td>Yes</td>
-<td>Your logo for the Light theme: an SVG or PNG file of at most 200 KB. It's shown 40 pixels high.</td>
-</tr>
-<tr>
-<td><code>logoDark</code></td>
-<td>No</td>
-<td>Your logo for the Dark theme. Without it, the Dark theme shows <code>logo</code> on a white plate, so a dark logo still reads.</td>
-</tr>
-<tr>
-<td><code>accent</code></td>
-<td>Yes</td>
-<td>Your accent color for the Light theme, as a hex color such as <code>#0F6E5C</code>.</td>
-</tr>
-<tr>
-<td><code>accentDark</code></td>
-<td>In practice</td>
-<td>Your accent color for the Dark theme. Without it, <code>accent</code> is used in both themes, but no one color reaches 4.5:1 on both the Light and the Dark backgrounds, so give one. A lighter shade of your accent usually works.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>The brand file is checked before anything is written. A field it doesn't know, a logo that's missing, too large or not SVG or PNG, and an accent that doesn't reach WCAG AA contrast are each refused, all at once, with what to change:</p>
-<pre tabindex="0"><code class="language-text">The brand file failte-brand.json can't be used:
-  - &quot;accent&quot; #5B2BD6 has a contrast of 1.86:1 with the Dark theme's backgrounds, and links need at least 4.50:1 (WCAG AA). Give accentDark, a lighter color for the Dark theme.
-</code></pre>
-<p>An accent is checked against the report's page background and its shaded panels, in its theme, and needs 4.5:1 against both, because links sit on both. The contrast shown is the lower of the two.</p>
-<p>A logo is embedded as it is, so an SVG logo stays sharp at any size. A logo is shown as an image, so any script in an SVG doesn't run. Export a PNG at twice the size it's shown, 80 pixels high, so it stays sharp on high-resolution screens.</p>
 <h2 id="links-to-files">Links to files</h2>
 <p>When a repo's <code>origin</code> remote is on GitHub, GitLab or Bitbucket, every file and line in its sections links to that file on the host, <strong>at the scanned commit</strong>, so the link shows the code as it was counted even after the repo moves on. The commit links to the commit's page.</p>
 <div class="table" tabindex="0">
@@ -557,131 +385,29 @@ hydrometer report scan-results --brand samples/brand/failte-brand.json
 <p>Remotes can be <code>https://</code>, <code>ssh://</code> or scp-style, such as <code>git@github.com:failte/web.git</code>. Other hosts get no links, with a note.</p>
 <p><strong>A folder inside a bigger repo</strong> is linked through its path in the repo. <code>samples/</code> is a folder in this repo, so its snapshot has <code>&quot;pathInRepo&quot;: &quot;samples/&quot;</code>, and <code>apps/web-react/src/pages/Promo.tsx</code> links to <code>.../blob/&lt;commit&gt;/samples/apps/web-react/src/pages/Promo.tsx#L5</code>. Snapshots written before <code>schemaVersion</code> 1.1 don't have <code>pathInRepo</code>; their links assume the folder is the repo's root, with a note, so scan again if they're wrong.</p>
 <p>Links open the host's page, so the reader needs access to the repo on that host. The report itself still makes no requests.</p>
-<h2 id="the-history">The history</h2>
-<p>Every report written gets an entry in <code>reports/history.json</code>, and <code>reports/history.html</code> lists every scan, newest first:</p>
-<div class="table" tabindex="0">
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>What it shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Scanned</strong></td>
-<td>When the scan started.</td>
-</tr>
-<tr>
-<td><strong>Repos adopting</strong></td>
-<td>Repos adopting of repos scanned, with the change since the scan before.</td>
-</tr>
-<tr>
-<td><strong>Failed</strong></td>
-<td>Repos that failed.</td>
-</tr>
-<tr>
-<td><strong><code>&lt;repo&gt;</code> share</strong></td>
-<td>One column per repo ever reported: its component share, with the change since the last scan that included it, in points, such as <code>75.0% (+25.0)</code>. <code>–</code> when the scan didn't include it.</td>
-</tr>
-<tr>
-<td><strong>Apps behind</strong></td>
-<td>For each package, the apps a major or a minor behind, such as <code>@failte/ds-react: 1 major</code>.</td>
-</tr>
-<tr>
-<td><strong>Reports</strong></td>
-<td>Links to the scan's reports: <code>scan</code> and each repo.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Above the table, once there are two scans, a chart shows each repo's component share over time, oldest scan on the left, with its first and latest share written beside it, such as <code>50% → 75%</code>. The table sorts like the reports' tables. A dashboard comes with US-31, which will read <code>history.json</code>.</p>
-<p><code>history.json</code> holds <code>schemaVersion</code> <code>&quot;1.0&quot;</code> and <code>reports</code>, a list with one entry per report:</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;scannedAt&quot;: &quot;2026-12-15T21:59:52.216Z&quot;,
-  &quot;scope&quot;: &quot;scan&quot;,
-  &quot;file&quot;: &quot;2026-12-15T215952Z.html&quot;,
-  &quot;writtenAt&quot;: &quot;2026-12-15T21:59:52.637Z&quot;,
-  &quot;scannerVersion&quot;: &quot;0.0.0&quot;,
-  &quot;repos&quot;: { &quot;scanned&quot;: 1, &quot;failed&quot;: 0, &quot;adopting&quot;: 1 },
-  &quot;componentShare&quot;: { &quot;samples&quot;: 0.854 },
-  &quot;behind&quot;: {
-    &quot;@failte/ds-angular&quot;: { &quot;apps&quot;: 1, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1 },
-    &quot;@failte/ds-react&quot;: { &quot;apps&quot;: 1, &quot;minorsBehind&quot;: 0, &quot;majorsBehind&quot;: 1 },
-    ...
-  }
-}
-</code></pre>
-<div class="table" tabindex="0">
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>scannedAt</code></td>
-<td>The scan's time, as in its <code>summary.json</code>. Reports of one scan, including ones written with <code>--force</code>, share it.</td>
-</tr>
-<tr>
-<td><code>scope</code></td>
-<td><code>scan</code> for the scan report, or <code>repo</code> for a repo report, with the repo's name in <code>repo</code>.</td>
-</tr>
-<tr>
-<td><code>file</code></td>
-<td>The report's file name in <code>reports/</code>.</td>
-</tr>
-<tr>
-<td><code>writtenAt</code></td>
-<td>When the report was written.</td>
-</tr>
-<tr>
-<td><code>scannerVersion</code></td>
-<td>The version of the scanner that scanned.</td>
-</tr>
-<tr>
-<td><code>repos</code></td>
-<td>Repos scanned, failed and adopting: the scan's, or <code>1</code> or <code>0</code> for a repo report.</td>
-</tr>
-<tr>
-<td><code>componentShare</code></td>
-<td>Each successful repo's component share, by name, or <code>null</code> when nothing was counted.</td>
-</tr>
-<tr>
-<td><code>behind</code></td>
-<td>For each design system package: the <code>apps</code> using it, and how many are <code>minorsBehind</code> and <code>majorsBehind</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>To follow the numbers over time, keep scanning into the same results folder, say nightly, and run <code>report</code> after each scan. Moving <code>reports/</code> elsewhere starts a new history; <code>report</code> never deletes one.</p>
 <h2 id="large-repos">Large repos</h2>
-<p>Every report starts at about 200 KB, most of it the embedded fonts. The report holds every instance, so its size grows with the repos. Each instance is kept as compact data rather than as table rows, and each file path is stored once, so an instance takes about 30 bytes: a repo with 20,000 instances in 50 files gives a report of about 600 KB. A component's instances are drawn only when you open it, so even a large report opens quickly. The terminal gives each file's size.</p>
-<p>Printing draws and opens everything first, so a printed report of a large repo can run to many pages. Print a repo report rather than the scan report to keep it shorter.</p>
+<p>Every report starts at about 200 KB, most of it the embedded fonts. The report holds every instance, so its size grows with the repo. Each instance is kept as compact data rather than as table rows, and each file path is stored once, so an instance takes about 30 bytes: a repo with 20,000 instances in 50 files gives a report of about 600 KB. A component's instances are drawn only when you open it, so even a large report opens quickly. The terminal gives each file's size.</p>
+<p>Printing draws and opens everything first, so a printed report of a large repo can run to many pages. Print the repo report rather than the scan report to keep it a little shorter.</p>
 <h2 id="review-the-report">Review the report</h2>
 <ol>
 <li><strong>Read the key findings.</strong> They're what the client reads first, so check each one is right and that its link lands on the section it comes from.</li>
 <li><strong>Read the notes.</strong> Each one is a number the report couldn't give, and what to do about it.</li>
-<li><strong>Check the summary's failed repos.</strong> They're in no number. Fix them and scan again; the report of the new scan is a new file.</li>
+<li><strong>Check the summary for a failed repo.</strong> It's in no number. Fix it and scan again; the report of the new scan is a new file.</li>
 <li><strong>Check unresolved and guessed instances, and files with syntax errors.</strong> They're what the scan was least sure about. Many guessed Angular instances usually mean the catalog has no Angular names for the entry. A large share of files with errors usually means syntax the parser doesn't know; see <a href="parsing.html#files-with-syntax-errors">the parsing guide</a>.</li>
 <li><strong>Open a few instance links.</strong> They should land on the component on the scanned commit. If they land on the wrong file, the folder may have moved in the repo since the scan.</li>
-<li><strong>Look at it in both themes.</strong> Switch your system between Light and Dark: the report follows. With a brand file, check your logo reads in both.</li>
+<li><strong>Look at it in both themes.</strong> Switch your system between Light and Dark: the report follows.</li>
 <li><strong>Print to PDF to check how it reads on paper,</strong> if the client will print it. Printing opens every collapsed section first, and always uses the Light theme.</li>
 </ol>
 <h2 id="examples">Examples</h2>
-<p><strong>Scan several repos, then write their reports:</strong></p>
-<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile https://github.com/failte/admin.git --out results
-hydrometer report results
+<p><strong>Scan several repos, each into its own results folder, then write their reports:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web --out results/web &amp;&amp; hydrometer report results/web
+hydrometer scan ./mobile --out results/mobile &amp;&amp; hydrometer report results/mobile
+hydrometer scan https://github.com/failte/admin.git --out results/admin &amp;&amp; hydrometer report results/admin
 </code></pre>
-<p><strong>Report each night, keeping the history:</strong></p>
-<pre tabindex="0"><code class="language-bash">hydrometer scan ./web ./mobile --out /audits/failte &amp;&amp; hydrometer report /audits/failte
+<p><strong>Report each night:</strong></p>
+<pre tabindex="0"><code class="language-bash">hydrometer scan ./web --out /audits/failte-web &amp;&amp; hydrometer report /audits/failte-web
 </code></pre>
-<p><code>/audits/failte/reports/history.html</code> then shows one row per night.</p>
-<p><strong>Write a client's reports under your brand:</strong></p>
-<pre tabindex="0"><code class="language-bash">hydrometer report results --brand ~/brand/failte-brand.json
-</code></pre>
+<p><code>/audits/failte-web/reports/</code> then holds a scan report and a repo report for each night: each scan replaces the results, never the reports.</p>
 <p><strong>Write a newer report of an old scan after upgrading:</strong></p>
 <pre tabindex="0"><code class="language-bash">hydrometer report results --force
 </code></pre>
@@ -692,23 +418,15 @@ The folder isn't a results folder, or the scan didn't finish. Pass the folder <c
 A newer Hydrometer wrote the results. Upgrade, or scan again with this version.</p>
 <p><strong><code>&lt;file&gt; has no schemaVersion, so an older scanner wrote it.</code></strong>
 The results are from before <code>snapshot.json</code> had a version, when each repo had a <code>repo.json</code>. Scan again.</p>
-<p><strong><code>reports/history.json can't be read (...), so the report wasn't written.</code></strong>
-The history file was edited or cut short. Fix it, or move it aside to start a new history; the reports beside it are kept.</p>
 <p><strong>A repo is missing from the report.</strong>
-It wasn't in the last scan: <code>report</code> shows only the repos whose <code>snapshot.json</code> has the same <code>scannedAt</code> as <code>summary.json</code>. Scan every repo you want in one run.</p>
-<p><strong><code>The brand file &lt;file&gt; can't be used:</code> followed by a list.</strong>
-Each line names a field and what to change. An accent that's too light for the Light theme needs a darker color; one that's too dark for the Dark theme needs <code>accentDark</code>, a lighter color. See <a href="#the-brand-file">The brand file</a>.</p>
-<p><strong><code>--brand needs the path to a brand file, such as --brand failte-brand.json.</code></strong>
-<code>--brand</code> was the last option, or was followed by another option. Give the brand file's path after it.</p>
-<p><strong>Your logo is hard to see in the Dark theme.</strong>
-Give <code>logoDark</code>, a version of your logo for dark backgrounds. Without it, the Dark theme shows your logo on a white plate.</p>
+It wasn't in the last scan: <code>report</code> shows only the repo whose <code>snapshot.json</code> has the same <code>scannedAt</code> as <code>summary.json</code>. Scan each repo into its own results folder with <code>--out</code>, and report on each.</p>
 <p><strong>The scan already has reports, but you changed something.</strong>
 Changing the config or the code needs a new scan, which gets its own reports. <code>--force</code> only writes the same scan again.</p>
 </article>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

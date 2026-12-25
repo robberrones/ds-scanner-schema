@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Write an adapter against the contract · Hydrometer</title>
 <meta name="description" content="An adapter reads one platform's code and reports what it finds: each component use as an instance, each design system component's props as a definition, and anything worth knowing as a diagnostic. The contract defines those events as JSON Schemas, so an adapter can be written in any language, and checked, without reading the core's code. Adapters that run in process get TypeScript types for the calls the core makes; adapters in a separate process get the same calls as JSON lines, through the out-of-process protocol.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/contract.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html" aria-current="page">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -97,7 +94,7 @@
 <li><strong>A JSON Schema validator</strong> for checking your events, such as Ajv for JavaScript. The schemas use JSON Schema 2020-12.</li>
 </ul>
 <blockquote>
-<p><strong>Status:</strong> The contract is in place, and all five built-in adapters use it. The core checks every adapter's contract version, and can run an adapter in a separate process over <a href="#the-out-of-process-protocol">the out-of-process protocol</a>; <code>hydrometer adapter-host</code> serves the built-in adapters that way. A config can't yet name an adapter that isn't built in: that's US-59. See <a href="adapters.html">List and check adapters</a>.</p>
+<p><strong>Status:</strong> The contract is in place, and all five built-in adapters use it. The core checks every adapter's contract version, and can run an adapter in a separate process over <a href="#the-out-of-process-protocol">the out-of-process protocol</a>; <code>hydrometer adapter-host</code> serves the built-in adapters that way. A config can't yet name an adapter that isn't built in; that's planned. See <a href="adapters.html">List and check adapters</a>.</p>
 </blockquote>
 <h2 id="quick-start">Quick start</h2>
 <ol>
@@ -159,7 +156,7 @@ validate(instance) || console.log(validate.errors);
 </tr>
 <tr>
 <td><code>summary.json</code></td>
-<td>A scan's <code>summary.json</code>, across its repos. Also holds the definitions <code>snapshot.json</code> shares with it.</td>
+<td>A scan's <code>summary.json</code>. Also holds the definitions <code>snapshot.json</code> shares with it.</td>
 <td><code>…/contract/v1/summary.json</code></td>
 </tr>
 <tr>
@@ -190,10 +187,10 @@ validate(instance) || console.log(validate.errors);
 </tbody>
 </table>
 </div>
-<p>The schemas are published at their <code>$id</code> URLs when they change on <code>main</code>, next to the config schema and the <a href="teams.html#the-teams-file">teams file schema</a>. The domain is kept if the product is ever renamed, so the URLs keep working.</p>
+<p>The schemas are published at their <code>$id</code> URLs when they change on <code>main</code>, next to the config schema. The domain is kept if the product is ever renamed, so the URLs keep working.</p>
 <p>All of them reject keys they don't list, so a misspelled field fails validation instead of being dropped.</p>
 <h3 id="result-files">Result files</h3>
-<p><code>snapshot.json</code> and <code>summary.json</code> aren't events adapters emit: the core writes them from the events, for reports, dashboards and scripts. They have their own format version, <code>schemaVersion</code>, at the top of each file: <code>1.6</code> today: <code>1.1</code> added <code>pathInRepo</code> to <code>snapshot.json</code>, <code>1.2</code> added <code>tokenCoverage</code> to both files and <code>values.jsonl</code> beside them, <code>1.3</code> added <code>suggestion.import</code> to <code>values.jsonl</code>, <code>1.4</code> added <code>guessedInstances</code> to <code>snapshot.json</code>, <code>1.5</code> added <code>breakdown</code> to both files, and <code>1.6</code> added <code>byOwner</code> to both files. A new field raises its minor; a reader written for <code>1.0</code> can read any <code>1.x</code> by ignoring fields it doesn't know. Every field is described in <a href="scan.html#snapshotjson">the scan guide</a>. A snapshot for a failed repo must have <code>error</code>, and one for a repo that didn't fail mustn't.</p>
+<p><code>snapshot.json</code> and <code>summary.json</code> aren't events adapters emit: the core writes them from the events, for reports, dashboards and scripts. They have their own format version, <code>schemaVersion</code>, at the top of each file: <code>1.6</code> today: <code>1.1</code> added <code>pathInRepo</code> to <code>snapshot.json</code>, <code>1.2</code> added <code>tokenCoverage</code> to both files and <code>values.jsonl</code> beside them, <code>1.3</code> added <code>suggestion.import</code> to <code>values.jsonl</code>, <code>1.4</code> added <code>guessedInstances</code> to <code>snapshot.json</code>, <code>1.5</code> added <code>package</code> and <code>builtOn</code> to <code>instances.jsonl</code>, and <code>1.6</code> added <code>components</code> to <code>snapshot.json</code>. Before the public launch, <code>1.5</code> and <code>1.6</code> were changed in place, as <a href="#breaking-changes-before-the-launch">Breaking changes before the launch</a> records. A new field raises its minor; a reader written for <code>1.0</code> can read any <code>1.x</code> by ignoring fields it doesn't know. Every field is described in <a href="scan.html#snapshotjson">the scan guide</a>. A snapshot for a failed repo must have <code>error</code>, and one for a repo that didn't fail mustn't.</p>
 <h2 id="instance">Instance</h2>
 <p>One use of a component in a file. These fields are always present:</p>
 <div class="table" tabindex="0">
@@ -223,7 +220,7 @@ validate(instance) || console.log(validate.errors);
 </tr>
 <tr>
 <td><code>source</code></td>
-<td><code>ds</code> (a package in the entry's <code>packages</code>), <code>local</code> (declared in the repo), <code>third-party</code> (any other package) or <code>unresolved</code> (can't be known without running the code). A platform's own components, such as HTML elements or React Native's <code>View</code>, aren't instances.</td>
+<td><code>ds</code> (a package in the entry's <code>packages</code>), <code>local</code> (declared in the repo), <code>third-party</code> (any other package) or <code>unresolved</code> (can't be known without running the code). A platform's own components, such as HTML elements or React Native's <code>View</code>, aren't instances. An adapter reports every source; the CLI lists <code>ds</code> and <code>unresolved</code> instances in its results.</td>
 </tr>
 <tr>
 <td><code>file</code></td>
@@ -272,7 +269,7 @@ validate(instance) || console.log(validate.errors);
 </tr>
 <tr>
 <td><code>package</code></td>
-<td>For a <code>third-party</code> instance, its package, when it's known. Web component tags have none. Since <code>1.8.0</code>. See <a href="third-party.html#libraries">Libraries</a>.</td>
+<td>For a <code>third-party</code> instance, its package, when it's known. Web component tags have none. Since <code>1.8.0</code>.</td>
 <td><code>&quot;react-select&quot;</code></td>
 </tr>
 <tr>
@@ -282,7 +279,7 @@ validate(instance) || console.log(validate.errors);
 </tr>
 <tr>
 <td><code>builtOn</code></td>
-<td>The third-party package a component is built on: for a <code>local</code> instance whose root element is that package's component, and for a <code>ds</code> instance whose component the catalog marks as built on it. The core fills it on <code>ds</code> instances; adapters set it on <code>local</code> ones. Since <code>1.8.0</code>. See <a href="third-party.html#the-six-lines">The six lines</a>.</td>
+<td>For a <code>local</code> instance whose root element is a third-party package's component, that package. Adapters set it. Since <code>1.8.0</code>.</td>
 <td><code>&quot;framer-motion&quot;</code> for <code>Reveal</code></td>
 </tr>
 <tr>
@@ -301,16 +298,6 @@ validate(instance) || console.log(validate.errors);
 <td><code>&quot;kebab&quot;</code> for <code>&lt;failte-modal&gt;</code></td>
 </tr>
 <tr>
-<td><code>defaultProps</code></td>
-<td>Props set to the value the component already defaults to. The core fills it from definitions; adapters leave it out.</td>
-<td><code>[&quot;variant&quot;]</code></td>
-</tr>
-<tr>
-<td><code>deprecatedProps</code></td>
-<td>Props the component marks deprecated. Filled by the core, like <code>defaultProps</code>.</td>
-<td><code>[&quot;kind&quot;]</code></td>
-</tr>
-<tr>
 <td><code>guessed</code></td>
 <td><code>true</code> when the component was matched only by a naming convention, such as Angular's <code>FtngCardComponent</code> for <code>&lt;ftng-card&gt;</code>, not by its selector, so the match may be wrong. Since <code>1.7.0</code>. See <a href="angular.html#the-naming-convention-is-a-guess">The naming convention is a guess</a>.</td>
 <td><code>true</code></td>
@@ -319,16 +306,6 @@ validate(instance) || console.log(validate.errors);
 <td><code>recovered</code></td>
 <td><code>true</code> when the file has syntax errors, or markup problems the framework accepts but that may be misread, so the instance may be incomplete. See <a href="parsing.html#files-with-syntax-errors">Files with syntax errors</a>.</td>
 <td><code>true</code></td>
-</tr>
-<tr>
-<td><code>owner</code></td>
-<td>Who owns the file: a team, a shared owner, <code>People without a team</code>, an app folder or the repo's name. Never a person's handle. The core fills it; adapters leave it out. Since <code>1.9.0</code>. See <a href="teams.html">See adoption by team</a>.</td>
-<td><code>&quot;Payments&quot;</code></td>
-</tr>
-<tr>
-<td><code>ownerSource</code></td>
-<td>Where <code>owner</code> came from: <code>teams-file</code>, <code>codeowners</code>, <code>backstage</code>, <code>app</code> or <code>repo</code>. Filled by the core, like <code>owner</code>. Since <code>1.9.0</code>.</td>
-<td><code>&quot;codeowners&quot;</code></td>
 </tr>
 </tbody>
 </table>
@@ -386,7 +363,7 @@ validate(instance) || console.log(validate.errors);
 </table>
 </div>
 <h2 id="definition">Definition</h2>
-<p>A design system component's props, as an adapter's <code>definitions</code> call reads them from the package's source, type declarations or Custom Elements Manifest. <code>init</code> writes them to <code>ds-definitions.json</code>, and scans read that file; see <a href="definitions.html">Read design system definitions</a>:</p>
+<p>A design system component's props, as an adapter's <code>definitions</code> call reads them from the package's source, type declarations or Custom Elements Manifest:</p>
 <pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Alert&quot;,&quot;package&quot;:&quot;@failte/ds-react&quot;,&quot;props&quot;:[{&quot;name&quot;:&quot;tone&quot;,&quot;default&quot;:&quot;info&quot;},{&quot;name&quot;:&quot;kind&quot;,&quot;deprecated&quot;:&quot;Use tone.&quot;}]}
 </code></pre>
 <div class="table" tabindex="0">
@@ -413,7 +390,6 @@ validate(instance) || console.log(validate.errors);
 </tbody>
 </table>
 </div>
-<p>The core compares each instance's props with its component's definition to fill <code>defaultProps</code> and <code>deprecatedProps</code>, so every platform applies the same rule.</p>
 <h2 id="diagnostic">Diagnostic</h2>
 <p>A line of <code>diagnostics.jsonl</code>. Scans write these today, for example:</p>
 <pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;Not in a git repo, so the commit is unknown.&quot;}
@@ -478,7 +454,7 @@ interface ComponentToRead {
 }
 </code></pre>
 <p>It returns a <code>definition</code> for each component it could read, and leaves out the rest; <code>init</code> notes those under <strong>Check:</strong>. It must not run the package's code. Added in contract 1.1.0, so an adapter without it still works: its packages simply have no definitions.</p>
-<p><strong>One rule:</strong> neither call may depend on the order files come in, or on anything kept between calls. Everything an adapter knows about other files comes from facts and the resolver. That is what lets the core spread files across worker threads (US-15) without changing any adapter, and the tests check it: a test adapter scanned in all 24 orders of four files gives the same results every time.</p>
+<p><strong>One rule:</strong> neither call may depend on the order files come in, or on anything kept between calls. Everything an adapter knows about other files comes from facts and the resolver. That is what lets the core spread files across worker threads without changing any adapter, and the tests check it: a test adapter scanned in all 24 orders of four files gives the same results every time.</p>
 <h2 id="the-resolver">The resolver</h2>
 <p>The core answers questions about other files, so adapters don't each reimplement module resolution:</p>
 <div class="table" tabindex="0">
@@ -645,14 +621,53 @@ core:    {&quot;type&quot;:&quot;done&quot;}
 <li><strong><code>with its files in reverse order</code></strong> means the adapter depends on file order, or keeps state between calls. Move what one file needs from another into a <code>collect</code> fact.</li>
 <li><strong><code>different facts from collect</code></strong> points at <code>collect</code>; <code>instance</code> and <code>diagnostic</code> point at <code>scanFile</code>.</li>
 </ul>
-<p>An adapter that isn't built in has no in-process twin to compare with. A check that any adapter's command can run, for adapters in other languages, is US-59.</p>
+<p>An adapter that isn't built in has no in-process twin to compare with. A check that any adapter's command can run, for adapters in other languages, is planned.</p>
 <h2 id="versions">Versions</h2>
 <p>The contract version is <code>contractVersion</code> in <code>packages/contract/contract.json</code>, currently <code>1.9.0</code>, and an adapter states the version it was written for in its own <code>contractVersion</code>. The major version is also in each schema's <code>$id</code> (<code>contract/v1/</code>).</p>
 <ul>
-<li>A new optional field or call is a minor version. Adapters written for an older minor keep working. <code>1.1.0</code> added the optional <code>definitions</code> call, <code>1.2.0</code> the schemas for <code>snapshot.json</code>, <code>summary.json</code> and <code>scan --json</code>, <code>1.3.0</code> <code>pathInRepo</code> in <code>snapshot.json</code>, <code>1.4.0</code> the out-of-process protocol, <code>1.5.0</code> token coverage: <code>tokenCoverage</code> in <code>snapshot.json</code> and <code>summary.json</code>, and <code>values-line.json</code>, <code>1.6.0</code> <code>suggestion.import</code> in <code>values-line.json</code>, for styles in code, <code>1.7.0</code> <code>guessed</code> on instances and <code>guessedInstances</code> in <code>snapshot.json</code>, <code>1.8.0</code> <code>package</code> and <code>builtOn</code> on instances, <code>componentShare.includesBuiltOnThirdParty</code> and <code>breakdown</code> in <code>snapshot.json</code>, and <code>breakdown</code> in <code>summary.json</code>, and <code>1.9.0</code> <code>owner</code> and <code>ownerSource</code> on instances, filled by the core, and <code>byOwner</code> in <code>snapshot.json</code> and <code>summary.json</code>.</li>
+<li>A new optional field or call is a minor version. Adapters written for an older minor keep working. <code>1.1.0</code> added the optional <code>definitions</code> call, <code>1.2.0</code> the schemas for <code>snapshot.json</code>, <code>summary.json</code> and <code>scan --json</code>, <code>1.3.0</code> <code>pathInRepo</code> in <code>snapshot.json</code>, <code>1.4.0</code> the out-of-process protocol, <code>1.5.0</code> token coverage: <code>tokenCoverage</code> in <code>snapshot.json</code> and <code>summary.json</code>, and <code>values-line.json</code>, <code>1.6.0</code> <code>suggestion.import</code> in <code>values-line.json</code>, for styles in code, <code>1.7.0</code> <code>guessed</code> on instances and <code>guessedInstances</code> in <code>snapshot.json</code>, <code>1.8.0</code> <code>package</code> and <code>builtOn</code> on instances, and <code>1.9.0</code> <code>components</code> in <code>snapshot.json</code>. Before the public launch, <code>1.8.0</code> and <code>1.9.0</code> were changed in place; see <a href="#breaking-changes-before-the-launch">Breaking changes before the launch</a>.</li>
 <li>Anything that would make a valid event invalid, or a new required call, is a major version, with new schemas under <code>contract/v2/</code>. The <code>v1</code> schemas stay published.</li>
 </ul>
 <p>The core refuses an adapter whose major version differs from its own, or whose version isn't semver, and runs one on a newer minor with a warning. See <a href="adapters.html#how-versions-are-checked">How versions are checked</a>, and <code>hydrometer adapters</code> for the versions of the adapters this version runs.</p>
+<h3 id="breaking-changes-before-the-launch">Breaking changes before the launch</h3>
+<p>Before the public launch, when no repo outside this one used them yet, these changes were made in place, without a new major version. From the launch on, the rules above apply.</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instances</td>
+<td><code>defaultProps</code>, <code>deprecatedProps</code>, <code>owner</code> and <code>ownerSource</code> are gone. <code>builtOn</code> is set by adapters on <code>local</code> instances only.</td>
+</tr>
+<tr>
+<td><code>instances.jsonl</code></td>
+<td>Lists only <code>ds</code> and <code>unresolved</code> instances.</td>
+</tr>
+<tr>
+<td><code>snapshot.json</code></td>
+<td><code>componentShare</code>, <code>breakdown</code>, <code>byOwner</code>, <code>reach</code> and <code>unused</code> are gone, and <code>versions</code> gives each app's installed version without <code>latest</code> or drift. <code>components</code> is new: each design system component's uses, by entry. In <code>notCounted</code>, <code>recoveredInstances</code> and <code>guessedInstances</code> count only the instances the results list.</td>
+</tr>
+<tr>
+<td><code>summary.json</code></td>
+<td><code>componentShare</code>, <code>breakdown</code>, <code>byOwner</code>, <code>reach</code>, <code>unused</code>, <code>props</code>, <code>versions</code> and <code>repos.adopting</code> are gone.</td>
+</tr>
+<tr>
+<td><code>ds-scanner.config.json</code></td>
+<td><code>designSystem.latestVersions</code>, <code>metrics</code>, and the reserved <code>ownership</code>, <code>repos</code> and <code>output</code> are gone. A config that still has them gets an unknown-key warning, and scans without them.</td>
+</tr>
+<tr>
+<td>Teams file</td>
+<td><code>teams.v1.json</code> is no longer part of this contract or published beside the config schema.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The schema check that every pull request runs accepts exactly these changes to the published schemas, listed in <code>packages/contract/breaking-before-launch.json</code>, until the changed schemas are published.</p>
 <h2 id="examples">Examples</h2>
 <p><strong>A design system component through a barrel.</strong> <code>samples/apps/web-react/src/pages/Settings.tsx</code> imports <code>FailteCard</code> from <code>../ui</code>, which re-exports <code>Card</code> from <code>@failte/ds-react</code>:</p>
 <pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;]}
@@ -674,7 +689,7 @@ core:    {&quot;type&quot;:&quot;done&quot;}
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

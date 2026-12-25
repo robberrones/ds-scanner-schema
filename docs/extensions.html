@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<title>Extend the CLI with an extension package · Hydrometer</title>
+<meta name="description" content="An extension is a package that adds to what the CLI does: its own flags, steps in init, a config file of its own, and more in the results, the report and the terminal. The CLI finds it when it's installed, checks it was written for the same extension contract, and gives it the CLI's helpers. An extension never changes the CLI's own numbers: what it gives is added beside them.">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/extensions.html">
+<link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <img class="logo logo-light" src="images/brand/logos/hydrometer-wordmark-light.svg" alt="Hydrometer" width="160" height="40">
+    <img class="logo logo-dark" src="images/brand/logos/hydrometer-wordmark-dark.svg" alt="Hydrometer" width="160" height="40">
+  </a>
+  <form class="search-form" role="search" action="search.html" method="get">
+    <label class="visually-hidden" for="search-q">Search the docs</label>
+    <input id="search-q" type="search" name="q" placeholder="Search the docs" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <div id="theme-slot"></div>
+</header>
+<div class="with-nav">
+<nav class="site-nav" aria-label="Guides">
+<p class="nav-group" id="nav-group-0">Get started</p>
+<ul aria-labelledby="nav-group-0">
+<li><a href="audit-guide.html">Run a design system audit</a></li>
+<li><a href="install.html">Install Hydrometer</a></li>
+</ul>
+<p class="nav-group" id="nav-group-1">Commands</p>
+<ul aria-labelledby="nav-group-1">
+<li><a href="init.html">Set up a repo with hydrometer init</a></li>
+<li><a href="catalog.html">Draft the component catalog</a></li>
+<li><a href="scan.html">Scan repos with hydrometer scan</a></li>
+<li><a href="report.html">Write HTML reports with hydrometer report</a></li>
+<li><a href="config.html">Check and fix a config with hydrometer config</a></li>
+<li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
+<li><a href="tokens.html">Measure token coverage</a></li>
+</ul>
+<p class="nav-group" id="nav-group-2">What is counted</p>
+<ul aria-labelledby="nav-group-2">
+<li><a href="react.html">Count React components</a></li>
+<li><a href="react-native.html">Count React Native components</a></li>
+<li><a href="vue.html">Count Vue components</a></li>
+<li><a href="angular.html">Count Angular components</a></li>
+<li><a href="web-components.html">Count web components</a></li>
+</ul>
+<p class="nav-group" id="nav-group-3">How files are read</p>
+<ul aria-labelledby="nav-group-3">
+<li><a href="parsing.html">How Hydrometer reads JavaScript and TypeScript</a></li>
+<li><a href="vue-parsing.html">How Hydrometer reads Vue files</a></li>
+<li><a href="angular-parsing.html">How Hydrometer reads Angular templates</a></li>
+<li><a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a></li>
+</ul>
+<p class="nav-group" id="nav-group-4">Reference</p>
+<ul aria-labelledby="nav-group-4">
+<li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html" aria-current="page">Extend the CLI with an extension package</a></li>
+<li><a href="accuracy.html">Accuracy against a hand count</a></li>
+</ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<h1 id="extend-the-cli-with-an-extension-package">Extend the CLI with an extension package</h1>
+<p>An extension is a package that adds to what the CLI does: its own flags, steps in <code>init</code>, a config file of its own, and more in the results, the report and the terminal. The CLI finds it when it's installed, checks it was written for the same extension contract, and gives it the CLI's helpers. An extension never changes the CLI's own numbers: what it gives is added beside them.</p>
+<p>This page is for anyone writing an extension, and for anyone wondering what the CLI loads. It covers:</p>
+<ul>
+<li><a href="#how-the-cli-finds-an-extension">How the CLI finds an extension</a></li>
+<li><a href="#what-an-extension-exports">What an extension exports</a></li>
+<li><a href="#flags">Flags</a></li>
+<li><a href="#what-an-extension-adds-to-each-command">What an extension adds to each command</a></li>
+<li><a href="#versions">Versions</a></li>
+<li><a href="#running-without-extensions">Running without extensions</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+<h2 id="how-the-cli-finds-an-extension">How the CLI finds an extension</h2>
+<p>The CLI looks for one package, the one named <code>proPackage</code> in its <code>brand.json</code>. It looks in two places, and never uses the network:</p>
+<ol>
+<li><strong>Beside the project:</strong> in <code>node_modules</code> in the current folder or a folder above it, as <code>npm install</code> in a project puts it.</li>
+<li><strong>Beside the CLI:</strong> as a global install puts it, next to the CLI's own folder.</li>
+</ol>
+<p>When it isn't installed, the CLI runs as it always does.</p>
+<h2 id="what-an-extension-exports">What an extension exports</h2>
+<p>The package's default export is a function. The CLI calls it once, before a command runs, with its helpers, and it returns what the extension adds:</p>
+<pre tabindex="0"><code class="language-js">export default function extension(api) {
+  return {
+    name: 'my-extension',
+    extensionContract: '1.0.0',
+    flags: {
+      scan: [{ name: '--colors', value: 'file', help: 'Where the colors are.' }],
+    },
+  };
+}
+</code></pre>
+<p><code>api</code> holds the CLI's helpers, such as <code>brand</code>, <code>command</code>, <code>formatJson</code>, <code>UsageError</code> and <code>VERSION</code>. An extension uses these instead of importing the CLI, so it works with whichever copy of the CLI loaded it. The types are in <code>packages/cli/src/extension/</code>.</p>
+<h2 id="flags">Flags</h2>
+<p>An extension can add flags to <code>init</code>, <code>scan</code> and <code>report</code>. Each has a name with its dashes, a value name when it takes one, and a line of help. It can also say what the usage error is when the value is missing, with <code>needs</code>. The CLI lists the flags in the command's help, reads them as <code>--flag value</code> or <code>--flag=value</code>, and refuses them, as any unknown option, when the extension isn't installed. A value can't start with a dash, so <code>--flag --force</code> is the flag without its value, not a flag set to <code>--force</code>.</p>
+<h2 id="what-an-extension-adds-to-each-command">What an extension adds to each command</h2>
+<p>Each command calls the extension's <code>begin</code> once, after reading its options and before anything is read or written, with the values of the extension's flags. A <code>UsageError</code> thrown there stops the command, as a bad flag does. <code>begin</code> returns the hooks for that run, and the command calls them as it goes:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Hooks, in the order the command calls them</th>
+<th>What they can add</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init</code></td>
+<td><code>instead</code>, <code>planned</code>, <code>catalog</code>, <code>todo</code>, <code>packagesRead</code>, <code>configWritten</code>, <code>files</code></td>
+<td>A run of its own for one of its flags; notes once the config is planned; changes to the drafted catalog and a line about them; files to write beside the config, such as its own config file; notes under <strong>Check:</strong> and lines of output.</td>
+</tr>
+<tr>
+<td><code>scan</code></td>
+<td><code>begin</code>'s <code>lines</code>, <code>repo</code>, <code>repoFailed</code>, <code>summary</code></td>
+<td>Lines before the repos are scanned; fields in each repo's <code>snapshot.json</code> and in <code>summary.json</code>, fields in each instance, diagnostics, and lines of terminal output.</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td><code>scanPage</code>, <code>repoPage</code>, <code>instanceNotes</code>, <code>repoFacts</code>, <code>written</code></td>
+<td>A brand for every page, key findings, sections with their entries in the contents, stats and columns in the summary, notes on each instance, rows in a repo's facts, and files written after the reports.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="what-scan-gives-an-extension">What <code>scan</code> gives an extension</h3>
+<p>The CLI lists only design system and unresolved instances in its results, and scans one repo at a time. An extension can change both:</p>
+<ul>
+<li><strong><code>severalRepos</code>.</strong> An extension that sets it lets <code>scan</code> take several folders and git URLs in one run. Without it, <code>scan</code> stops before reading any repo when it's given more than one.</li>
+<li><strong>Every instance.</strong> <code>repo</code> is given every instance the adapters found, of every source, and <code>bySource</code>, each entry's instances by source with every source included. An extension that gives back <code>instances</code>, the same list with fields added, has them all written to <code>instances.jsonl</code> instead of the CLI's list. The recovered and guessed instances in <code>notCounted</code> then count every instance too, so they always match what the results list.</li>
+</ul>
+<h3 id="a-config-file-of-its-own">A config file of its own</h3>
+<p>An extension reads its own settings from a file beside the config: <code>repo</code> is given <code>configDir</code>, the folder the config is in, and how it's shown in messages. <code>init</code> writes it with the <code>files</code> hook, so <code>ds-scanner.config.json</code> holds only the CLI's own keys. A key of the extension's left in the CLI's config is an unknown key, with a warning.</p>
+<p><strong>What an extension can't do:</strong> change what the CLI found. In <code>scan</code>, a field the extension gives that the CLI already set, to a different value, stops the scan with an error naming the extension and the field. The CLI's numbers are always its own.</p>
+<p>The hooks' types, with a comment on each, are in <code>packages/cli/src/extension/contract.ts</code>.</p>
+<h2 id="versions">Versions</h2>
+<p>The extension contract has a version of its own, in <code>packages/contract/contract.json</code> as <code>extensionContractVersion</code>, apart from the adapter contract's: the two change for different reasons. The CLI compares an extension's <code>extensionContract</code> with its own:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>The extension's version</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The same major and minor, or an older minor</td>
+<td>It loads.</td>
+</tr>
+<tr>
+<td>A newer minor</td>
+<td>It loads, with a warning to upgrade the CLI.</td>
+</tr>
+<tr>
+<td>Another major, or not a version</td>
+<td>It isn't loaded, and the command stops with what to install.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="running-without-extensions">Running without extensions</h2>
+<p>Set <code>DS_SCANNER_EXTENSIONS=off</code> to run the CLI as if no extension were installed. The CLI's own tests do this.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong><code>... was written for extension contract 2.0.0, and this version implements 1.0.0.</code></strong> The extension and the CLI were released for different contracts. Install the versions the message names.</p>
+<p><strong><code>... is installed, but it isn't an extension this version can load.</code></strong> The package's default export isn't a function, usually because the install is incomplete. Reinstall it.</p>
+</article>
+</main>
+</div>
+<footer class="site-footer">
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+</footer>
+</body>
+</html>

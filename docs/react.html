@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Count React components · Hydrometer</title>
-<meta name="description" content="When a config has an entry with the react adapter, hydrometer scan counts every React component instance in the files that entry covers. It records each one's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
-<meta name="robots" content="noindex">
+<meta name="description" content="When a config has an entry with the react adapter, hydrometer scan counts every React component instance in the files that entry covers. It works out where each one comes from: the design system, the repo itself, another package, or unresolved. The design system and unresolved instances go to instances.jsonl, with each one's file, line, column and props, and their totals to snapshot.json and the terminal.">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/react.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,13 +62,14 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
 <main id="content" tabindex="-1">
 <article>
 <h1 id="count-react-components">Count React components</h1>
-<p>When a config has an entry with the <code>react</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts every React component instance in the files that entry covers. It records each one's file, line, column, props and source: design system, local, third-party, or unresolved. The results go to <code>instances.jsonl</code>, with totals in <code>snapshot.json</code> and in the terminal.</p>
+<p>When a config has an entry with the <code>react</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts every React component instance in the files that entry covers. It works out where each one comes from: the design system, the repo itself, another package, or unresolved. The design system and unresolved instances go to <code>instances.jsonl</code>, with each one's file, line, column and props, and their totals to <code>snapshot.json</code> and the terminal.</p>
 <p>This page is for consultants and design system leads reading React results, and for anyone checking why a component was counted the way it was. It covers:</p>
 <ul>
 <li><a href="#before-you-start">Before you start</a></li>
@@ -91,15 +88,15 @@
 <li><strong>The design system packages in <code>packages</code>.</strong> They decide what counts as <code>ds</code>. A subpath import such as <code>@failte/ds-react/button</code> counts for <code>@failte/ds-react</code>.</li>
 <li><strong>No install needed.</strong> The scan never reads <code>node_modules</code>, so it gives the same results whether or not the repo's dependencies are installed.</li>
 </ul>
-<p>A local component whose root element is a design system component, such as <code>PrimaryButton</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Props set to their default, and deprecated props, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>. Web component tags in JSX are counted by the Web Components adapter; see <a href="web-components.html">Count web components</a>.</p>
+<p>Web component tags in JSX are counted by the Web Components adapter; see <a href="web-components.html">Count web components</a>.</p>
 <h2 id="quick-start">Quick start</h2>
 <ol>
 <li>
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
-  react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63)
+  react: 22 instances (21 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
   ...
   3 files have syntax errors; see diagnostics.jsonl.
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
@@ -113,7 +110,7 @@
 <li>
 <p>Check the counts in <code>snapshot.json</code>:</p>
 <pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
-  &quot;react&quot;: { &quot;ds&quot;: 18, &quot;local&quot;: 9, &quot;third-party&quot;: 2, &quot;unresolved&quot;: 1 }
+  &quot;react&quot;: { &quot;ds&quot;: 21, &quot;unresolved&quot;: 1 }
 }
 </code></pre>
 </li>
@@ -285,9 +282,8 @@
 <p><strong>A monorepo with an internal library.</strong> <code>apps/web</code> imports <code>Banner</code> from <code>@failte/shared</code>, whose <code>package.json</code> is in <code>packages/shared</code>. <code>Banner</code> is <code>local</code>, with <code>via</code> listing the package's index file. <code>Button</code> from <code>@failte/ui</code>, which is in the entry's <code>packages</code>, stays <code>ds</code> even though its source is in <code>packages/ui</code> too.</p>
 <p><strong>A path alias.</strong> <code>apps/web/tsconfig.json</code> extends <code>../../tsconfig.base.json</code>, which maps <code>@/*</code> to <code>./apps/web/src/*</code>. <code>import { Card } from '@/ui'</code> leads to <code>apps/web/src/ui/index.ts</code>, and from there to the design system.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
-<p><strong>Design system components are counted as <code>third-party</code>.</strong> Their package isn't in the entry's <code>packages</code>. Add it, such as <code>@failte/ds-react</code>; subpaths are covered by the package name.</p>
-<p><strong>Design system components are counted as <code>local</code>.</strong> The repo holds the package's source and the package isn't in <code>packages</code>, so it's treated as a workspace package. Add it to <code>packages</code>.</p>
-<p><strong>Imports through a path alias count as <code>third-party</code>.</strong> The alias isn't in the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the importing file, or it's in a config extended from a package, such as <code>@tsconfig/…</code>, which isn't read. Put the <code>paths</code> in a config in the repo.</p>
+<p><strong>Design system components are missing.</strong> Their package isn't in the entry's <code>packages</code>, so they count as another package's, and the results don't list them. Add it, such as <code>@failte/ds-react</code>; subpaths are covered by the package name. When the repo holds the package's source, it's treated as a workspace package until it's in <code>packages</code>.</p>
+<p><strong>Components imported through a path alias are missing.</strong> The alias isn't in the <code>tsconfig.json</code> or <code>jsconfig.json</code> nearest the importing file, or it's in a config extended from a package, such as <code>@tsconfig/…</code>, which isn't read. Put the <code>paths</code> in a config in the repo.</p>
 <p><strong>Many instances are <code>unresolved</code>.</strong> The components are picked at runtime, often from a map or a prop. The count is correct: it says how much of the UI can't be traced statically. Look at the lines in <code>instances.jsonl</code> with <code>&quot;source&quot;:&quot;unresolved&quot;</code>.</p>
 <p><strong>A file's components are missing.</strong> Check that the file is in <code>files.jsonl</code> with the React entry. If it isn't, check the entry's <code>paths</code> and <a href="scan.html#files-left-out">Files left out</a>. If it is, check for JSX in a <code>.ts</code> file, which is a syntax error; see <a href="parsing.html#examples">Examples in the parsing guide</a>.</p>
 <p><strong>Counts differ from a search for <code>&lt;Button</code>.</strong> The scan leaves out test and story files, counts <code>&lt;Button&gt;</code> and <code>&lt;Button /&gt;</code> once each rather than per closing tag, and counts aliased imports such as <code>&lt;DSButton&gt;</code> as <code>Button</code>.</p>
@@ -295,7 +291,7 @@
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

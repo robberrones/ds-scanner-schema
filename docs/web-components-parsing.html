@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>How Hydrometer reads HTML files and Lit templates · Hydrometer</title>
 <meta name="description" content="Hydrometer reads HTML files and Lit html templates with the HTML parser from Angular's compiler, @angular/compiler 22.3.3. That parser is already bundled inside the CLI for Angular templates (see How Hydrometer reads Angular templates), but here it reads plain HTML, not Angular syntax. The JavaScript or TypeScript around a Lit template is read with the parser that reads every other script file; see How Hydrometer reads JavaScript and TypeScript.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/web-components-parsing.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -128,7 +125,7 @@ lit.html`&lt;failte-card&gt;&lt;/failte-card&gt;`;
 <li><code>&lt;TABLE&gt;…&lt;/table&gt;</code> is one element and not an error.</li>
 </ul>
 <p>Only tag names change. Attribute names and values keep the case they're written in.</p>
-<p><strong>A self-closing custom element is kept as written.</strong> In <code>&lt;failte-icon /&gt;&lt;failte-card&gt;&lt;/failte-card&gt;</code>, Hydrometer reads <code>failte-icon</code> as closed and <code>failte-card</code> as the next element beside it. A browser ignores the <code>/</code> on anything but a void element such as <code>&lt;img&gt;</code>, so it puts <code>failte-card</code> and everything after it inside <code>failte-icon</code>. Hydrometer reads what the author meant, not what the browser builds, and doesn't report the <code>/</code> as an error. This only changes which element is inside which, which matters for <a href="wrappers.html">wrappers</a>, not for counts: <code>&lt;failte-icon /&gt;&lt;failte-card&gt;&lt;/failte-card&gt;</code> as a Lit root is two top-level elements, so the component isn't a wrapper.</p>
+<p><strong>A self-closing custom element is kept as written.</strong> In <code>&lt;failte-icon /&gt;&lt;failte-card&gt;&lt;/failte-card&gt;</code>, Hydrometer reads <code>failte-icon</code> as closed and <code>failte-card</code> as the next element beside it. A browser ignores the <code>/</code> on anything but a void element such as <code>&lt;img&gt;</code>, so it puts <code>failte-card</code> and everything after it inside <code>failte-icon</code>. Hydrometer reads what the author meant, not what the browser builds, and doesn't report the <code>/</code> as an error. This only changes which element is inside which, not the counts.</p>
 <h2 id="lit-expressions">Lit expressions</h2>
 <p>Each <code>${…}</code> in a template is hidden from the HTML parser before parsing. It's replaced with filler of exactly the same length, line breaks included. So:</p>
 <ul>
@@ -218,7 +215,7 @@ lit.html`&lt;failte-card&gt;&lt;/failte-card&gt;`;
 <h2 id="known-limits">Known limits</h2>
 <ul>
 <li><strong>Lit templates in inline scripts aren't read.</strong> A <code>&lt;script type=&quot;module&quot;&gt;</code> in an HTML file is text, so a Lit <code>html</code> template written inside it isn't found. Move it to its own <code>.js</code> or <code>.ts</code> file to have it read.</li>
-<li><strong>Tables aren't rebuilt the way a browser rebuilds them.</strong> A browser closes <code>&lt;caption&gt;</code> when <code>&lt;colgroup&gt;</code> opens, and moves stray text and elements out of a table. Angular's parser doesn't, so markup that leans on these rules may be reported as a markup problem. Every element is still found. Reading tables the way browsers do is in the backlog as US-57.</li>
+<li><strong>Tables aren't rebuilt the way a browser rebuilds them.</strong> A browser closes <code>&lt;caption&gt;</code> when <code>&lt;colgroup&gt;</code> opens, and moves stray text and elements out of a table. Angular's parser doesn't, so markup that leans on these rules may be reported as a markup problem. Every element is still found. Reading tables the way browsers do is planned.</li>
 <li><strong>Other template libraries aren't read.</strong> Only Lit's <code>html</code> is. Templates from libraries such as <code>uhtml</code> or <code>htm</code>, and HTML in a plain string, aren't parsed.</li>
 </ul>
 <h2 id="examples">Examples</h2>
@@ -240,7 +237,7 @@ html`&lt;${tag} heading=&quot;x&quot;&gt;&lt;failte-button&gt;&lt;/failte-button
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

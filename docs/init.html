@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Set up a repo with hydrometer init · Hydrometer</title>
 <meta name="description" content="hydrometer init looks at a JavaScript repo, works out which platforms it uses and which packages are its design system, and writes a ds-scanner.config.json for later scans. It also drafts ds-components.json, the catalog of the design system's components, which has its own guide. Most repos are set up with one command and a quick review of the files it writes.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/init.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -88,12 +85,12 @@
 </ul>
 <h2 id="before-you-start">Before you start</h2>
 <ul>
-<li><strong>Node 20 or later.</strong></li>
-<li><strong>The repo itself.</strong> <code>init</code> reads files on disk only: it works offline, makes no network calls and never runs the repo's code. It takes latest versions from design system packages in the repo, never from the npm registry. See <a href="scan.html#working-offline">Working offline</a>.</li>
+<li><strong>Node 22 or later.</strong></li>
+<li><strong>The repo itself.</strong> <code>init</code> reads files on disk only: it works offline, makes no network calls and never runs the repo's code. See <a href="scan.html#working-offline">Working offline</a>.</li>
 <li><strong>Dependencies installed, if you can.</strong> <code>init</code> works without <code>node_modules</code>, but when design system packages are installed it reads their <code>package.json</code> files to place them on the right platform. See <a href="#how-each-package-gets-a-platform">How each package gets a platform</a>. It also reads their type declarations to draft the component catalog, and leaves out packages that aren't installed.</li>
 </ul>
 <blockquote>
-<p><strong>Install:</strong> <code>npm install -g @hydrometer-rob/hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
+<p><strong>Install:</strong> <code>npm install -g hydrometer</code>, once the package's owner has given you access. See <a href="install.html">Install Hydrometer</a>.</p>
 </blockquote>
 <h2 id="quick-start">Quick start</h2>
 <ol>
@@ -148,13 +145,9 @@ Which directives should count as design system components? Numbers or names, sep
 Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage. Code that imports them from @failte/tokens uses them too.
 
 Drafted ds-components.json with 14 components, 1 of them a directive.
-Read what 14 components are built on from their source: 1 on a third-party library.
-Wrote ds-definitions.json with the definitions of 30 components.
 
 Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
 </code></pre>
-<p>The samples' design system packages are in the repo, so <code>init</code> read what each component is built on from its source: <code>DatePicker</code> renders <code>react-datepicker</code>. See <a href="#mark-what-components-are-built-on">Mark what components are built on</a>.</p>
-<p><code>ds-definitions.json</code> holds each component's props, defaults and deprecations. It's generated, so there's nothing to review in it; see <a href="definitions.html">Read design system definitions</a>.</p>
 </li>
 <li>
 <p>Open <code>ds-scanner.config.json</code>, read any lines under <strong>Check:</strong> in the output, and fix what they point out. See <a href="#review-the-result">Review the result</a>.</p>
@@ -167,7 +160,7 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
 <p>Next, run <a href="scan.html"><code>hydrometer scan</code></a>. It checks the config and lists the files each platform covers; counting components comes with the platform adapters.</p>
 </blockquote>
 <h2 id="choose-the-design-system-packages">Choose the design system packages</h2>
-<p><code>init</code> needs to know which packages are the design system. Everything else, such as <code>react-select</code> or Angular Material, counts as third-party. There are two ways to choose.</p>
+<p><code>init</code> needs to know which packages are the design system. Components from anything else, such as <code>react-select</code> or Angular Material, aren't counted as the design system's. There are two ways to choose.</p>
 <h3 id="answer-the-prompt">Answer the prompt</h3>
 <p>When you run <code>init</code> in a terminal without <code>--ds</code>, it shows the list above and asks. You can answer with:</p>
 <div class="table" tabindex="0">
@@ -246,37 +239,6 @@ hydrometer init --ds @failte/ds-react --ds @failte/ds-wc
 <p>The ones chosen go in the catalog's <code>components</code>, and are counted by every scan. The others go in its <code>ignored</code> list, so <code>init</code> doesn't ask about them again. An answer with something not in the list is asked again.</p>
 <p><strong>Without a terminal,</strong> <code>init</code> counts and ignores none, and lists them under <strong>Check:</strong>. <strong>With a catalog already there,</strong> <code>init</code> keeps it, and lists the directives it doesn't decide. In both cases, run <code>init --catalog-only</code> in a terminal to choose: it asks about the undecided directives only, and adds them to the catalog.</p>
 <p>How chosen directives are written, and how to change a decision, is in <a href="catalog.html#directives">Directives</a>. How they're counted is in <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>.</p>
-<h2 id="mark-what-components-are-built-on">Mark what components are built on</h2>
-<p>A design system component can be built on a third-party library, such as a <code>DatePicker</code> that renders <code>react-datepicker</code>. Scans count its uses apart, so you can see each library's share; see <a href="third-party.html">See each third-party library's share</a>. <code>init</code> marks each component it drafts in the catalog's <code>builtOn</code>:</p>
-<ul>
-<li>
-<p><strong>Packages in the repo</strong> are read from their source: <code>Read what 14 components are built on from their source: 1 on a third-party library.</code></p>
-</li>
-<li>
-<p><strong>Packages installed from a registry,</strong> and components found only in type declarations, can't be read. In a terminal, <code>init</code> lists them and asks which are built on each library the package depends on, then on any other:</p>
-<pre tabindex="0"><code class="language-text">Can't tell what these components in @failte/kit are built on, because it is installed from a registry, so only its built files are there:
-  1. KitButton
-  2. KitCard
-Which are built on @mui/material? Numbers, names or &quot;all&quot; [none]: 1
-Built on another library? A package name, then numbers, names or &quot;all&quot;, such as &quot;@mui/material 2 4&quot; [none]:
-</code></pre>
-<p>The components you don't name are built on none, so <code>init</code> doesn't ask again.</p>
-</li>
-<li>
-<p><strong>Without a terminal,</strong> <code>init</code> lists them under <strong>Check:</strong>, with how to mark them:</p>
-<pre tabindex="0"><code class="language-text">  - Can't tell whether these 2 components in @failte/kit are built on a third-party library, because it is installed from a registry, so only its built files are there: KitButton, KitCard. Run init --catalog-only in a terminal to mark them, or add &quot;builtOn&quot; to each in ds-components.json, such as &quot;builtOn&quot;: { &quot;react&quot;: &quot;@mui/material&quot; }, or null for none.
-</code></pre>
-</li>
-</ul>
-<p><strong>With a catalog already there,</strong> <code>init</code> keeps it, and says how many of its components aren't marked. Run <code>init --catalog-only</code> to mark them: it reads or asks about those only, and keeps everything else. See <a href="catalog.html#built-on-a-third-party-library">Built on a third-party library</a>.</p>
-<h2 id="find-who-owns-the-code">Find who owns the code</h2>
-<p>Scans count every instance for the owner of its file, so each team sees its own numbers; see <a href="teams.html">See adoption by team</a>. <code>init</code> looks for the sources owners come from, CODEOWNERS and Backstage's <code>catalog-info.yaml</code>, and says how much of the code its config covers each gives an owner:</p>
-<pre tabindex="0"><code class="language-text">Owners: CODEOWNERS 73%, apps 27%, from .github/CODEOWNERS. The scan groups code with no owner there by app folder; a teams file can give it to teams.
-</code></pre>
-<p>With neither, the code is grouped by app folder, or by the repo when it's one app:</p>
-<pre tabindex="0"><code class="language-text">Owners: repo 100%. No CODEOWNERS or catalog-info.yaml names an owner, so the scan groups the code by repo; to see it by team, give the scan a teams file.
-</code></pre>
-<p>Under <strong>Check:</strong>, it lists each CODEOWNERS rule that gives a folder to several teams, which counts once for all of them together, and the people named as owners who aren't in a team, which count together and are never named in the results. A <a href="teams.html#the-teams-file">teams file</a> settles both.</p>
 <h2 id="options">Options</h2>
 <div class="table" tabindex="0">
 <table>
@@ -301,19 +263,15 @@ Built on another library? A package name, then numbers, names or &quot;all&quot;
 </tr>
 <tr>
 <td><code>--no-catalog</code></td>
-<td>Don't read the design system packages: no <code>ds-components.json</code> and no <code>ds-definitions.json</code>. See <a href="catalog.html">the catalog guide</a>.</td>
+<td>Don't read the design system packages, so no <code>ds-components.json</code>. See <a href="catalog.html">the catalog guide</a>.</td>
 </tr>
 <tr>
 <td><code>--catalog-only</code></td>
 <td>Draft <code>ds-components.json</code> from the entries in an existing <code>ds-scanner.config.json</code>, and leave the config alone. Can't be used with <code>--ds</code>, <code>--force</code> or <code>--no-catalog</code>. See <a href="catalog.html#draft-the-catalog-for-an-existing-config">Draft the catalog for an existing config</a>.</td>
 </tr>
 <tr>
-<td><code>--definitions-only</code></td>
-<td>Write <code>ds-definitions.json</code> from the entries in an existing <code>ds-scanner.config.json</code>, replacing it, and leave everything else alone. Can't be used with <code>--ds</code>, <code>--force</code>, <code>--no-catalog</code> or <code>--catalog-only</code>. See <a href="definitions.html">Read design system definitions</a>.</td>
-</tr>
-<tr>
 <td><code>--strict</code></td>
-<td>With <code>--catalog-only</code> or <code>--definitions-only</code>: stop when the config has unknown keys, instead of warning. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
+<td>With <code>--catalog-only</code>: stop when the config has unknown keys, instead of warning. See <a href="config.html#unknown-keys-warn-fail-or-fix">the config guide</a>.</td>
 </tr>
 <tr>
 <td><code>-h</code>, <code>--help</code></td>
@@ -335,7 +293,7 @@ Built on another library? A package name, then numbers, names or &quot;all&quot;
 <tbody>
 <tr>
 <td><code>0</code></td>
-<td>The config was written. Problems drafting the catalog or reading definitions don't change this: they are listed under <strong>Check:</strong>.</td>
+<td>The config was written. Problems drafting the catalog don't change this: they are listed under <strong>Check:</strong>.</td>
 </tr>
 <tr>
 <td><code>1</code></td>
@@ -344,7 +302,7 @@ Built on another library? A package name, then numbers, names or &quot;all&quot;
 </tbody>
 </table>
 </div>
-<p>With <code>--catalog-only</code>, <code>0</code> means the catalog was written, and <code>1</code> means it wasn't: there's no config, the config has problems, the catalog already exists, no components were found, or an option was wrong. <code>--definitions-only</code> works the same way for <code>ds-definitions.json</code>, except that an existing file is replaced.</p>
+<p>With <code>--catalog-only</code>, <code>0</code> means the catalog was written, and <code>1</code> means it wasn't: there's no config, the config has problems, the catalog already exists, no components were found, or an option was wrong.</p>
 <h3 id="overwriting-an-existing-config">Overwriting an existing config</h3>
 <p><code>init</code> never replaces an existing <code>ds-scanner.config.json</code> unless you pass <code>--force</code>:</p>
 <pre tabindex="0"><code class="language-text">$ hydrometer init
@@ -354,7 +312,6 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <p><code>--force</code> never replaces <code>ds-components.json</code>. An existing catalog is kept, and <code>init</code> says so:</p>
 <pre tabindex="0"><code class="language-text">Kept the existing ds-components.json. To draft a new one, delete it and run init again with --force.
 </code></pre>
-<p><code>ds-definitions.json</code> is different: it's generated from the packages, so every <code>init</code> replaces it, with or without <code>--force</code>.</p>
 <h2 id="what-init-detects">What init detects</h2>
 <h3 id="which-folders-it-reads">Which folders it reads</h3>
 <p><code>init</code> searches the repo for <code>package.json</code> files. It skips:</p>
@@ -432,15 +389,6 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <p>Running <code>init</code> on <code>samples/</code> writes:</p>
 <pre tabindex="0"><code class="language-json">{
   &quot;$schema&quot;: &quot;https://hydrometer-ds.com/schemas/config.v1.json&quot;,
-  &quot;designSystem&quot;: {
-    &quot;latestVersions&quot;: {
-      &quot;@failte/ds-angular&quot;: &quot;4.0.0&quot;,
-      &quot;@failte/ds-native&quot;: &quot;3.0.0&quot;,
-      &quot;@failte/ds-react&quot;: &quot;5.1.0&quot;,
-      &quot;@failte/ds-vue&quot;: &quot;2.4.0&quot;,
-      &quot;@failte/ds-wc&quot;: &quot;1.3.0&quot;
-    }
-  },
   &quot;platforms&quot;: {
     &quot;react&quot;: {
       &quot;packages&quot;: [&quot;@failte/ds-react&quot;],
@@ -491,11 +439,6 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td><code>$schema</code></td>
 <td>The config's JSON Schema, which gives editors autocomplete and validation. See <a href="config.html#autocomplete-and-validation-in-your-editor">the config guide</a>.</td>
 <td>Always written.</td>
-</tr>
-<tr>
-<td><code>designSystem.latestVersions</code></td>
-<td>The latest released version of each design system package, used to measure how far behind each app is.</td>
-<td>Filled in only for design system packages that live in this repo, whose <code>package.json</code> version is by definition the latest. Left out when there are none.</td>
 </tr>
 <tr>
 <td><code>platforms</code></td>
@@ -568,10 +511,6 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td>Add <code>&quot;manifest&quot;</code> with the path to the package's <code>custom-elements.json</code>.</td>
 </tr>
 <tr>
-<td><code>Add the latest version of &lt;packages&gt; to designSystem.latestVersions to measure version drift.</code></td>
-<td>Add <code>&quot;designSystem&quot;: { &quot;latestVersions&quot;: { &quot;&lt;package&gt;&quot;: &quot;&lt;version&gt;&quot; } }</code>. Without it, version drift is skipped.</td>
-</tr>
-<tr>
 <td><code>Check tokens.cssPrefix, &quot;&lt;prefix&gt;&quot;: no stylesheet in &lt;package&gt; sets the tokens, so it's a guess. ...</code></td>
 <td>Look at how the code writes a token, such as <code>var(--ds-color-primary)</code>, and set <code>cssPrefix</code> to what comes before its path. See <a href="tokens.html#the-tokens-key">The <code>tokens</code> key</a>.</td>
 </tr>
@@ -583,20 +522,12 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
 <td><code>&lt;folder&gt; uses none of the design system packages and will not be scanned.</code></td>
 <td>Expected if that app really doesn't use the design system. Otherwise, run <code>init</code> again and add the package it does use.</td>
 </tr>
-<tr>
-<td><code>CODEOWNERS gives &lt;pattern&gt; to several teams, so its &lt;n&gt; files are counted once, for &quot;&lt;A + B&gt;&quot;. ...</code></td>
-<td>Leave it if the teams share the code. To give it to one team, add the folder to that team's <code>paths</code> in a <a href="teams.html#files-several-teams-own">teams file</a>.</td>
-</tr>
-<tr>
-<td><code>A person named as an owner isn't in a team (&lt;handle&gt;), so the files are counted for &quot;People without a team&quot; ...</code></td>
-<td>Add the handle to the team's <code>owners</code> in a <a href="teams.html#people-without-a-team">teams file</a>.</td>
-</tr>
 </tbody>
 </table>
 </div>
 </li>
 <li>
-<p><strong>Check each platform's packages.</strong> Third-party component libraries shouldn't be listed as design system packages, or their components will count toward design system share.</p>
+<p><strong>Check each platform's packages.</strong> Third-party component libraries shouldn't be listed as design system packages, or their components will be counted as the design system's.</p>
 </li>
 <li>
 <p><strong>Check <code>paths</code>.</strong> Each design system app should be covered, and nothing else, such as docs sites or playgrounds you want to leave out.</p>
@@ -626,7 +557,7 @@ ds-scanner.config.json already exists. Run with --force to overwrite it.
   }
 }
 </code></pre>
-<p>There's no <code>paths</code> because the whole repo is one app, and no <code>latestVersions</code> because <code>@failte/ui</code> comes from npm. Add its latest version by hand to measure drift.</p>
+<p>There's no <code>paths</code> because the whole repo is one app.</p>
 <p><strong>Try it on the sample repos.</strong> <code>samples/</code> already has a config, so use <code>--force</code> on a copy. It also has a catalog, which <code>init</code> keeps; delete it from the copy to see a draft:</p>
 <pre tabindex="0"><code class="language-bash">cp -R samples /tmp/samples
 rm /tmp/samples/ds-components.json
@@ -651,15 +582,15 @@ Another package in the repo depends on it. Add its folder to the right platform'
 It can't prompt there. Pass <code>--ds</code>.</p>
 <p><strong>I want a second entry for the same platform, such as two versions of a package.</strong>
 <code>init</code> writes one entry per platform. Add the second entry by hand with an <code>adapter</code>, as described in <a href="scan.html#entries-and-adapters">Entries and adapters</a>, then draft the catalog with <code>init --catalog-only</code>.</p>
-<p><strong><code>--strict only applies with --catalog-only or --definitions-only, which read an existing config.</code></strong>
-<code>init</code> writes the config itself, so it has no unknown keys to be strict about. Drop <code>--strict</code>, or add <code>--catalog-only</code> or <code>--definitions-only</code>.</p>
+<p><strong><code>--strict only applies with --catalog-only, which reads an existing config.</code></strong>
+<code>init</code> writes the config itself, so it has no unknown keys to be strict about. Drop <code>--strict</code>, or add <code>--catalog-only</code>.</p>
 <p><strong><code>--catalog-only uses the packages in ds-scanner.config.json, so it doesn't take --ds. ...</code>, <code>--catalog-only never overwrites ds-components.json, so it doesn't take --force. ...</code>, <code>--catalog-only and --no-catalog can't be used together.</code></strong>
 <code>--catalog-only</code> reads the packages from the config and only ever writes a new catalog. Drop the other option. See <a href="catalog.html#draft-the-catalog-for-an-existing-config">the catalog guide</a>.</p>
 </article>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Count React Native components · Hydrometer</title>
 <meta name="description" content="When a config has an entry with the react-native adapter, hydrometer scan counts the components in React Native code the same way it counts React's. Only three things differ: React Native's own components aren't counted, platform files are marked, and imports find platform files.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/react-native.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -73,7 +70,7 @@
 <article>
 <h1 id="count-react-native-components">Count React Native components</h1>
 <p>When a config has an entry with the <code>react-native</code> adapter, <a href="scan.html"><code>hydrometer scan</code></a> counts the components in React Native code the same way it counts React's. Only three things differ: React Native's own components aren't counted, platform files are marked, and imports find platform files.</p>
-<p>This page is for consultants and design system leads reading React Native results. Everything not covered here, such as sources, naming, props and syntax errors, works as in <a href="react.html">Count React components</a>. Wrappers, such as <code>StatCard</code> wrapping <code>Card</code>, work as in React too; a root that is one of React Native's own components, such as <code>&lt;View&gt;</code>, isn't a design system component, so it doesn't make a wrapper. See <a href="wrappers.html">Count wrapper components</a>. It covers:</p>
+<p>This page is for consultants and design system leads reading React Native results. Everything not covered here, such as sources, naming, props and syntax errors, works as in <a href="react.html">Count React components</a>. It covers:</p>
 <ul>
 <li><a href="#before-you-start">Before you start</a></li>
 <li><a href="#quick-start">Quick start</a></li>
@@ -95,9 +92,9 @@
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
-  react: 36 instances (21 ds, 10 local, 4 third-party, 1 unresolved, 1 recovered; 1 file with syntax errors), component share 71.4%
-  react-native: 12 instances (11 ds, 1 local), component share 100.0%
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63)
+  react: 22 instances (21 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
+  react-native: 11 instances (11 ds)
   ...
   3 files have syntax errors; see diagnostics.jsonl.
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
@@ -191,17 +188,16 @@
 <p>This matters when a platform file re-exports design system components. <code>export { Button as PayButton } from '@failte/ds-native'</code> in <code>ui.android.ts</code> makes <code>&lt;PayButton&gt;</code> a <code>ds</code> <code>Button</code>, with <code>via: [&quot;src/ui.android.ts&quot;]</code>. Without it, <code>&lt;PayButton&gt;</code> would look like a local component.</p>
 <p>When <code>.ios</code> and <code>.android</code> files differ, the scan follows the <code>.ios</code> one. Instances in both files are counted, each with its own <code>filePlatform</code>.</p>
 <h2 id="examples">Examples</h2>
-<p><strong>The sample app.</strong> <code>apps/mobile-rn</code> has 12 instances: 11 <code>ds</code> (<code>Card</code>, <code>Heading</code> and <code>Button</code>) and the local <code>StatCard</code>. Its <code>View</code>, <code>Text</code> and <code>Pressable</code> elements aren't counted. <code>Profile.ios.tsx</code> and <code>Profile.android.tsx</code> each have a <code>Heading</code> and a <code>Button</code>, with <code>filePlatform</code> <code>ios</code> and <code>android</code>.</p>
+<p><strong>The sample app.</strong> <code>apps/mobile-rn</code> has 11 design system instances: <code>Card</code>, <code>Heading</code> and <code>Button</code>. Its own <code>StatCard</code> isn't listed, and its <code>View</code>, <code>Text</code> and <code>Pressable</code> elements aren't counted. <code>Profile.ios.tsx</code> and <code>Profile.android.tsx</code> each have a <code>Heading</code> and a <code>Button</code>, with <code>filePlatform</code> <code>ios</code> and <code>android</code>.</p>
 <p><strong>A React entry over React Native code.</strong> If a React entry's <code>paths</code> also cover a React Native app, for example after a typo in <code>paths</code>, it counts <code>View</code> and <code>Text</code> as <code>third-party</code>. The React adapter doesn't know React Native. Fix the entry's <code>paths</code> so each app is covered by the right adapter; see <a href="config.html#unknown-keys-warn-fail-or-fix">Unknown keys</a> for an example.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
-<p><strong><code>View</code> and <code>Text</code> are counted as <code>third-party</code>.</strong> The files are covered by a React entry, not a React Native one. Check <code>files.jsonl</code>: the file's <code>entries</code> should include the React Native entry, not <code>react</code>.</p>
-<p><strong>A component in a platform file is counted as <code>local</code> when it comes from the design system.</strong> Check that the entry uses the <code>react-native</code> adapter: only React Native entries look for platform files. If the import has a path alias, check that the alias leads to the right folder.</p>
+<p><strong>A design system component in a platform file is missing, counted as <code>local</code>.</strong> Check that the entry uses the <code>react-native</code> adapter: only React Native entries look for platform files. If the import has a path alias, check that the alias leads to the right folder.</p>
 <p><strong><code>unknown key &quot;primitives&quot;</code>.</strong> Remove <code>primitives</code> from the config. React Native's own components are left out without it.</p>
 </article>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

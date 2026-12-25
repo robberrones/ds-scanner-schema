@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Count web components · Hydrometer</title>
 <meta name="description" content="When a config has an entry with the web-components adapter, hydrometer scan counts the custom element tags in the files that entry covers. It reads HTML files and Lit templates, and it also reads the JSX, Vue templates and Angular templates of apps built with other frameworks, so a web component design system gets credit everywhere it's used. For each instance it records the file, line, column, props and source: design system, local, third-party or unresolved. The results go to instances.jsonl, with totals in snapshot.json and in the terminal.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/web-components.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html" aria-current="page">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -113,16 +110,15 @@
 </li>
 </ul>
 <p>How HTML files and Lit templates are parsed, including their known limits, is in <a href="web-components-parsing.html">How Hydrometer reads HTML files and Lit templates</a>.</p>
-<p>A custom element the repo defines whose template's one top-level element is a design system tag, such as <code>promo-banner</code> wrapping <code>failte-card</code>, is a wrapper, and its instances have <code>wraps</code>; see <a href="wrappers.html">Count wrapper components</a>. Attributes set to their default, and deprecated ones, are marked in <code>defaultProps</code> and <code>deprecatedProps</code>, from the manifest; see <a href="definitions.html">Read design system definitions</a>. Component share, reach and version drift are in <a href="scan.html#component-share">the scan guide</a>.</p>
 <h2 id="quick-start">Quick start</h2>
 <ol>
 <li>
 <p>Scan the samples:</p>
 <pre tabindex="0"><code class="language-bash">hydrometer scan samples
 </code></pre>
-<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63), component share 82.7% (includes 1 use built on third-party)
+<pre tabindex="0"><code class="language-text">samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63)
   ...
-  web-components: 14 instances (12 ds, 1 local, 1 third-party; 3 files with syntax errors), component share 92.9%
+  web-components: 12 instances (12 ds; 3 files with syntax errors)
   ...
   3 files have syntax errors; see diagnostics.jsonl.
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
@@ -136,7 +132,7 @@
 <li>
 <p>Check the counts in <code>snapshot.json</code>:</p>
 <pre tabindex="0"><code class="language-json">&quot;instances&quot;: {
-  &quot;web-components&quot;: { &quot;ds&quot;: 12, &quot;local&quot;: 1, &quot;third-party&quot;: 1 }
+  &quot;web-components&quot;: { &quot;ds&quot;: 12 }
 }
 </code></pre>
 </li>
@@ -354,16 +350,15 @@
 <p><strong>A tag two design systems share.</strong> <code>&lt;failte-button&gt;</code> in the Vue app's <code>UserBadge.vue</code> is the Vue design system's <code>FailteButton</code>, so it's a Vue instance, not a web component.</p>
 <p><strong>A typo.</strong> <code>&lt;failte-buton&gt;</code> in an HTML page is <code>unresolved</code>, with a warning naming it. Fixing the tag makes it <code>ds</code>.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
-<p><strong>Design system tags are <code>third-party</code>.</strong> The manifest isn't read, or doesn't list them. Check <code>diagnostics.jsonl</code> for a manifest warning, and check that <code>manifest</code> is relative to the repo being scanned.</p>
+<p><strong>Design system tags are missing, counted as <code>third-party</code>.</strong> The manifest isn't read, or doesn't list them. Check <code>diagnostics.jsonl</code> for a manifest warning, and check that <code>manifest</code> is relative to the repo being scanned.</p>
 <p><strong>Design system tags are <code>unresolved</code>, with a prefix warning.</strong> They aren't in the manifest. Regenerate the manifest, or add the tags to the catalog under the entry's name.</p>
-<p><strong>A local component is <code>third-party</code>.</strong> It isn't defined in the entry's files, or it's defined in a way the scan doesn't read, such as through a helper function or another library's decorator. Check the entry's <code>paths</code>.</p>
 <p><strong>A tag in a React, Vue or Angular app is missing.</strong> In those frameworks only design system tags are counted. A third-party tag such as <code>&lt;sl-button&gt;</code> in JSX isn't counted.</p>
 <p><strong>A design system tag in a Vue or Angular app is counted under Vue or Angular.</strong> That framework matched it to one of its own components, which wins. Check the file's imports and registrations.</p>
 </article>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

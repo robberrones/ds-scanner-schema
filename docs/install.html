@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Install Hydrometer · Hydrometer</title>
-<meta name="description" content="Hydrometer is published to npm as @hydrometer-rob/hydrometer. For now it's a private package in its owner's personal npm account: only people the owner has added to it can install it. Later it moves to the hydrometer npm org. It installs two commands, hydrometer and the short form hydro, which do the same thing.">
-<meta name="robots" content="noindex">
+<meta name="description" content="Hydrometer is published to npm as the public package hydrometer, from its repo on GitHub. It installs two commands, hydrometer and the short form hydro, which do the same thing.">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/install.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,58 +62,29 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
 <main id="content" tabindex="-1">
 <article>
 <h1 id="install-hydrometer">Install Hydrometer</h1>
-<p>Hydrometer is published to npm as <code>@hydrometer-rob/hydrometer</code>. For now it's a private package in its owner's personal npm account: only people the owner has added to it can install it. Later it moves to the <code>hydrometer</code> npm org. It installs two commands, <code>hydrometer</code> and the short form <code>hydro</code>, which do the same thing.</p>
+<p>Hydrometer is published to npm as the public package <code>hydrometer</code>, from <a href="https://github.com/failtedesign/hydrometer">its repo on GitHub</a>. It installs two commands, <code>hydrometer</code> and the short form <code>hydro</code>, which do the same thing.</p>
 <p>This page covers:</p>
 <ul>
 <li><a href="#before-you-start">Before you start</a></li>
-<li><a href="#get-access">Get access</a></li>
 <li><a href="#install">Install</a></li>
 <li><a href="#check-what-you-installed">Check what you installed</a></li>
+<li><a href="#check-its-provenance">Check its provenance</a></li>
 <li><a href="#update-and-uninstall">Update and uninstall</a></li>
 <li><a href="#troubleshooting">Troubleshooting</a></li>
 </ul>
 <h2 id="before-you-start">Before you start</h2>
 <ul>
-<li><strong>Node 20 or later.</strong> Check with <code>node --version</code>. Every release is installed and run on Node 20, 22 and 24 before it's published.</li>
+<li><strong>Node 22 or later.</strong> Check with <code>node --version</code>. Every release is installed and run on Node 22 and 24 before it's published.</li>
 <li><strong>npm,</strong> which comes with Node.</li>
-<li><strong>An npm account with access to the package.</strong> Ask the package's owner to add you. See <a href="#get-access">Get access</a>.</li>
 </ul>
 <p>Hydrometer has no dependencies of its own, so installing it fetches one package. Once installed, it works offline: see <a href="scan.html#working-offline">Working offline</a>.</p>
-<h2 id="get-access">Get access</h2>
-<p>A private package needs npm to know who you are, and that you've been given access.</p>
-<ol>
-<li>
-<p><strong>Accept the invitation</strong> to the package. Send the package's owner your npm user name; npm emails you the invitation when they add you.</p>
-</li>
-<li>
-<p><strong>Sign npm in,</strong> in one of two ways:</p>
-<ul>
-<li>
-<p><strong>On your own machine,</strong> log in once, and npm keeps the login:</p>
-<pre tabindex="0"><code class="language-bash">npm login
-</code></pre>
-</li>
-<li>
-<p><strong>On a build server or shared machine,</strong> use a read-only token. On npmjs.com, go to your account's <strong>Access Tokens</strong>, generate a <strong>granular access token</strong> with <strong>read-only</strong> access to the <code>@hydrometer-rob/hydrometer</code> package, and give it to npm through an environment variable, in the <code>.npmrc</code> file of your home folder or project:</p>
-<pre tabindex="0"><code class="language-ini">//registry.npmjs.org/:_authToken=${NPM_TOKEN}
-</code></pre>
-<p>Set <code>NPM_TOKEN</code> to the token. Don't commit the token itself.</p>
-</li>
-</ul>
-</li>
-<li>
-<p><strong>Check npm can see the package:</strong></p>
-<pre tabindex="0"><code class="language-bash">npm view @hydrometer-rob/hydrometer version
-</code></pre>
-<p>It prints the latest version. A 404 means npm can't see it yet: see <a href="#troubleshooting">Troubleshooting</a>.</p>
-</li>
-</ol>
 <h2 id="install">Install</h2>
 <p>Pick one:</p>
 <div class="table" tabindex="0">
@@ -132,51 +99,63 @@
 <tbody>
 <tr>
 <td>Run it without installing</td>
-<td><code>npx @hydrometer-rob/hydrometer --version</code></td>
-<td><code>npx @hydrometer-rob/hydrometer scan path/to/repo</code></td>
+<td><code>npx hydrometer --version</code></td>
+<td><code>npx hydrometer scan path/to/repo</code></td>
 </tr>
 <tr>
 <td>Install it globally</td>
-<td><code>npm install -g @hydrometer-rob/hydrometer</code></td>
+<td><code>npm install -g hydrometer</code></td>
 <td><code>hydrometer scan path/to/repo</code>, or <code>hydro scan path/to/repo</code></td>
 </tr>
 <tr>
 <td>Add it to a project</td>
-<td><code>npm install -D @hydrometer-rob/hydrometer</code></td>
+<td><code>npm install -D hydrometer</code></td>
 <td><code>npx hydrometer scan path/to/repo</code></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><code>npx</code> asks before it downloads the package the first time; answer <code>y</code>, or add <code>--yes</code>. Its two commands are both named in the package, and <code>npx @hydrometer-rob/hydrometer</code> runs <code>hydrometer</code>.</p>
+<p><code>npx</code> asks before it downloads the package the first time; answer <code>y</code>, or add <code>--yes</code>. Its two commands are both named in the package, and <code>npx hydrometer</code> runs <code>hydrometer</code>.</p>
 <p>Then set up your first repo: see <a href="init.html">Set up a repo with <code>hydrometer init</code></a>.</p>
 <h2 id="check-what-you-installed">Check what you installed</h2>
 <pre tabindex="0"><code class="language-bash">hydrometer --version
-npm ls -g @hydrometer-rob/hydrometer
+npm ls -g hydrometer
 </code></pre>
-<p>The first prints the version, such as <code>0.1.0</code>. Each scan records it in <code>snapshot.json</code> as <code>scannerVersion</code>, so results can be traced to the version that wrote them.</p>
-<p>Every version is published by the repo's release workflow on GitHub, never from someone's machine, and npm checks the package's checksum when it installs it. Signed provenance, which lets you check the package was built from the repo, needs the repo and package to be public; it comes with the public release (US-60).</p>
+<p>The first prints the version, such as <code>0.6.0</code>. Each scan records it in <code>snapshot.json</code> as <code>scannerVersion</code>, so results can be traced to the version that wrote them.</p>
+<h2 id="check-its-provenance">Check its provenance</h2>
+<p>Every version is published by the repo's release workflow on GitHub, never from someone's machine, and carries signed provenance: a record, signed through Sigstore, of the repo, commit and workflow that built it. npm can check it for every package a project installs. In a project with Hydrometer installed:</p>
+<pre tabindex="0"><code class="language-bash">npm audit signatures
+</code></pre>
+<pre tabindex="0"><code class="language-text">audited 1 package in 1s
+
+1 package has a verified registry signature
+
+1 package has a verified attestation
+</code></pre>
+<p><strong>A verified registry signature</strong> means the package is the one npm published. <strong>A verified attestation</strong> means its provenance checks out: it was built from <code>failtedesign/hydrometer</code> by its release workflow. The package's page on npmjs.com shows the same, under <strong>Provenance</strong>, with links to the commit and the workflow run.</p>
+<p><code>npm audit signatures</code> checks the packages in a project, not global installs. To check a version without a project of your own, install it in an empty folder:</p>
+<pre tabindex="0"><code class="language-bash">mkdir check-hydrometer &amp;&amp; cd check-hydrometer
+npm init -y
+npm install hydrometer
+npm audit signatures
+</code></pre>
+<p>The release workflow runs the same check on every version it publishes, and fails if the version has no provenance.</p>
 <h2 id="update-and-uninstall">Update and uninstall</h2>
-<pre tabindex="0"><code class="language-bash">npm install -g @hydrometer-rob/hydrometer@latest
-npm uninstall -g @hydrometer-rob/hydrometer
+<pre tabindex="0"><code class="language-bash">npm install -g hydrometer@latest
+npm uninstall -g hydrometer
 </code></pre>
 <p>For a project, use the same commands without <code>-g</code>. Each version's changes are in the package's <code>CHANGELOG.md</code>.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
-<p><strong><code>npm error 404 Not Found - GET https://registry.npmjs.org/@hydrometer-rob%2fhydrometer</code>.</strong> npm doesn't know you can see the package. npm answers 404, not &quot;forbidden&quot;, for a private package you can't read. Check that:</p>
-<ul>
-<li>the owner added you to the package, and you accepted the invitation;</li>
-<li><code>npm whoami</code> prints your npm user name, or your token is set;</li>
-<li>a token has read access to the package and hasn't expired.</li>
-</ul>
-<p><strong><code>npm error code E401</code>.</strong> The login or token npm has is wrong or expired. Run <code>npm login</code> again, or make a new token.</p>
-<p><strong><code>npm warn EBADENGINE Unsupported engine</code>.</strong> Node is older than 20. Update Node; Hydrometer may not run on older versions.</p>
-<p><strong><code>hydrometer: command not found</code> after a global install.</strong> npm's global folder isn't on your <code>PATH</code>. <code>npm prefix -g</code> prints the folder; its <code>bin</code> folder needs to be on the <code>PATH</code>. Or run <code>npx @hydrometer-rob/hydrometer</code> instead.</p>
-<p><strong>The unscoped <code>hydrometer</code> package on npm does nothing.</strong> It's a placeholder that holds the name for the public release. Install <code>@hydrometer-rob/hydrometer</code>.</p>
+<p><strong><code>npm warn EBADENGINE Unsupported engine</code>.</strong> Node is older than 22. Update Node; Hydrometer may not run on older versions.</p>
+<p><strong><code>hydrometer: command not found</code> after a global install.</strong> npm's global folder isn't on your <code>PATH</code>. <code>npm prefix -g</code> prints the folder; its <code>bin</code> folder needs to be on the <code>PATH</code>. Or run <code>npx hydrometer</code> instead.</p>
+<p><strong><code>npm audit signatures</code> says a package has a missing or invalid attestation.</strong> For Hydrometer, that means the version wasn't published by the repo's release workflow, or was changed after it was. Don't use it, and <a href="https://github.com/failtedesign/hydrometer/security/advisories/new">report it privately</a>, as <a href="https://github.com/failtedesign/hydrometer/security/policy">the security policy</a> says.</p>
+<p><strong><code>npm audit signatures</code> says <code>found no installed dependencies to audit</code>.</strong> It ran outside a project, or on a global install. Run it in a project folder, as in <a href="#check-its-provenance">Check its provenance</a>.</p>
+<p><strong>npm says the package you installed is deprecated.</strong> Before it was public, Hydrometer was a private package under another name, which is now deprecated. Uninstall that package and install <code>hydrometer</code>.</p>
 </article>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

@@ -158,26 +158,6 @@ article { max-width: 46rem; }
   .hero-art { width: 120px; }
 }
 
-/* Marketing page: the interest form */
-.register {
-  background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
-  padding: var(--space-6); margin: var(--space-8) 0; max-width: 40rem;
-}
-.register > h2:first-child { margin-top: 0; }
-.interest-form { display: grid; gap: var(--space-4); }
-.interest-form .field { display: grid; gap: var(--space-1); }
-.interest-form label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-primary); }
-.interest-form input[type="email"], .interest-form input[type="text"], .interest-form select {
-  font: inherit; color: var(--text-primary); background: var(--bg-sunken);
-  border: var(--border-width-1) solid var(--border-control); border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3); width: 100%; max-width: 28rem;
-}
-.interest-form .consent { grid-template-columns: auto 1fr; align-items: start; gap: var(--space-2); }
-.interest-form .consent input { width: 18px; height: 18px; margin: 0; accent-color: var(--action-primary); }
-.interest-form .consent label { font-weight: 400; font-size: 14px; line-height: 20px; }
-.interest-form button { justify-self: start; }
-.form-note { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-secondary); }
-
 /* Search page */
 .search-page-form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-4); }
 .search-page-form label { width: 100%; font-size: 13px; font-weight: 600; }

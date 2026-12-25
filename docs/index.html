@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Hydrometer</title>
 <meta name="description" content="Hydrometer measures how a design system is used across React, React Native, Vue, Angular and web components.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -33,16 +33,16 @@
 <section class="hero">
   <div class="hero-text">
     <h1>Take a reading of your design system</h1>
-    <p class="lead">Hydrometer scans your repos and reports how a design system is really used: every component instance, the file it's in, the props it's given, and how far each app's version is behind. React, React Native, Vue, Angular and web components.</p>
-    <p class="cta"><a class="button" href="audit-guide.html">Run your first audit</a> <a class="button secondary" href="sample-report/2026-12-22T211452Z.html">See a sample report</a></p>
+    <p class="lead">Hydrometer scans your repos and reports how a design system is really used: every use of its components, the file and line it's on and the props it's given, and how much of the styling uses its tokens. React, React Native, Vue, Angular and web components.</p>
+    <p class="cta"><a class="button" href="audit-guide.html">Run your first audit</a> <a class="button secondary" href="sample-report/2026-12-25T041946Z.html">See a sample report</a></p>
   </div>
   <img class="hero-art" src="images/brand/mascot/bobby-pose-scanner.svg" alt="" width="240" height="240">
 </section>
 
 <section aria-labelledby="install">
   <h2 id="install">Install</h2>
-  <pre tabindex="0"><code>npm install -g @hydrometer-rob/hydrometer</code></pre>
-  <p>Node 20 or later. For now the package is private: its owner gives each person access. <a href="https://hydrometer-ds.com/#register">Register your interest</a> to hear when you can use it. See <a href="install.html">Install Hydrometer</a>. Then set up a repo and scan it:</p>
+  <pre tabindex="0"><code>npm install -g hydrometer</code></pre>
+  <p>Node 22 or later. Or run it without installing, with <code>npx hydrometer</code>. Every version is published with signed provenance; see <a href="install.html">Install Hydrometer</a>. Then set up a repo and scan it:</p>
   <pre tabindex="0"><code>hydrometer init --dir path/to/repo
 hydrometer scan path/to/repo
 hydrometer report scan-results</code></pre>
@@ -50,22 +50,23 @@ hydrometer report scan-results</code></pre>
 
 <section aria-labelledby="sample">
   <h2 id="sample">A sample report</h2>
-  <p>This is a scan of five small sample apps, one per platform, using a design system called <code>@failte</code>:</p>
+  <p>This is a scan of a small sample repo with an app on each platform, using a design system called <code>@failte</code>:</p>
   <ul class="metrics">
-    <li><span class="metric">5 of 5</span> repos use the design system</li>
-    <li><span class="metric">96</span> component instances counted</li>
-    <li><span class="metric">Button</span> is used in 5 repos, the most of any component</li>
+    <li><span class="metric">73</span> uses of design system components, each with its file and line</li>
+    <li><span class="metric">5</span> platforms in one repo</li>
+    <li><span class="metric">Button</span> is the most used component, with 7 uses</li>
+    <li><span class="metric">37%</span> of the style values use design tokens</li>
   </ul>
-  <p><a href="sample-report/2026-12-22T211452Z.html">Open the sample report</a>. It's the same HTML file you'd send a client: one file that works offline.</p>
+  <p><a href="sample-report/2026-12-25T041946Z.html">Open the sample report</a>. It's the same HTML file you'd send a client: one file that works offline.</p>
 </section>
 
 <section aria-labelledby="measures">
   <h2 id="measures">What it measures</h2>
   <ul>
-    <li><strong>Component share:</strong> the part of each repo's UI built from the design system. See <a href="scan.html#component-share">Component share</a>.</li>
-    <li><strong>Reach:</strong> which repos use each component, and the components no repo uses. See <a href="scan.html#summaryjson"><code>summary.json</code></a>.</li>
-    <li><strong>Version drift:</strong> how many majors or minors each app is behind the latest release. See <a href="scan.html#versions">Versions</a>.</li>
-    <li><strong>Props:</strong> how each component is configured, the props set to their default, and the deprecated props still in use. See <a href="scan.html#prop-usage">Prop usage</a>.</li>
+    <li><strong>Every use:</strong> each use of a design system component, with its file, line and the props passed. See <a href="scan.html#instancesjsonl"><code>instances.jsonl</code></a>.</li>
+    <li><strong>The most used components:</strong> the uses of each component, on each platform. See <a href="scan.html#snapshotjson"><code>snapshot.json</code></a>.</li>
+    <li><strong>Token coverage:</strong> how much of the styling uses the design tokens, and the token to use for each hardcoded value. See <a href="tokens.html">Measure token coverage</a>.</li>
+    <li><strong>Versions:</strong> the version of each design system package every app has installed. See <a href="scan.html#versions">Versions</a>.</li>
   </ul>
   <p>It reads the files on your machine. It never runs the code or sends it anywhere. See <a href="scan.html#working-offline">Working offline</a>.</p>
 </section>
@@ -73,7 +74,7 @@ hydrometer report scan-results</code></pre>
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

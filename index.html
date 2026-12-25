@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self' https://docs.google.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Hydrometer</title>
-<meta name="description" content="Hydrometer measures how a design system is used across React, React Native, Vue, Angular and web components. Register your interest.">
+<meta name="description" content="Hydrometer measures how a design system is used across React, React Native, Vue, Angular and web components. Free and open source.">
 <link rel="canonical" href="https://hydrometer-ds.com/">
 <link rel="icon" href="site-assets/images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site-assets/assets/fonts.css">
@@ -28,8 +28,8 @@
 <section class="hero">
   <div class="hero-text">
     <h1>Take a reading of your design system</h1>
-    <p class="lead">Hydrometer scans your repos and reports how a design system is really used: every component instance, the file it's in, the props it's given, and how far each app's version is behind. React, React Native, Vue, Angular and web components.</p>
-    <p class="cta"><a class="button" href="#register">Register your interest</a> <a class="button secondary" href="site-assets/sample-report/2026-12-22T211450Z.html">See a sample report</a></p>
+    <p class="lead">Hydrometer scans your repos and reports how a design system is really used: every use of its components, the file and line it's on and the props it's given, and how much of the styling uses its tokens. React, React Native, Vue, Angular and web components.</p>
+    <p class="cta"><a class="button" href="https://hydrometer-ds.com/docs/install.html">Install</a> <a class="button secondary" href="site-assets/sample-report/2026-12-25T041945Z.html">See a sample report</a></p>
   </div>
   <img class="hero-art" src="site-assets/images/brand/mascot/bobby-pose-scanner.svg" alt="" width="240" height="240">
 </section>
@@ -37,31 +37,32 @@
 <section aria-labelledby="measures">
   <h2 id="measures">What it measures</h2>
   <ul>
-    <li><strong>Component share:</strong> the part of each repo's UI built from the design system.</li>
-    <li><strong>Reach:</strong> which repos use each component, and the components no repo uses.</li>
-    <li><strong>Version drift:</strong> how many majors or minors each app is behind the latest release.</li>
-    <li><strong>Props:</strong> how each component is configured, the props set to their default, and the deprecated props still in use.</li>
+    <li><strong>Every use:</strong> each use of a design system component, with its file, line and the props passed.</li>
+    <li><strong>The most used components:</strong> the uses of each component, on each platform.</li>
+    <li><strong>Token coverage:</strong> how much of the styling uses the design tokens, and the token to use for each hardcoded value.</li>
+    <li><strong>Versions:</strong> the version of each design system package every app has installed.</li>
   </ul>
 </section>
 
 <section aria-labelledby="who">
   <h2 id="who">Who it's for</h2>
   <ul>
-    <li><strong>Consultants</strong> running a design system audit: scan a client's repos in a working session and hand over one HTML report that works offline.</li>
-    <li><strong>Design system leads</strong> who need to show adoption: which teams use what, and what's never used.</li>
-    <li><strong>Engineering leads and product managers</strong> planning the work: which apps are behind, and by how much.</li>
+    <li><strong>Consultants</strong> running a design system audit: scan a client's repo in a working session and hand over an HTML report that works offline.</li>
+    <li><strong>Design system leads</strong> who need to show adoption: where each component is used, and how much of the styling uses the tokens.</li>
+    <li><strong>Engineering leads and product managers</strong> planning the work: the hardcoded values to move to tokens, with the token to use for each.</li>
   </ul>
 </section>
 
 <section aria-labelledby="sample">
   <h2 id="sample">A sample report</h2>
-  <p>This is a scan of five small sample apps, one per platform, using a design system called <code>@failte</code>:</p>
+  <p>This is a scan of a small sample repo with an app on each platform, using a design system called <code>@failte</code>:</p>
   <ul class="metrics">
-    <li><span class="metric">5 of 5</span> repos use the design system</li>
-    <li><span class="metric">96</span> component instances counted</li>
-    <li><span class="metric">Button</span> is used in 5 repos, the most of any component</li>
+    <li><span class="metric">73</span> uses of design system components, each with its file and line</li>
+    <li><span class="metric">5</span> platforms in one repo</li>
+    <li><span class="metric">Button</span> is the most used component, with 7 uses</li>
+    <li><span class="metric">37%</span> of the style values use design tokens</li>
   </ul>
-  <p><a href="site-assets/sample-report/2026-12-22T211450Z.html">Open the sample report</a>. It's the same HTML file you'd send a client: one file that works offline.</p>
+  <p><a href="site-assets/sample-report/2026-12-25T041945Z.html">Open the sample report</a>. It's the same HTML file you'd send a client: one file that works offline.</p>
 </section>
 
 <section aria-labelledby="private">
@@ -69,43 +70,13 @@
   <p>Hydrometer reads the files on your machine. It never runs your code or sends it anywhere.</p>
 </section>
 
-<section class="register" id="register" aria-labelledby="register-title">
-  <h2 id="register-title">Register your interest</h2>
-  <p>Hydrometer isn't open to everyone yet. Leave your details and you'll hear when you can use it. For now, registering is open to people in the United States only.</p>
-<form class="interest-form" action="https://docs.google.com/forms/d/e/1FAIpQLScv_Bho50-H_lK0M1e7snkjni_Z9cTNgMUu1OklGiAx7OPa4w/formResponse" method="post" accept-charset="UTF-8">
-  <p class="form-note">Every field is required.</p>
-  <div class="field">
-    <label for="interest-email">Email</label>
-    <input id="interest-email" type="email" name="entry.960636276" required autocomplete="email" spellcheck="false">
-  </div>
-  <div class="field">
-    <label for="interest-name">Name</label>
-    <input id="interest-name" type="text" name="entry.2120863414" required autocomplete="name">
-  </div>
-  <div class="field">
-    <label for="interest-role">Role</label>
-    <select id="interest-role" name="entry.1652575285" required>
-      <option value="">Choose your role</option>
-      <option>Consultant</option>
-      <option>Design system lead</option>
-      <option>Engineer</option>
-      <option>Product manager</option>
-      <option>Other</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="interest-company">Company</label>
-    <input id="interest-company" type="text" name="entry.1367352295" required autocomplete="organization">
-  </div>
-  <div class="field consent">
-    <input id="interest-consent" type="checkbox" name="entry.383930764" value="I agree to my details being kept so I can be contacted about Hydrometer's availability, as the privacy notice explains." required>
-    <label for="interest-consent">I agree to my details being kept so I can be contacted about Hydrometer's availability, as the privacy notice explains.</label>
-  </div>
-  <p class="form-note"><a href="privacy.html">Read the privacy notice</a> to see who keeps your details, for how long, and your rights.</p>
-  <input type="hidden" name="entry.1554361130" value="2026-12-17">
-  <button type="submit">Register interest</button>
-  <p class="form-note">Your details go to Google Forms, which keeps them for Rob Berrones. Google then shows a confirmation with a link back here.</p>
-</form>
+<section aria-labelledby="start">
+  <h2 id="start">Get started</h2>
+  <p>Hydrometer is free and open source, under the MIT license. It needs Node 22 or later:</p>
+  <pre tabindex="0"><code>npx hydrometer init --dir path/to/repo
+npx hydrometer scan path/to/repo
+npx hydrometer report scan-results</code></pre>
+  <p><a href="https://hydrometer-ds.com/docs/audit-guide.html">Run your first audit</a> with the guide, or <a href="https://hydrometer-ds.com/docs/">read the docs</a>. The code is on <a href="https://github.com/failtedesign/hydrometer">GitHub</a>, with <a href="https://github.com/failtedesign/hydrometer/discussions">Discussions</a> for questions and ideas.</p>
 </section>
 
 </main>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Draft the component catalog · Hydrometer</title>
-<meta name="description" content="The component catalog, ds-components.json, lists the components in your design system, with the name each one goes by on each platform. Scans use it to group usage by component across platforms, so React Button and Angular ftng-button count as one component. They also use it to report unused components, which is only useful if the list holds real components and not hooks or utilities.">
-<meta name="robots" content="noindex">
+<meta name="description" content="The component catalog, ds-components.json, lists the components in your design system, with the name each one goes by on each platform. Scans use it to recognize the design system's tags: an Angular selector such as ftng-button, or a web component tag that its manifest doesn't list. It's only useful if the list holds real components and not hooks or utilities.">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/catalog.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,13 +62,14 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html">Accuracy against a hand count</a></li>
 </ul>
 </nav>
 <main id="content" tabindex="-1">
 <article>
 <h1 id="draft-the-component-catalog">Draft the component catalog</h1>
-<p>The component catalog, <code>ds-components.json</code>, lists the components in your design system, with the name each one goes by on each platform. Scans use it to group usage by component across platforms, so React <code>Button</code> and Angular <code>ftng-button</code> count as one component. They also use it to report unused components, which is only useful if the list holds real components and not hooks or utilities.</p>
+<p>The component catalog, <code>ds-components.json</code>, lists the components in your design system, with the name each one goes by on each platform. Scans use it to recognize the design system's tags: an Angular selector such as <code>ftng-button</code>, or a web component tag that its manifest doesn't list. It's only useful if the list holds real components and not hooks or utilities.</p>
 <p><code>hydrometer init</code> drafts the catalog when it writes the config. It reads the components your design system packages export, leaves out everything else, and matches each component's names across platforms. You review the draft, fix what it couldn't settle, and keep it in the repo from then on. For a repo that already has a config, <code>hydrometer init --catalog-only</code> drafts the catalog from it.</p>
 <p>This page covers:</p>
 <ul>
@@ -97,7 +94,7 @@
 </ul>
 <p><code>init</code> reads files only. It never runs the design system's code and makes no network calls.</p>
 <blockquote>
-<p><strong>Status:</strong> To install Hydrometer, see <a href="install.html">Install Hydrometer</a>. <a href="scan.html"><code>hydrometer scan</code></a> reads the catalog only to recognize design system tags in Angular templates; see <a href="angular.html#how-a-tag-finds-its-component">How a tag finds its component</a>. Grouping and unused components come with US-17 and US-18.</p>
+<p><strong>Install:</strong> To install Hydrometer, see <a href="install.html">Install Hydrometer</a>. <a href="scan.html"><code>hydrometer scan</code></a> reads the catalog to recognize design system tags in Angular templates and web components; see <a href="angular.html#how-a-tag-finds-its-component">How a tag finds its component</a> and <a href="web-components.html#the-manifest">The manifest</a>.</p>
 </blockquote>
 <h2 id="quick-start">Quick start</h2>
 <ol>
@@ -116,8 +113,12 @@ hydrometer init --ds @failte/ds-react @failte/ds-native @failte/ds-vue @failte/d
   Angular         @failte/ds-angular  in apps/web-angular
   Web Components  @failte/ds-wc       in apps/web-angular, apps/web-components, apps/web-react, apps/web-vue
 
-Drafted ds-components.json with 10 components.
-Wrote ds-definitions.json with the definitions of 24 components.
+Found 34 design tokens in packages/ds-tokens/tokens.json, to measure token coverage. Code that imports them from @failte/tokens uses them too.
+
+Drafted ds-components.json with 14 components.
+
+Check:
+  - These directives are not counted: [ftngTooltip] (1 use), [ftngTrack] (1 use). Run init --catalog-only in a terminal to choose which to count, or add each to ds-components.json under &quot;components&quot; to count or &quot;ignored&quot; to leave out.
 
 Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
 </code></pre>
@@ -166,7 +167,7 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
 </tr>
 <tr>
 <td><code>--no-catalog</code></td>
-<td>Don't draft the catalog, or write <code>ds-definitions.json</code>. Only the config is written.</td>
+<td>Don't draft the catalog. Only the config is written.</td>
 </tr>
 <tr>
 <td><code>--catalog-only</code></td>
@@ -175,7 +176,6 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
 </tbody>
 </table>
 </div>
-<p>The same reading of the packages also gives each component's props, defaults and deprecations, which <code>init</code> writes to <code>ds-definitions.json</code>. That file is generated and replaced on every run; see <a href="definitions.html">Read design system definitions</a>.</p>
 <h3 id="exit-codes">Exit codes</h3>
 <p>Problems with the catalog never fail <code>init</code>. When a package can't be read, the draft leaves it out, a note under <strong>Check:</strong> says why, and <code>init</code> still writes the config and exits with <code>0</code>. The exit codes are the ones in <a href="init.html#exit-codes">the init guide</a>.</p>
 <p>With <code>--catalog-only</code> the catalog is the only thing written, so <code>init</code> exits with <code>1</code> when it writes nothing, including when no components were found.</p>
@@ -197,14 +197,13 @@ rm /tmp/samples/ds-components.json
 node packages/cli/dist/cli.js init --dir /tmp/samples --catalog-only
 </code></pre>
 <pre tabindex="0"><code class="language-text">Drafted ds-components.json with 14 components from the 5 entries in ds-scanner.config.json.
-Read what 14 components are built on from their source: 1 on a third-party library.
 
 Check:
   - These directives are not counted: [ftngTooltip] (1 use), [ftngTrack] (1 use). Run init --catalog-only again in a terminal to choose which to count, or add each to ds-components.json under &quot;components&quot; to count or &quot;ignored&quot; to leave out.
 
 Review ds-components.json, then run: hydrometer scan /tmp/samples
 </code></pre>
-<p>Run without a terminal, as here, <code>init</code> can't ask which directives to count, so it lists them; see <a href="#directives">Directives</a>. The samples' design system packages are in the repo, so what each component is built on is read from its source: <code>DatePicker</code> is built on <code>react-datepicker</code>; see <a href="#built-on-a-third-party-library">Built on a third-party library</a>.</p>
+<p>Run without a terminal, as here, <code>init</code> can't ask which directives to count, so it lists them; see <a href="#directives">Directives</a>.</p>
 <p>The config is checked the way <code>scan</code> checks it, and must have no problems. Warnings, such as a reserved or unknown key, are printed to stderr and don't stop the draft. With <code>--strict</code>, unknown keys stop it. To fix misspelled keys first, run <a href="config.html"><code>hydrometer config</code></a>.</p>
 <p><strong>Each entry is drafted separately,</strong> from its <code>packages</code> with its adapter, and the catalog names each component under the entry's name. With a second React entry, <code>react-v2.3.4</code>, that uses <code>@failte/ds-react</code> too:</p>
 <pre tabindex="0"><code class="language-json">{
@@ -219,7 +218,7 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 </code></pre>
 <p>Platforms are listed in the order of the entries in the config.</p>
 <p><strong>Packages are found</strong> the way <code>init</code> finds them: in the repo for packages that live there, otherwise in <code>node_modules</code>, starting at an app that uses the package and moving up to the repo root. A web component entry with a <code>manifest</code> is drafted from that file, and its <code>packages</code> aren't read.</p>
-<p><strong>An existing catalog is only added to.</strong> With a catalog already there, <code>--catalog-only</code> doesn't redraft it, but asks about the directives it doesn't decide yet: those neither in <code>components</code> nor in <code>ignored</code>. The chosen ones are added to <code>components</code>, the rest to <code>ignored</code>, and the rest of the file is kept, though it's rewritten with two-space indents. See <a href="#directives">Directives</a>. It also marks what each component it doesn't mark yet is built on, reading the source or asking; see <a href="#built-on-a-third-party-library">Built on a third-party library</a>.</p>
+<p><strong>An existing catalog is only added to.</strong> With a catalog already there, <code>--catalog-only</code> doesn't redraft it, but asks about the directives it doesn't decide yet: those neither in <code>components</code> nor in <code>ignored</code>. The chosen ones are added to <code>components</code>, the rest to <code>ignored</code>, and the rest of the file is kept, though it's rewritten with two-space indents. See <a href="#directives">Directives</a>.</p>
 <p><strong><code>--catalog-only</code> never redrafts a catalog.</strong> It stops with exit code <code>1</code> when:</p>
 <div class="table" tabindex="0">
 <table>
@@ -239,16 +238,12 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 <td>The same messages as <code>scan</code>. See <a href="scan.html#what-is-checked">What is checked</a>.</td>
 </tr>
 <tr>
-<td>A catalog already exists, decides every directive in the packages, and marks what every component is built on.</td>
+<td>A catalog already exists, and decides every directive in the packages.</td>
 <td><code>ds-components.json already exists, and init never overwrites it. Delete it to draft a new one.</code></td>
 </tr>
 <tr>
 <td>A catalog already exists, some directives aren't decided, and there's no terminal to ask in.</td>
 <td>The directives, under <strong>Check:</strong>; see <a href="#directives">Directives</a>.</td>
-</tr>
-<tr>
-<td>A catalog already exists, some components can't be read for what they're built on, and there's no terminal to ask in.</td>
-<td>The components, under <strong>Check:</strong>, after marking the ones it could read; see <a href="#built-on-a-third-party-library">Built on a third-party library</a>.</td>
 </tr>
 <tr>
 <td>No components were found.</td>
@@ -427,7 +422,7 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 </table>
 </div>
 <p><strong>NgModules are followed.</strong> Many Angular design systems export a module, such as <code>FormControlModule</code>, rather than each component, and apps import the module to use <code>&lt;bit-label&gt;</code>. The draft reads the module's <code>exports</code> (the <code>exports: [...]</code> list in source, with spreads of arrays in the same file, or the exports in <code>static ɵmod</code> in built declarations), so those components are in the catalog. A module's export from another package, such as <code>CommonModule</code>, is left out. Sample: <code>FtngFieldModule</code> in <code>field.module.ts</code>, which exports <code>ftng-field</code>.</p>
-<p><strong>The catalog keeps the whole selector</strong> when it lists more than one, such as <code>&quot;angular&quot;: &quot;ftng-badge, ftng-label&quot;</code>. Scans match every element name in it, and count them all under one name: the first element name, <code>ftng-badge</code>. That name is the component's in the results, in <code>ds-definitions.json</code> and in the report. A catalog that gives a single element name, such as <code>&quot;angular&quot;: &quot;ftng-card&quot;</code>, works as before. Attribute selectors in the list, such as <code>[ftngButton]</code> in <code>'ftng-button, [ftngButton]'</code>, are matched too; see <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>.</p>
+<p><strong>The catalog keeps the whole selector</strong> when it lists more than one, such as <code>&quot;angular&quot;: &quot;ftng-badge, ftng-label&quot;</code>. Scans match every element name in it, and count them all under one name: the first element name, <code>ftng-badge</code>. That name is the component's in the results and in the report. A catalog that gives a single element name, such as <code>&quot;angular&quot;: &quot;ftng-card&quot;</code>, works as before. Attribute selectors in the list, such as <code>[ftngButton]</code> in <code>'ftng-button, [ftngButton]'</code>, are matched too; see <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>.</p>
 <p><strong>A selector with no element name,</strong> such as <code>a[ftngLink], button[ftngLink]</code>, is named by its first part, <code>a[ftngLink]</code>. Its canonical name comes from its first attribute, as if it were the tag <code>ftng-link</code>: <code>Link</code>.</p>
 <p>The selector is what makes Angular counts exact. Without the catalog, a scan can only guess a tag's component from its class name, and marks those instances <code>guessed</code>; see <a href="angular.html#the-naming-convention-is-a-guess">The naming convention is a guess</a>.</p>
 <h3 id="web-components">Web Components</h3>
@@ -441,28 +436,14 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 Which directives should count as design system components? Numbers or names, separated by commas [none]: 1
 </code></pre>
 <p>Answer with numbers from the list, selectors such as <code>[ftngTooltip]</code>, or class names such as <code>FtngTooltipDirective</code>. Enter alone counts none. An answer with something not in the list is asked again.</p>
-<p><strong>The ones you choose</strong> go in <code>components</code>, like any component, with the whole selector under the entry's name. A directive whose canonical name is already a component's, and that component has no name for the entry yet, joins it: <code>[ftngTooltip]</code> joins the web component <code>Tooltip</code>. Otherwise it gets its own entry, such as <code>TooltipDirective</code>. Scans count them as instances; see <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>. <code>ds-definitions.json</code> gets their inputs, so their defaults are marked.</p>
+<p><strong>The ones you choose</strong> go in <code>components</code>, like any component, with the whole selector under the entry's name. A directive whose canonical name is already a component's, and that component has no name for the entry yet, joins it: <code>[ftngTooltip]</code> joins the web component <code>Tooltip</code>. Otherwise it gets its own entry, such as <code>TooltipDirective</code>. Scans count them as instances; see <a href="angular.html#attribute-components-and-directives">Attribute components and directives</a>.</p>
 <p><strong>The others</strong> go in <code>ignored</code>, by entry, so <code>init</code> doesn't ask about them again:</p>
 <pre tabindex="0"><code class="language-json">&quot;ignored&quot;: { &quot;angular&quot;: [&quot;[ftngTrack]&quot;] }
 </code></pre>
 <p><strong>Without a terminal,</strong> as in CI, <code>init</code> counts and ignores none, and lists them under <strong>Check:</strong>:</p>
 <pre tabindex="0"><code class="language-text">  - These directives are not counted: [ftngTooltip] (1 use), [ftngTrack] (1 use). Run init --catalog-only in a terminal to choose which to count, or add each to ds-components.json under &quot;components&quot; to count or &quot;ignored&quot; to leave out.
 </code></pre>
-<p><strong>To decide later,</strong> or to decide the directives a new version of the design system adds, run <code>init --catalog-only</code> in a terminal. With a catalog already there, it asks about the undecided directives only, and adds them to the file. To change a decision, move the selector between <code>components</code> and <code>ignored</code> by hand. After adding directives, run <code>init --definitions-only</code> to read their inputs.</p>
-<h2 id="built-on-a-third-party-library">Built on a third-party library</h2>
-<p>A design system component can be built on another library, such as a <code>DatePicker</code> whose root is <code>react-datepicker</code>'s component. Its uses are then counted apart, so a report shows how much of the UI depends on that library. <code>init</code> records it in <code>builtOn</code>, on each platform:</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;canonical&quot;: &quot;DatePicker&quot;,
-  &quot;platforms&quot;: { &quot;react&quot;: &quot;DatePicker&quot; },
-  &quot;builtOn&quot;: { &quot;react&quot;: &quot;react-datepicker&quot; }
-}
-</code></pre>
-<ul>
-<li><strong>From source.</strong> When the design system's package is in the repo, <code>init</code> reads each component's root, as a scan finds <a href="wrappers.html">wrappers</a>, and records its package, or <code>null</code> for none: <code>Read what 14 components are built on from their source: 1 on a third-party library.</code></li>
-<li><strong>Asked.</strong> A package installed from a registry, or a component found only in type declarations, can't be read. In a terminal, <code>init</code> lists them and asks which are built on each library the package depends on, then on any other. Without one, it lists them under <strong>Check:</strong> and leaves them unmarked.</li>
-<li><strong>By hand.</strong> Add <code>builtOn</code> to a component, with a package name or <code>null</code> for each platform.</li>
-</ul>
-<p>A platform with no <code>builtOn</code> key is undecided: scans count its uses as plain design system ones and say how many there are. See <a href="third-party.html">See each third-party library's share</a> for the questions, the messages and how the numbers use it.</p>
+<p><strong>To decide later,</strong> or to decide the directives a new version of the design system adds, run <code>init --catalog-only</code> in a terminal. With a catalog already there, it asks about the undecided directives only, and adds them to the file. To change a decision, move the selector between <code>components</code> and <code>ignored</code> by hand.</p>
 <h2 id="how-names-are-matched-across-platforms">How names are matched across platforms</h2>
 <p>Each component gets a <strong>canonical name</strong>, which is the same on every platform. Components with the same canonical name become one entry. The canonical name is the component's name without its package's prefix, in PascalCase:</p>
 <div class="table" tabindex="0">
@@ -527,11 +508,6 @@ Which directives should count as design system components? Numbers or names, sep
         &quot;react&quot;: &quot;Button&quot;,
         &quot;vue&quot;: &quot;FtButton&quot;,
         &quot;angular&quot;: &quot;ft-button&quot;
-      },
-      &quot;builtOn&quot;: {
-        &quot;react&quot;: null,
-        &quot;vue&quot;: null,
-        &quot;angular&quot;: null
       }
     },
     {
@@ -540,10 +516,6 @@ Which directives should count as design system components? Numbers or names, sep
       &quot;platforms&quot;: {
         &quot;react&quot;: &quot;Modal&quot;,
         &quot;vue&quot;: &quot;FtModal&quot;
-      },
-      &quot;builtOn&quot;: {
-        &quot;react&quot;: null,
-        &quot;vue&quot;: null
       }
     }
   ]
@@ -571,7 +543,7 @@ Which directives should count as design system components? Numbers or names, sep
 </tr>
 <tr>
 <td><code>components[].canonical</code></td>
-<td>The name the component goes by on every platform, in reports and when grouping usage. Must be unique.</td>
+<td>The name the component goes by on every platform. Must be unique.</td>
 <td>The component's name without its package's prefix. See <a href="#how-names-are-matched-across-platforms">How names are matched across platforms</a>.</td>
 </tr>
 <tr>
@@ -583,11 +555,6 @@ Which directives should count as design system components? Numbers or names, sep
 <td><code>components[].platforms</code></td>
 <td>The component's name on each platform, keyed by the entry's name in the config, such as <code>react</code> or <code>react-v2.3.4</code>. Entries without the component are left out.</td>
 <td>The exported name for React, React Native and Vue, the selector for Angular, and the tag for Web Components.</td>
-</tr>
-<tr>
-<td><code>components[].builtOn</code></td>
-<td>The third-party package the component is built on on each platform, keyed like <code>platforms</code>, or <code>null</code> for none. A platform left out isn't decided yet, and its uses count as plain design system ones. Optional.</td>
-<td>Read from the component's source when its package is in the repo; asked in a terminal otherwise. Directives get <code>null</code>. See <a href="#built-on-a-third-party-library">Built on a third-party library</a>.</td>
 </tr>
 <tr>
 <td><code>ignored</code></td>
@@ -602,11 +569,10 @@ Which directives should count as design system components? Numbers or names, sep
 <p>The draft is a best guess. Check it before your first scan:</p>
 <ol>
 <li><strong>Read the Check: lines.</strong> <code>init</code> lists what it couldn't settle. Each message is explained in <a href="#troubleshooting">Troubleshooting</a>.</li>
-<li><strong>Remove what isn't a component.</strong> A PascalCase function that renders, such as a provider or a layout helper, is drafted as a component. Remove anything you don't want counted, or <code>unused components</code> will list it.</li>
-<li><strong>Check what each component is built on.</strong> A component whose root is another library's, such as a date picker built on <code>react-datepicker</code>, has that package in <code>builtOn</code>. Fill in any <code>init</code> listed as unread under <strong>Check:</strong>. See <a href="#built-on-a-third-party-library">Built on a third-party library</a>.</li>
+<li><strong>Remove what isn't a component.</strong> A PascalCase function that renders, such as a provider or a layout helper, is drafted as a component. Remove anything you don't want in the catalog.</li>
 <li><strong>Add what was left out.</strong> Components listed as unclear under <strong>Check:</strong>, components from packages that couldn't be read, and anything exported in a way the rules above don't cover.</li>
 <li><strong>Check the matches.</strong> Components that are the same across platforms should share one entry. Merge entries whose names differ, such as React <code>Dialog</code> and Vue <code>FailteModal</code>, by moving the platform names into one entry and deleting the other.</li>
-<li><strong>Choose the canonical names.</strong> They appear in reports, so rename any that read badly, such as <code>FtngButton</code> when its prefix couldn't be told.</li>
+<li><strong>Choose the canonical names.</strong> Rename any that read badly, such as <code>FtngButton</code> when its prefix couldn't be told.</li>
 <li><strong>Commit the file.</strong> <code>init</code> won't touch it again.</li>
 </ol>
 <h2 id="examples">Examples</h2>
@@ -627,7 +593,6 @@ Detected 3 platforms:
 Drafted ds-components.json with 4 components.
 
 Check:
-  - Add the latest version of @failte/react, @failte/vue, @failte/angular to designSystem.latestVersions to measure version drift.
   - Not in ds-components.json; add any of these @failte/react exports that are components: Icons (its type is Record&lt;string, string&gt;), CreateTheme (it returns { mode: string }), Chart (could not follow it: it comes from @failte/charts).
 
 Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan .
@@ -732,7 +697,7 @@ Their canonical names differ, usually because a prefix wasn't removed. Merge the
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Accuracy against a hand count · Hydrometer</title>
 <meta name="description" content="The sample apps check every case the scanner handles, but they were written for the scanner. This page records checks against real code: public open-source repos on every platform, pinned to a commit, where design system components were counted by hand and compared with a scan.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://hydrometer-ds.com/docs/accuracy.html">
 <link rel="icon" href="images/brand/logos/hydrometer-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/tokens.css">
@@ -42,7 +42,6 @@
 <li><a href="report.html">Write HTML reports with hydrometer report</a></li>
 <li><a href="config.html">Check and fix a config with hydrometer config</a></li>
 <li><a href="adapters.html">List and check adapters with hydrometer adapters</a></li>
-<li><a href="definitions.html">Read design system definitions</a></li>
 <li><a href="tokens.html">Measure token coverage</a></li>
 </ul>
 <p class="nav-group" id="nav-group-2">What is counted</p>
@@ -52,9 +51,6 @@
 <li><a href="vue.html">Count Vue components</a></li>
 <li><a href="angular.html">Count Angular components</a></li>
 <li><a href="web-components.html">Count web components</a></li>
-<li><a href="wrappers.html">Count wrapper components</a></li>
-<li><a href="third-party.html">See each third-party library's share</a></li>
-<li><a href="teams.html">See adoption by team</a></li>
 </ul>
 <p class="nav-group" id="nav-group-3">How files are read</p>
 <ul aria-labelledby="nav-group-3">
@@ -66,6 +62,7 @@
 <p class="nav-group" id="nav-group-4">Reference</p>
 <ul aria-labelledby="nav-group-4">
 <li><a href="contract.html">Write an adapter against the contract</a></li>
+<li><a href="extensions.html">Extend the CLI with an extension package</a></li>
 <li><a href="accuracy.html" aria-current="page">Accuracy against a hand count</a></li>
 </ul>
 </nav>
@@ -420,12 +417,12 @@
 <ul>
 <li><strong>Angular NgModules.</strong> A catalog drafted from Bitwarden's design system left out the components its NgModules export, such as <code>bit-label</code> in <code>FormControlModule</code>, so about 1,000 instances were <code>unresolved</code>. <code>init</code> now reads <code>exports: [...]</code> in source and <code>static ɵmod</code> in built packages. See <a href="catalog.html#angular">Angular</a> in the catalog guide.</li>
 <li><strong>Attribute component names.</strong> <code>input[type=radio][bitRadio]</code> was named <code>Type</code>, from the first attribute. It's now named from the attribute without a value, <code>BitRadio</code>.</li>
-<li><strong>Angular Material.</strong> A design system built on Material scanned at 0% component share, because Material counted as <code>third-party</code>. When an entry's packages include <code>@angular/material</code>, it's now <code>ds</code>. See <a href="angular.html#angular-material">Angular Material</a>.</li>
+<li><strong>Angular Material.</strong> A design system built on Material scanned with no design system instances, because Material's components counted as another package's. When an entry's packages include <code>@angular/material</code>, it's now <code>ds</code>. See <a href="angular.html#angular-material">Angular Material</a>.</li>
 <li><strong>Vue packages built by vue-tsc.</strong> <code>init</code> drafted no components from <code>@nextcloud/vue</code>: its declarations import <code>./index.ts</code>, meaning <code>index.d.ts</code>, and wrap components with slots in <code>__VLS_WithTemplateSlots</code>. Both are now followed, and its custom directives are left out. See <a href="catalog.html#vue">Vue</a> in the catalog guide.</li>
 <li><strong>pnpm workspace aliases and unbuilt packages.</strong> io-app imports its design system as <code>@io-app/design-system</code>, an alias for the package in the repo, and that package's <code>types</code> names a build output that isn't committed. <code>init</code> now follows <code>workspace:</code> and <code>npm:</code> aliases, and falls back to a package's <code>source</code> field. See <a href="init.html#apps-and-libraries">Apps and libraries</a> and <a href="catalog.html#type-declarations">Type declarations</a>.</li>
 <li><strong>Heading names.</strong> <code>H1</code> to <code>H6</code> weren't drafted, because component names needed a lowercase letter to tell them from constants. They're now components. See <a href="catalog.html#react-and-react-native">React and React Native</a> in the catalog guide.</li>
 </ul>
-<p>One problem needs a decision, so it's its own story, US-70: Bitwarden's design system is a TypeScript path alias, not a dependency, and <code>init</code> can't set that up yet. The workaround is in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
+<p>One problem needs more work in <code>init</code>: Bitwarden's design system is a TypeScript path alias, not a dependency, and <code>init</code> can't set that up yet. The workaround is in <a href="#how-the-scan-was-run">How the scan was run</a>.</p>
 <h2 id="the-repos-and-components">The repos and components</h2>
 <div class="table" tabindex="0">
 <table>
@@ -488,7 +485,7 @@
 <ul>
 <li><strong>The Tekton dashboard</strong> is a monorepo with its own component package built on Carbon. <strong>Gitify</strong> is an Electron app.</li>
 <li><strong>Deck</strong>, the Nextcloud Kanban board, uses a public Vue 3 design system package.</li>
-<li><strong>Bitwarden's</strong> design system is in the same repo, with many attribute selectors such as <code>button[bitButton]</code>, and it scanned at 0% before US-55 fixed Angular selectors.</li>
+<li><strong>Bitwarden's</strong> design system is in the same repo, with many attribute selectors such as <code>button[bitButton]</code>, and it scanned at 0% before attribute selectors were counted.</li>
 <li><strong>io-app</strong>, Italy's public services app, is a pnpm monorepo whose app imports its design system under an alias.</li>
 <li><strong>chromestatus.com</strong>, the Chromium dashboard, writes Shoelace tags directly in its Lit screens. Home Assistant was tried first and rejected: its design system is its own <code>ha-*</code> elements, which subclass Web Awesome classes and have no manifest, so only 141 direct Web Awesome tags could be counted, 120 of them <code>wa-divider</code>.</li>
 </ul>
@@ -534,7 +531,7 @@ hydrometer scan dashboard gitify --out out
 hydrometer scan deck bw io cd --out out
 </code></pre>
 <p>Dependencies weren't installed. Two repos needed one package's files for <code>init</code> to draft the catalog: <code>@nextcloud/vue</code> 9.15.0 for its declarations, and <code>@shoelace-style/shoelace</code> 2.20.1 for its manifest. Each package's published tarball was unpacked into the repo's <code>node_modules</code>, with nothing else. The scans themselves don't need them.</p>
-<p><strong>Bitwarden needs a workaround</strong> until US-70. <code>@bitwarden/components</code> is a TypeScript path alias to <code>libs/components</code>, not a dependency, so <code>init</code> doesn't offer it, and its <code>package.json</code> names no types entry. In the clone, <code>&quot;types&quot;: &quot;src/index.ts&quot;</code> was added to <code>libs/components/package.json</code>, the config was written by hand, and <code>init --catalog-only</code> drafted the catalog. <code>[bitTooltip]</code> was then added under <code>components</code>, as <a href="#how-the-hand-count-was-done">How the hand count was done</a> says. The config:</p>
+<p><strong>Bitwarden needs a workaround</strong> until <code>init</code> can set up a design system that's a path alias. <code>@bitwarden/components</code> is a TypeScript path alias to <code>libs/components</code>, not a dependency, so <code>init</code> doesn't offer it, and its <code>package.json</code> names no types entry. In the clone, <code>&quot;types&quot;: &quot;src/index.ts&quot;</code> was added to <code>libs/components/package.json</code>, the config was written by hand, and <code>init --catalog-only</code> drafted the catalog. <code>[bitTooltip]</code> was then added under <code>components</code>, as <a href="#how-the-hand-count-was-done">How the hand count was done</a> says. The config:</p>
 <pre tabindex="0"><code class="language-json">{
   &quot;platforms&quot;: {
     &quot;angular&quot;: {
@@ -545,28 +542,71 @@ hydrometer scan deck bw io cd --out out
   &quot;scan&quot;: { &quot;ignore&quot;: [&quot;libs/components/**&quot;] }
 }
 </code></pre>
-<p>The scans printed:</p>
-<pre tabindex="0"><code class="language-text">dashboard: 458 files, 118 ignored (react 458), component share 57.2%
-  react: 627 instances (280 ds, 305 local, 29 third-party, 13 unresolved), component share 57.2%
-gitify: 569 files, 288 ignored (react 569), component share 67.7%
-  react: 765 instances (451 ds, 242 local, 60 third-party, 12 unresolved), component share 67.7%
-deck: 769 files, 9 ignored (vue 769), component share 58.1%
-  vue: 471 instances (260 ds, 92 local, 111 third-party, 8 unresolved), component share 58.1%
-bw: 6613 files, 2109 ignored (angular 6613), component share 88.7%
-  angular: 5752 instances (4778 ds, 784 local, 24 third-party, 166 unresolved, 24 guessed), component share 88.7%
-io: 2821 files, 1424 ignored (react-native 2821), component share 61.3%
-  react-native: 6565 instances (3759 ds, 2409 local, 324 third-party, 73 unresolved), component share 61.3%
-cd: 1029 files (web-components 1029), component share 60.7%
-  web-components: 794 instances (455 ds, 339 local, 24 recovered; 10 files with markup problems), component share 60.7%
-</code></pre>
-<p>Bitwarden's 24 <code>guessed</code> instances are Angular's own <code>&lt;router-outlet&gt;</code> and <code>&lt;cdk-virtual-scroll-viewport&gt;</code>, which are third-party, not design system components. The scans each took under 5 seconds; Bitwarden's, the largest, used about 320 MB of memory.</p>
+<p>The scans found:</p>
+<div class="table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>Files</th>
+<th>Ignored</th>
+<th>Design system instances</th>
+<th>Unresolved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dashboard</td>
+<td>458</td>
+<td>118</td>
+<td>280</td>
+<td>13</td>
+</tr>
+<tr>
+<td>gitify</td>
+<td>569</td>
+<td>288</td>
+<td>451</td>
+<td>12</td>
+</tr>
+<tr>
+<td>deck</td>
+<td>769</td>
+<td>9</td>
+<td>260</td>
+<td>8</td>
+</tr>
+<tr>
+<td>bw</td>
+<td>6613</td>
+<td>2109</td>
+<td>4778</td>
+<td>166</td>
+</tr>
+<tr>
+<td>io</td>
+<td>2821</td>
+<td>1424</td>
+<td>3759</td>
+<td>73</td>
+</tr>
+<tr>
+<td>cd</td>
+<td>1029</td>
+<td>0</td>
+<td>455</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In <code>cd</code>, 10 files have markup problems, and their instances are marked <code>recovered</code>. Bitwarden had 24 instances matched only by Angular's naming convention, all of them Angular's own <code>&lt;router-outlet&gt;</code> and <code>&lt;cdk-virtual-scroll-viewport&gt;</code>, which aren't design system components and aren't listed. The scans each took under 5 seconds; Bitwarden's, the largest, used about 320 MB of memory.</p>
 <p>The scan's counts are the <code>ds</code> instances of each component in <code>out/&lt;repo&gt;/instances.jsonl</code>. Each scan warns that the repo has uncommitted changes, because <code>init</code> wrote its config into the clone.</p>
 <h2 id="what-this-check-doesnt-cover">What this check doesn't cover</h2>
 <ul>
-<li><strong>Counted instances, not the rest.</strong> Component share, props, wrappers and unresolved instances weren't counted by hand.</li>
-<li><strong>Props from <code>@nextcloud/vue</code>.</strong> <code>init</code> can't read the props of many of its components from their declarations, so they aren't in <code>ds-definitions.json</code>, and default and deprecated props aren't marked for them.</li>
+<li><strong>Counted instances, not the rest.</strong> Props and unresolved instances weren't counted by hand.</li>
 <li><strong>Cases these repos don't have:</strong> a Vue component written in kebab case or registered globally, a React Native design system component in a <code>.ios.tsx</code> or <code>.android.tsx</code> file, and a web component used from JSX, Vue or Angular. The samples cover them. See Compare a scan with the expected results.</li>
-<li><strong>A design system that's a TypeScript path alias,</strong> such as Bitwarden's, which <code>init</code> can't set up yet (US-70).</li>
+<li><strong>A design system that's a TypeScript path alias,</strong> such as Bitwarden's, which <code>init</code> can't set up yet.</li>
 <li><strong>A count of the code.</strong> Like the scanner, the hand count counts tags as written, not how many times they render.</li>
 </ul>
 <h2 id="repeat-the-check">Repeat the check</h2>
@@ -597,7 +637,7 @@ git -C bw checkout 85ec15a97f9f138af9c040a4b2cd0d4afc07e174
 </main>
 </div>
 <footer class="site-footer">
-  <p>Hydrometer is free to use under the MIT license. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
+  <p>Hydrometer is free to use under the MIT license, and every feature in it at the launch stays free. <a href="install.html">Install Hydrometer</a> · <a href="audit-guide.html">Run an audit</a> · <a href="https://hydrometer-ds.com/privacy.html">Privacy notice</a></p>
 </footer>
 </body>
 </html>
