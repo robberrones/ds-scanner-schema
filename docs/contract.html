@@ -232,7 +232,7 @@ validate(instance) || console.log(validate.errors);
 </tr>
 <tr>
 <td><code>syntax</code></td>
-<td><code>jsx</code>, <code>createElement</code>, <code>h</code> (a Vue render function), <code>template</code> (a Vue or Angular template) or <code>html</code> (an HTML file or a Lit <code>html</code> template).</td>
+<td><code>jsx</code>, <code>createElement</code>, <code>h</code> (a Vue render function), <code>template</code> (a Vue or Angular template), <code>html</code> (an HTML file or a Lit <code>html</code> template) or <code>input</code> (an Angular component class bound to an input, such as <code>[leadingIcon]=&quot;CloseIcon&quot;</code>, since <code>1.10.0</code>).</td>
 </tr>
 <tr>
 <td><code>props</code></td>
@@ -261,6 +261,11 @@ validate(instance) || console.log(validate.errors);
 <td><code>parent</code></td>
 <td>For a subcomponent, the component it belongs to.</td>
 <td><code>&quot;Modal&quot;</code> for <code>Modal.Header</code></td>
+</tr>
+<tr>
+<td><code>passedTo</code></td>
+<td>For an <code>input</code> instance, the element its class is bound on, as its component name or else its tag, and the input. Since <code>1.10.0</code>.</td>
+<td><code>{ &quot;component&quot;: &quot;ftng-button&quot;, &quot;input&quot;: &quot;leadingIcon&quot; }</code> for <code>&lt;ftng-button [leadingIcon]=&quot;CloseIcon&quot;&gt;</code></td>
 </tr>
 <tr>
 <td><code>via</code></td>
@@ -427,7 +432,7 @@ validate(instance) || console.log(validate.errors);
 <p>An in-process adapter implements <code>Adapter</code> from <code>index.d.ts</code>:</p>
 <pre tabindex="0"><code class="language-ts">interface Adapter {
   name: string;
-  contractVersion: string;          // '1.9.0'
+  contractVersion: string;          // '1.10.0'
   extensions: readonly string[];    // ['.tsx', '.ts', ...]
   collect?(file: AdapterFile, context: EntryContext): JsonValue[] | Promise&lt;JsonValue[]&gt;;
   scanFile(file: AdapterFile, context: ScanContext): FileResult | Promise&lt;FileResult&gt;;
@@ -441,7 +446,7 @@ validate(instance) || console.log(validate.errors);
 <li>Calls <code>scanFile</code> on each file, one at a time, with every file's facts in <code>context.facts</code> and a <a href="#the-resolver">resolver</a> in <code>context.resolver</code>. <code>scanFile</code> returns the file's instances and diagnostics.</li>
 <li>Sorts the instances and diagnostics by file, line and column.</li>
 </ol>
-<p>Each file is given as <code>path</code> (relative to the repo root, the instances' <code>file</code>) and <code>absolutePath</code> (for reading it). The context has the repo <code>root</code>, the <code>entry</code>, <code>adapter</code> and <code>platform</code>, the entry's <code>packages</code>, the entry's config as <code>options</code>, <code>catalogNames</code>: the names the catalog gives the entry's design system components, such as <code>ftng-card</code>, empty when there's no catalog, and <code>customElements</code>: the design system tags of every web component entry, from their manifests and the catalog. An adapter for a framework whose templates can hold custom elements leaves a tag in <code>customElements</code> to the Web Components adapter when it can't match it to a component of its own, as Vue and Angular do.</p>
+<p>Each file is given as <code>path</code> (relative to the repo root, the instances' <code>file</code>) and <code>absolutePath</code> (for reading it). The context has the repo <code>root</code>, the <code>entry</code>, <code>adapter</code> and <code>platform</code>, the entry's <code>packages</code>, the entry's config as <code>options</code>, <code>catalogNames</code>: the names the catalog gives the entry's design system components, such as <code>ftng-card</code>, empty when there's no catalog, <code>catalogComponents</code>: each of those components' name, canonical name and, when the catalog's <code>classes</code> gives one, its class, such as <code>{ name: 'ftng-close-icon', canonical: 'CloseIcon', class: 'FtngCloseIconComponent' }</code> (since <code>1.10.0</code>), and <code>customElements</code>: the design system tags of every web component entry, from their manifests and the catalog. An adapter for a framework whose templates can hold custom elements leaves a tag in <code>customElements</code> to the Web Components adapter when it can't match it to a component of its own, as Vue and Angular do.</p>
 <p><strong>Definitions.</strong> <code>definitions</code> isn't part of a scan. <code>init</code> calls it once for each design system package of an entry the adapter counts, with the components it found among the package's exports:</p>
 <pre tabindex="0"><code class="language-ts">interface DefinitionRequest {
   package: string;                  // '@failte/ds-react'
@@ -576,8 +581,8 @@ interface ComponentToRead {
 <p>The core sends one call at a time and waits for its reply, so the calls, their order and the facts are exactly those an in-process adapter gets. Each side numbers its own calls from 1: the core its <code>collect</code> and <code>scanFile</code> calls, the adapter its <code>resolve</code> calls.</p>
 <p>The core checks every message against its schema. An invalid instance or diagnostic in <code>scanned</code> isn't counted and becomes an error in <code>diagnostics.jsonl</code>; anything else that breaks the protocol fails the repo. So does an adapter that exits before <code>done</code>, or doesn't reply within 60 seconds.</p>
 <p>A whole session, recorded from the built-in Vue adapter served by <code>hydrometer adapter-host vue</code>, reading a <code>.vue</code> file that imports <code>FailteCard</code> from a barrel:</p>
-<pre tabindex="0"><code class="language-text">adapter: {&quot;type&quot;:&quot;hello&quot;,&quot;name&quot;:&quot;vue&quot;,&quot;version&quot;:&quot;0.0.0&quot;,&quot;contractVersion&quot;:&quot;1.9.0&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;extensions&quot;:[&quot;.js&quot;,&quot;.jsx&quot;,&quot;.mjs&quot;,&quot;.cjs&quot;,&quot;.ts&quot;,&quot;.tsx&quot;,&quot;.mts&quot;,&quot;.cts&quot;,&quot;.vue&quot;],&quot;collect&quot;:true}
-core:    {&quot;type&quot;:&quot;request&quot;,&quot;contractVersion&quot;:&quot;1.9.0&quot;,&quot;context&quot;:{&quot;root&quot;:&quot;/repo&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;packages&quot;:[&quot;@failte/ds-vue&quot;],&quot;options&quot;:{},&quot;catalogNames&quot;:[],&quot;customElements&quot;:[]}}
+<pre tabindex="0"><code class="language-text">adapter: {&quot;type&quot;:&quot;hello&quot;,&quot;name&quot;:&quot;vue&quot;,&quot;version&quot;:&quot;0.0.0&quot;,&quot;contractVersion&quot;:&quot;1.10.0&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;extensions&quot;:[&quot;.js&quot;,&quot;.jsx&quot;,&quot;.mjs&quot;,&quot;.cjs&quot;,&quot;.ts&quot;,&quot;.tsx&quot;,&quot;.mts&quot;,&quot;.cts&quot;,&quot;.vue&quot;],&quot;collect&quot;:true}
+core:    {&quot;type&quot;:&quot;request&quot;,&quot;contractVersion&quot;:&quot;1.10.0&quot;,&quot;context&quot;:{&quot;root&quot;:&quot;/repo&quot;,&quot;entry&quot;:&quot;vue&quot;,&quot;adapter&quot;:&quot;vue&quot;,&quot;platform&quot;:&quot;vue&quot;,&quot;packages&quot;:[&quot;@failte/ds-vue&quot;],&quot;options&quot;:{},&quot;catalogNames&quot;:[],&quot;catalogComponents&quot;:[],&quot;customElements&quot;:[]}}
 core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:1,&quot;file&quot;:{&quot;path&quot;:&quot;src/App.vue&quot;,&quot;absolutePath&quot;:&quot;/repo/src/App.vue&quot;}}
 adapter: {&quot;type&quot;:&quot;collected&quot;,&quot;id&quot;:1,&quot;facts&quot;:[]}
 core:    {&quot;type&quot;:&quot;collect&quot;,&quot;id&quot;:2,&quot;file&quot;:{&quot;path&quot;:&quot;src/ui/index.ts&quot;,&quot;absolutePath&quot;:&quot;/repo/src/ui/index.ts&quot;}}
@@ -623,9 +628,9 @@ core:    {&quot;type&quot;:&quot;done&quot;}
 </ul>
 <p>An adapter that isn't built in has no in-process twin to compare with. A check that any adapter's command can run, for adapters in other languages, is planned.</p>
 <h2 id="versions">Versions</h2>
-<p>The contract version is <code>contractVersion</code> in <code>packages/contract/contract.json</code>, currently <code>1.9.0</code>, and an adapter states the version it was written for in its own <code>contractVersion</code>. The major version is also in each schema's <code>$id</code> (<code>contract/v1/</code>).</p>
+<p>The contract version is <code>contractVersion</code> in <code>packages/contract/contract.json</code>, currently <code>1.10.0</code>, and an adapter states the version it was written for in its own <code>contractVersion</code>. The major version is also in each schema's <code>$id</code> (<code>contract/v1/</code>).</p>
 <ul>
-<li>A new optional field or call is a minor version. Adapters written for an older minor keep working. <code>1.1.0</code> added the optional <code>definitions</code> call, <code>1.2.0</code> the schemas for <code>snapshot.json</code>, <code>summary.json</code> and <code>scan --json</code>, <code>1.3.0</code> <code>pathInRepo</code> in <code>snapshot.json</code>, <code>1.4.0</code> the out-of-process protocol, <code>1.5.0</code> token coverage: <code>tokenCoverage</code> in <code>snapshot.json</code> and <code>summary.json</code>, and <code>values-line.json</code>, <code>1.6.0</code> <code>suggestion.import</code> in <code>values-line.json</code>, for styles in code, <code>1.7.0</code> <code>guessed</code> on instances and <code>guessedInstances</code> in <code>snapshot.json</code>, <code>1.8.0</code> <code>package</code> and <code>builtOn</code> on instances, and <code>1.9.0</code> <code>components</code> in <code>snapshot.json</code>. Before the public launch, <code>1.8.0</code> and <code>1.9.0</code> were changed in place; see <a href="#breaking-changes-before-the-launch">Breaking changes before the launch</a>.</li>
+<li>A new optional field or call is a minor version. Adapters written for an older minor keep working. <code>1.1.0</code> added the optional <code>definitions</code> call, <code>1.2.0</code> the schemas for <code>snapshot.json</code>, <code>summary.json</code> and <code>scan --json</code>, <code>1.3.0</code> <code>pathInRepo</code> in <code>snapshot.json</code>, <code>1.4.0</code> the out-of-process protocol, <code>1.5.0</code> token coverage: <code>tokenCoverage</code> in <code>snapshot.json</code> and <code>summary.json</code>, and <code>values-line.json</code>, <code>1.6.0</code> <code>suggestion.import</code> in <code>values-line.json</code>, for styles in code, <code>1.7.0</code> <code>guessed</code> on instances and <code>guessedInstances</code> in <code>snapshot.json</code>, <code>1.8.0</code> <code>package</code> and <code>builtOn</code> on instances, <code>1.9.0</code> <code>components</code> in <code>snapshot.json</code>, and <code>1.10.0</code> the <code>input</code> syntax and <code>passedTo</code> on instances, and <code>catalogComponents</code> in the entry context. Before the public launch, <code>1.8.0</code> and <code>1.9.0</code> were changed in place; see <a href="#breaking-changes-before-the-launch">Breaking changes before the launch</a>.</li>
 <li>Anything that would make a valid event invalid, or a new required call, is a major version, with new schemas under <code>contract/v2/</code>. The <code>v1</code> schemas stay published.</li>
 </ul>
 <p>The core refuses an adapter whose major version differs from its own, or whose version isn't semver, and runs one on a newer minor with a warning. See <a href="adapters.html#how-versions-are-checked">How versions are checked</a>, and <code>hydrometer adapters</code> for the versions of the adapters this version runs.</p>

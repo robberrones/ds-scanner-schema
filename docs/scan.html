@@ -110,11 +110,11 @@
 <pre tabindex="0"><code class="language-text">Scanning 1 repo into scan-results.
 
 samples: 63 files, 1 ignored (react 25, react-native 6, vue 18, angular 8, web-components 63)
-  react: 22 instances (21 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
+  react: 23 instances (22 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
   react-native: 11 instances (11 ds)
   vue: 14 instances (13 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
   vue: tags are written both ways (12 PascalCase, 2 kebab-case).
-  angular: 16 instances (16 ds, 1 recovered; 1 file with syntax errors)
+  angular: 20 instances (20 ds, 1 recovered; 1 file with syntax errors)
   web-components: 12 instances (12 ds; 3 files with syntax errors)
   3 files have syntax errors; see diagnostics.jsonl.
   Token coverage 37.4% (color 50.0%, spacing 29.4%, type 26.1%, radius 60.0%, shadow 0.0%); 67 hardcoded values, 10 unresolved; see values.jsonl.
@@ -706,6 +706,14 @@ hydrometer scans one repo at a time, and was given 2. Scan each on its own.
 <pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;Card&quot;,&quot;entry&quot;:&quot;react&quot;,&quot;adapter&quot;:&quot;react&quot;,&quot;platform&quot;:&quot;react&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;file&quot;:&quot;apps/web-react/src/pages/Settings.tsx&quot;,&quot;line&quot;:7,&quot;column&quot;:7,&quot;syntax&quot;:&quot;jsx&quot;,&quot;props&quot;:{&quot;title&quot;:&quot;Notifications&quot;},&quot;alias&quot;:&quot;FailteCard&quot;,&quot;via&quot;:[&quot;apps/web-react/src/ui/index.ts&quot;],&quot;repo&quot;:&quot;samples&quot;,&quot;commit&quot;:&quot;aabb7d0d110780a937c07e1e81979cabf68c3582&quot;}
 </code></pre>
 <p>Empty when the repo failed, or when no entry's platform is counted yet. See <a href="react.html">Count React components</a> for what each field means for React.</p>
+<p><strong>Angular classes bound to inputs.</strong> An Angular design system can take a component class as an input, as in <code>&lt;ftng-button [leadingIcon]=&quot;closeIcon&quot;&gt;</code> with <code>closeIcon = FtngCloseIconComponent</code> in the component's class. Each such binding is one instance of the class's component, at the binding, with <code>&quot;syntax&quot;: &quot;input&quot;</code> and <code>passedTo</code>, the element and the input: <code>{ &quot;component&quot;: &quot;ftng-button&quot;, &quot;input&quot;: &quot;leadingIcon&quot; }</code>. So the icon counts once on every platform, as React's <code>leadingIcon={&lt;CloseIcon /&gt;}</code> does. Only a property set directly to the class is followed. These aren't followed yet, so their classes aren't counted:</p>
+<ul>
+<li>a signal, such as <code>icon = signal(CloseIcon)</code> bound as <code>[icon]=&quot;icon()&quot;</code></li>
+<li>an object, such as <code>icons = { close: CloseIcon }</code> bound as <code>[icon]=&quot;icons.close&quot;</code></li>
+<li>a property set in the constructor or in a method</li>
+<li>a property the component inherits from a base class</li>
+</ul>
+<p>See <a href="angular.html#classes-bound-to-inputs">Classes bound to inputs</a> for how the class is matched.</p>
 <h3 id="diagnosticsjsonl"><code>diagnostics.jsonl</code></h3>
 <p>One line per thing worth knowing about the scan, each with a <code>level</code> (<code>error</code> or <code>warning</code>) and a <code>message</code>. Lines about a file also have <code>file</code>, and those about a place in it <code>line</code> and <code>column</code>; lines from an adapter have its <code>entry</code> and <code>adapter</code>. Each line matches the contract's <a href="contract.html#diagnostic">diagnostic schema</a>. Empty when there's nothing to report:</p>
 <pre tabindex="0"><code class="language-json">{&quot;level&quot;:&quot;warning&quot;,&quot;message&quot;:&quot;Has uncommitted changes, so the results may not match commit 0660ebe35dd7.&quot;}

@@ -176,6 +176,7 @@
 </tbody>
 </table>
 </div>
+<p><strong>Classes bound to inputs</strong> are counted too, with <code>syntax</code> <code>input</code>. See <a href="#classes-bound-to-inputs">Classes bound to inputs</a>.</p>
 <p><strong>Names.</strong> An Angular instance is named by its tag, such as <code>ftng-card</code>, not by its class, such as <code>FtngCardComponent</code>. Angular instances have no <code>alias</code>, <code>parent</code> or <code>case</code>.</p>
 <p><strong>Not counted:</strong></p>
 <ul>
@@ -183,6 +184,28 @@
 <li>Angular's own <code>&lt;ng-container&gt;</code>, <code>&lt;ng-template&gt;</code> and <code>&lt;ng-content&gt;</code>. Sample: <code>notice.component.ts:10</code>.</li>
 <li>Directives the catalog doesn't list, and the ones it lists under <code>&quot;ignored&quot;</code>, such as <code>[ftngTrack]</code>. Sample: <code>app.component.html:19</code>.</li>
 </ul>
+<h2 id="classes-bound-to-inputs">Classes bound to inputs</h2>
+<p>An Angular design system can take a component class as an input and render it inside, as a button does with an icon:</p>
+<pre tabindex="0"><code class="language-ts">import { FtngCloseIconComponent } from '@failte/ds-angular/icons';
+
+@Component({ selector: 'app-root', templateUrl: './app.component.html' })
+export class AppComponent {
+  protected readonly closeIcon = FtngCloseIconComponent;
+}
+</code></pre>
+<pre tabindex="0"><code class="language-html">&lt;ftng-button [icon]=&quot;closeIcon&quot;&gt;Close&lt;/ftng-button&gt;
+</code></pre>
+<p>The template has one tag, <code>ftng-button</code>, but it uses two design system components. So a binding to a property set directly to a design system class is an instance of that class's component, where it's bound:</p>
+<pre tabindex="0"><code class="language-json">{&quot;component&quot;:&quot;ftng-close-icon&quot;,&quot;source&quot;:&quot;ds&quot;,&quot;line&quot;:22,&quot;column&quot;:14,&quot;syntax&quot;:&quot;input&quot;,&quot;props&quot;:{},&quot;passedTo&quot;:{&quot;component&quot;:&quot;ftng-button&quot;,&quot;input&quot;:&quot;icon&quot;}}
+</code></pre>
+<ul>
+<li><strong>Any input counts,</strong> a design system component's, as here, or the app's own, as in <code>&lt;app-notice [icon]=&quot;closeIcon&quot;&gt;</code>. <code>passedTo.component</code> is the element's component name, or its tag when it matched none, such as <code>ng-container</code>.</li>
+<li><strong><code>*ngComponentOutlet</code> and <code>[ngComponentOutlet]</code></strong> count too, with <code>ngComponentOutlet</code> as the input.</li>
+<li><strong>A ternary</strong> counts one use of each class it names: <code>[icon]=&quot;open ? closeIcon : openIcon&quot;</code> is two.</li>
+<li><strong>The class is matched</strong> through the catalog's <a href="catalog.html#the-catalog-file"><code>classes</code></a>, which <code>init</code> writes for each Angular component. When the catalog has no classes for the entry, as one drafted before they were added, the class is matched by naming, and the instance is marked <code>guessed</code>: first the tag Angular's naming convention gives it (<code>FtngCloseIconComponent</code> gives <code>ftng-close-icon</code>), then a canonical name the same as the class's (<code>CloseIcon</code>). Without a catalog, it goes by the convention's tag, also marked <code>guessed</code>.</li>
+<li><strong>Not counted:</strong> a class from another package, such as <code>NgxSpinnerComponent</code>, and a design system class the catalog's <code>classes</code> don't list. Bindings through a signal, an object, the constructor or a base class aren't followed yet; see <a href="scan.html#instancesjsonl">Angular classes bound to inputs</a>.</li>
+</ul>
+<p>Samples: <code>app.component.html:22</code> to <code>24</code>, with the properties in <code>app.component.ts</code>.</p>
 <h2 id="how-a-tag-finds-its-component">How a tag finds its component</h2>
 <p>A template names a component by its selector, such as <code>&lt;ftng-card&gt;</code>, while the app's code imports its class, such as <code>FtngCardComponent</code>. Only the component's own package says which selector a class has, and the scan never reads <code>node_modules</code>. So a tag is matched in this order, and the first match wins:</p>
 <div class="table" tabindex="0">

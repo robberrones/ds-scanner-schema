@@ -523,7 +523,7 @@ Which directives should count as design system components? Numbers or names, sep
 <li>it is the npm scope, such as <code>Failte</code> in <code>@failte/ds-vue</code>, or</li>
 <li>three or more names in the package share it, and each has more words after it, such as <code>Cv</code> in <code>CvButton</code>, <code>CvCard</code> and <code>CvTextField</code>.</li>
 </ul>
-<p><strong>Subpaths.</strong> Each subpath's prefix is found on its own, since a package's icons often have none while its components do. When <code>DsButton</code>, <code>DsCard</code> and <code>DsLink</code> in a package's <code>&quot;.&quot;</code> share <code>Ds</code>, so their canonical names are <code>Button</code>, <code>Card</code> and <code>Link</code>, while <code>CloseIcon</code> and <code>AddIcon</code> in <code>./icons</code> keep theirs. When every name in a subpath starts with the main entry's prefix, it is removed there too, even from one name: <code>ftng-close-icon</code>, alone in <code>./icons</code>, becomes <code>CloseIcon</code>. See <a href="#subpaths">Subpaths</a>.</p>
+<p><strong>Subpaths.</strong> Each subpath's prefix is found on its own, since a package's icons often have none while its components do. When <code>DsButton</code>, <code>DsCard</code> and <code>DsLink</code> in a package's <code>&quot;.&quot;</code> share <code>Ds</code>, their canonical names are <code>Button</code>, <code>Card</code> and <code>Link</code>, while <code>CloseIcon</code> and <code>AddIcon</code> in <code>./icons</code> keep theirs. When every name in a subpath starts with the main entry's prefix, it is removed there too, even from one name: <code>ftng-close-icon</code>, alone in <code>./icons</code>, becomes <code>CloseIcon</code>. See <a href="#subpaths">Subpaths</a>.</p>
 <p>Names are never stripped down to nothing, so <code>Button</code>, <code>ButtonGroup</code> and <code>ButtonIcon</code> keep their names. Two names that share a first word, such as <code>CardHeader</code> and <code>CardBody</code>, keep it: that could be a prefix or a coincidence.</p>
 <p>Entries are listed in platform order (React, React Native, Vue, Angular, Web Components), and in the order each package exports them. Each component's platform names are in that order too.</p>
 <h2 id="the-catalog-file">The catalog file</h2>
@@ -537,6 +537,9 @@ Which directives should count as design system components? Numbers or names, sep
         &quot;react&quot;: &quot;Button&quot;,
         &quot;vue&quot;: &quot;FtButton&quot;,
         &quot;angular&quot;: &quot;ft-button&quot;
+      },
+      &quot;classes&quot;: {
+        &quot;angular&quot;: &quot;FtButtonComponent&quot;
       }
     },
     {
@@ -584,6 +587,11 @@ Which directives should count as design system components? Numbers or names, sep
 <td><code>components[].platforms</code></td>
 <td>The component's name on each platform, keyed by the entry's name in the config, such as <code>react</code> or <code>react-v2.3.4</code>. Entries without the component are left out.</td>
 <td>The exported name for React, React Native and Vue, the selector for Angular, and the tag for Web Components.</td>
+</tr>
+<tr>
+<td><code>components[].classes</code></td>
+<td>An Angular component's class, keyed by the entry's name, such as <code>{ &quot;angular&quot;: &quot;FtngCloseIconComponent&quot; }</code>. A scan uses it to count a class bound to an input, such as <code>[leadingIcon]=&quot;closeIcon&quot;</code>, as a use of the component; see <a href="angular.html#classes-bound-to-inputs">Classes bound to inputs</a>. Optional: without it, a scan matches such a class by naming and marks it guessed.</td>
+<td>The class the package exports, for each Angular component. A catalog drafted before <code>init</code> wrote it has none: add it by hand, or delete the catalog and draft it again.</td>
 </tr>
 <tr>
 <td><code>ignored</code></td>
