@@ -18,13 +18,11 @@
     "files",
     "entries",
     "instances",
+    "components",
     "byCase",
     "notCounted",
     "versions",
-    "ignoredFiles",
-    "reach",
-    "unused",
-    "props"
+    "ignoredFiles"
   ],
   "additionalProperties": false,
   "properties": {
@@ -112,21 +110,13 @@
       }
     },
     "instances": {
-      "description": "Instances by source for each counting entry. Sources with none are left out.",
+      "description": "Design system and unresolved instances for each counting entry. Sources with none are left out.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
           "ds": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "local": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "third-party": {
             "type": "integer",
             "minimum": 0
           },
@@ -137,129 +127,20 @@
         }
       }
     },
+    "components": {
+      "description": "Uses of each design system component, by entry name, most used first.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "tokenCoverage": {
       "description": "How much of the repo's styling refers to the design system's tokens, or why it wasn't measured. Left out when the repo failed, and by results before 1.2.",
       "$ref": "token-coverage.json#/$defs/repo"
-    },
-    "componentShare": {
-      "type": "object",
-      "description": "Component share for the repo and each counting entry. Left out when the repo failed.",
-      "required": [
-        "repo",
-        "entries"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "includesBuiltOnThirdParty": {
-          "description": "Whether uses of design system components built on a third-party one count: the config's `metrics.componentShare.includeBuiltOnThirdParty`, true by default. Left out by results before 1.5.",
-          "type": "boolean"
-        },
-        "repo": {
-          "type": "object",
-          "required": [
-            "share",
-            "designSystem",
-            "counted"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "share": {
-              "description": "Design system instances over counted ones, or null when none are counted.",
-              "type": [
-                "number",
-                "null"
-              ],
-              "minimum": 0,
-              "maximum": 1
-            },
-            "designSystem": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "counted": {
-              "type": "integer",
-              "minimum": 0
-            }
-          }
-        },
-        "entries": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "required": [
-              "share",
-              "designSystem",
-              "counted"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "share": {
-                "description": "Design system instances over counted ones, or null when none are counted.",
-                "type": [
-                  "number",
-                  "null"
-                ],
-                "minimum": 0,
-                "maximum": 1
-              },
-              "designSystem": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "counted": {
-                "type": "integer",
-                "minimum": 0
-              }
-            }
-          }
-        }
-      }
-    },
-    "breakdown": {
-      "type": "object",
-      "description": "Each line's share, and each library's, for the repo and each counting entry (US-68). Left out when the repo failed, and by results before 1.5.",
-      "required": [
-        "repo",
-        "entries"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "repo": {
-          "type": "object",
-          "$ref": "summary.json#/$defs/breakdown",
-          "unevaluatedProperties": false
-        },
-        "entries": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "$ref": "summary.json#/$defs/breakdown",
-            "unevaluatedProperties": false
-          }
-        }
-      }
-    },
-    "byOwner": {
-      "type": "object",
-      "description": "Each owner's component share and breakdown, and each owner source's coverage (US-32). Left out when the repo failed, and by results before 1.6.",
-      "required": [
-        "coverage",
-        "owners"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "coverage": {
-          "$ref": "summary.json#/$defs/ownerCoverage"
-        },
-        "owners": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "$ref": "summary.json#/$defs/owner",
-            "unevaluatedProperties": false
-          }
-        }
-      }
     },
     "byCase": {
       "description": "How each entry's template tags are written, for entries with any.",
@@ -321,7 +202,7 @@
       }
     },
     "versions": {
-      "description": "Each app's version of each design system package, and its drift.",
+      "description": "Each app's installed version of each design system package.",
       "type": "array",
       "items": {
         "type": "object",
@@ -329,10 +210,7 @@
           "package",
           "app",
           "installed",
-          "from",
-          "latest",
-          "majorsBehind",
-          "minorsBehind"
+          "from"
         ],
         "additionalProperties": false,
         "properties": {
@@ -354,28 +232,6 @@
             "description": "The lockfile's path, `package.json`, or `workspace`.",
             "type": "string",
             "minLength": 1
-          },
-          "latest": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "majorsBehind": {
-            "description": "Null when drift isn't measured.",
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "minorsBehind": {
-            "description": "Null when the major is behind, or drift isn't measured.",
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
           }
         }
       }
@@ -386,46 +242,6 @@
       "items": {
         "type": "string",
         "minLength": 1
-      }
-    },
-    "reach": {
-      "description": "The design system components the repo uses, with the platforms it uses each on.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "canonical",
-          "platforms"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "canonical": {
-            "description": "The component's canonical name in the catalog, or its own name when the catalog doesn't list it.",
-            "type": "string",
-            "minLength": 1
-          },
-          "inCatalog": {
-            "description": "Only there, as false, for a design system component its repo's catalog doesn't list.",
-            "const": false
-          },
-          "platforms": {
-            "type": "array",
-            "items": {
-              "description": "A platform, such as `react` or `web-components`.",
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        }
-      }
-    },
-    "unused": {
-      "$ref": "summary.json#/$defs/unused"
-    },
-    "props": {
-      "type": "array",
-      "items": {
-        "$ref": "summary.json#/$defs/componentProps"
       }
     }
   },

@@ -18,11 +18,6 @@
         "components": {
           "description": "The component catalog, relative to the repo root. Usually ds-components.json.",
           "type": "string"
-        },
-        "latestVersions": {
-          "description": "The latest version of each design system package, by package name, to measure version drift.",
-          "type": "object",
-          "additionalProperties": { "type": "string" }
         }
       }
     },
@@ -43,24 +38,6 @@
         "web-components": { "$ref": "#/definitions/web-components" }
       },
       "additionalProperties": { "$ref": "#/definitions/namedEntry" }
-    },
-    "metrics": {
-      "description": "How the scan works out its numbers.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "componentShare": {
-          "description": "What component share counts as the design system's.",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "includeBuiltOnThirdParty": {
-              "description": "Whether uses of design system components built on a third-party component, such as a button that renders a Material button, count toward component share. Defaults to true.",
-              "type": "boolean"
-            }
-          }
-        }
-      }
     },
     "scan": {
       "description": "Settings for every entry's scan.",
@@ -107,32 +84,6 @@
           "description": "What comes before a token's name in a Less variable, such as @failte-. Defaults to cssPrefix with @ for --.",
           "type": "string",
           "pattern": "^@"
-        }
-      }
-    },
-    "ownership": {
-      "description": "Reserved for a later version, and ignored.",
-      "x-reserved": true
-    },
-    "repos": {
-      "description": "Reserved for a later version.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "discover": {
-          "description": "Reserved for a later version, and ignored.",
-          "x-reserved": true
-        }
-      }
-    },
-    "output": {
-      "description": "Reserved for a later version.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "publish": {
-          "description": "Reserved for a later version, and ignored.",
-          "x-reserved": true
         }
       }
     }

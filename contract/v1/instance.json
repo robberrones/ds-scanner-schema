@@ -68,13 +68,14 @@
           "minimum": 1
         },
         "syntax": {
-          "description": "How the instance is written. `jsx`: a JSX tag. `createElement`: a `React.createElement` call. `h`: a Vue render function call. `template`: a tag in a Vue or Angular template. `html`: a tag in an HTML file or a Lit `html` template.",
+          "description": "How the instance is written. `jsx`: a JSX tag. `createElement`: a `React.createElement` call. `h`: a Vue render function call. `template`: a tag in a Vue or Angular template. `html`: a tag in an HTML file or a Lit `html` template. `input`: an Angular component class bound to an input, such as `[leadingIcon]=\"CloseIcon\"`, counted where it's bound; `passedTo` says where. `input` since `1.10.0`.",
           "enum": [
             "jsx",
             "createElement",
             "h",
             "template",
-            "html"
+            "html",
+            "input"
           ]
         },
         "props": {
@@ -99,6 +100,25 @@
           "type": "string",
           "minLength": 1
         },
+        "passedTo": {
+          "description": "For an `input` instance, the element its class is bound on and the input: `{ \"component\": \"ftng-button\", \"input\": \"leadingIcon\" }`. The component is the element's component name when it matched one, or else its tag. Since `1.10.0`.",
+          "type": "object",
+          "required": [
+            "component",
+            "input"
+          ],
+          "properties": {
+            "component": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
         "via": {
           "description": "The repo files the import passed through on its way to the component, in order, such as a barrel `index.ts`.",
           "type": "array",
@@ -118,7 +138,7 @@
           "minLength": 1
         },
         "builtOn": {
-          "description": "The third-party package the component is built on. For a local component whose root element is a third-party component, found by the adapter. For a design system component, filled by the core from the catalog's `builtOn`. Since `1.8.0`.",
+          "description": "The third-party package the component is built on: for a local component whose root element is a third-party component, found by the adapter. Since `1.8.0`.",
           "type": "string",
           "minLength": 1
         },
@@ -145,14 +165,6 @@
             "pascal"
           ]
         },
-        "defaultProps": {
-          "description": "Props set to the value the component already defaults to. Filled by the core from the component's definition.",
-          "$ref": "#/$defs/propNames"
-        },
-        "deprecatedProps": {
-          "description": "Props the component marks as deprecated. Filled by the core from the component's definition.",
-          "$ref": "#/$defs/propNames"
-        },
         "guessed": {
           "description": "The component was matched only by the platform's naming convention, such as Angular's `FtngCardComponent` for `<ftng-card>`, not by its selector, so it may be wrong.",
           "const": true
@@ -160,21 +172,6 @@
         "recovered": {
           "description": "The file has syntax errors, so this instance was read from what the parser recovered and may be incomplete.",
           "const": true
-        },
-        "owner": {
-          "description": "Who owns the file, filled by the core (US-32): a team, a shared owner such as `Payments + Web`, `People without a team`, an app or package folder, or the repo's name. Never a person's handle. Adapters leave it out. Since `1.9.0`.",
-          "type": "string",
-          "minLength": 1
-        },
-        "ownerSource": {
-          "description": "Where `owner` came from, the first of these that names one: `teams-file`, `codeowners`, `backstage`, `app` or `repo`. Filled by the core. Since `1.9.0`.",
-          "enum": [
-            "teams-file",
-            "codeowners",
-            "backstage",
-            "app",
-            "repo"
-          ]
         }
       },
       "if": {
