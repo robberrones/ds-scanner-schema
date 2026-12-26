@@ -269,7 +269,27 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 <li>The <code>.d.ts</code> file next to <code>main</code>: <code>dist/index.d.ts</code> for <code>&quot;main&quot;: &quot;dist/index.js&quot;</code>.</li>
 </ol>
 <p>If none exists, as in a package in the repo whose declarations are a build output that isn't committed, <code>init</code> reads its TypeScript source from <code>source</code>, the field react-native-builder-bob writes: <code>src/index</code> reads <code>src/index.ts</code>, <code>src/index.tsx</code> or <code>src/index/index.ts</code>.</p>
-<p>From there it follows every export to the code that declares it:</p>
+<h3 id="subpaths">Subpaths</h3>
+<p>Many design systems keep some components outside the main entry, such as their icons in <code>@failte/ds-react/icons</code>. So <code>init</code> also reads every other subpath in <code>exports</code> that names types, in the order <code>exports</code> lists them, and drafts the components there by the same rules:</p>
+<pre tabindex="0"><code class="language-json">&quot;exports&quot;: {
+  &quot;.&quot;: { &quot;types&quot;: &quot;./dist/index.d.ts&quot;, &quot;default&quot;: &quot;./dist/index.js&quot; },
+  &quot;./icons&quot;: { &quot;types&quot;: &quot;./dist/icons/index.d.ts&quot;, &quot;default&quot;: &quot;./dist/icons/index.js&quot; },
+  &quot;./brand/*&quot;: { &quot;types&quot;: &quot;./dist/brand/*.d.ts&quot;, &quot;default&quot;: &quot;./dist/brand/*.js&quot; },
+  &quot;./brand/internal&quot;: null,
+  &quot;./styles.css&quot;: &quot;./dist/styles.css&quot;
+}
+</code></pre>
+<ul>
+<li><strong><code>./icons</code></strong> is read from <code>./dist/icons/index.d.ts</code>, as the <code>&quot;.&quot;</code> entry is. A subpath's types are found the same way: its <code>types</code> condition, at any depth, or a declaration file it names.</li>
+<li><strong><code>./brand/*</code></strong>, a wildcard, is read from each file that matches its types: <code>./dist/brand/LogoIcon.d.ts</code> is the subpath <code>./brand/LogoIcon</code>.</li>
+<li><strong><code>./brand/internal</code></strong> is <code>null</code>, which hides it from apps, so it isn't read, even though the wildcard matches it.</li>
+<li><strong><code>./styles.css</code></strong> has no types, so it's skipped without a note.</li>
+</ul>
+<p>When a subpath names a types file that doesn't exist, as in a package that hasn't been built, <code>init</code> reads the others and a note under <strong>Check:</strong> names the subpath. A component exported from two subpaths, such as one <code>./icons</code> also exports from <code>&quot;.&quot;</code>, is listed once.</p>
+<p>Only <code>exports</code> is read for subpaths. A package without <code>exports</code>, which declares its subpaths in <code>typesVersions</code> only, is read from its main entry alone: add the other components by hand.</p>
+<p>The scan needs nothing more: an app's <code>import { CloseIcon } from '@failte/ds-react/icons'</code> is an import from <code>@failte/ds-react</code>.</p>
+<h3 id="following-exports">Following exports</h3>
+<p>From each entry it follows every export to the code that declares it:</p>
 <ul>
 <li><code>export { Button } from './Button'</code>, <code>export * from './Card'</code> and <code>export { default as FailteButton } from './FailteButton.vue'</code>.</li>
 <li>Names imported from another file and exported again.</li>
@@ -314,6 +334,14 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 <tr>
 <td>A variable typed <code>FC</code>, <code>FunctionComponent</code>, <code>ComponentType</code>, <code>ComponentClass</code>, <code>ForwardRefExoticComponent</code>, <code>MemoExoticComponent</code>, <code>NamedExoticComponent</code>, <code>ExoticComponent</code>, <code>LazyExoticComponent</code> or <code>StyledComponent</code></td>
 <td>Component</td>
+</tr>
+<tr>
+<td>A variable whose type can be called and returns <code>JSX.Element</code>, such as <code>{ (props: IconProps): JSX.Element; displayName: string }</code>, as bundlers write a component made by a factory</td>
+<td>Component</td>
+</tr>
+<tr>
+<td>A call to a factory in the package, such as <code>createIcon(close)</code></td>
+<td>What the factory makes: its declared return type, or else what it returns, such as the arrow function in <code>const Icon = (props) =&gt; &lt;svg /&gt;; return Icon;</code>. A factory that returns an object, such as <code>createTheme()</code>, makes no component.</td>
 </tr>
 <tr>
 <td><code>createContext(...)</code>, or a variable typed <code>Context</code>, <code>Provider</code> or <code>Consumer</code></td>
@@ -495,6 +523,7 @@ Which directives should count as design system components? Numbers or names, sep
 <li>it is the npm scope, such as <code>Failte</code> in <code>@failte/ds-vue</code>, or</li>
 <li>three or more names in the package share it, and each has more words after it, such as <code>Cv</code> in <code>CvButton</code>, <code>CvCard</code> and <code>CvTextField</code>.</li>
 </ul>
+<p><strong>Subpaths.</strong> Each subpath's prefix is found on its own, since a package's icons often have none while its components do. When <code>DsButton</code>, <code>DsCard</code> and <code>DsLink</code> in a package's <code>&quot;.&quot;</code> share <code>Ds</code>, so their canonical names are <code>Button</code>, <code>Card</code> and <code>Link</code>, while <code>CloseIcon</code> and <code>AddIcon</code> in <code>./icons</code> keep theirs. When every name in a subpath starts with the main entry's prefix, it is removed there too, even from one name: <code>ftng-close-icon</code>, alone in <code>./icons</code>, becomes <code>CloseIcon</code>. See <a href="#subpaths">Subpaths</a>.</p>
 <p>Names are never stripped down to nothing, so <code>Button</code>, <code>ButtonGroup</code> and <code>ButtonIcon</code> keep their names. Two names that share a first word, such as <code>CardHeader</code> and <code>CardBody</code>, keep it: that could be a prefix or a coincidence.</p>
 <p>Entries are listed in platform order (React, React Native, Vue, Angular, Web Components), and in the order each package exports them. Each component's platform names are in that order too.</p>
 <h2 id="the-catalog-file">The catalog file</h2>
@@ -625,6 +654,8 @@ No package could be read, or none exported anything that counts as a component. 
 The package was read, but none of its exports counted as a component. Check that it is a design system package and that its types entry is the file that exports the components. Any unclear exports are listed in a separate note.</p>
 <p><strong><code>&lt;package&gt; has no type declarations (no &quot;types&quot;, &quot;typings&quot; or &quot;exports&quot; types, and no index.d.ts), so its components are not in ds-components.json. Add them by hand.</code></strong>
 <code>init</code> found no TypeScript file to start from. See <a href="#type-declarations">Type declarations</a> for where it looks. Packages that ship JavaScript only can't be read: add their components by hand.</p>
+<p><strong><code>&lt;package&gt;/&lt;subpath&gt;: its types file, &lt;path&gt;, doesn't exist, so its components are not in ds-components.json. If the package isn't built, build it and run init again with --force.</code></strong>
+A subpath in <code>exports</code> names types that aren't there, usually because the package is in the repo and its build output isn't committed. For a wildcard subpath, the note says no file matches its types. The other subpaths are still read. Build the package, delete <code>ds-components.json</code> if one was written, and run <code>init --force</code>, or add the subpath's components by hand. See <a href="#subpaths">Subpaths</a>.</p>
 <p><strong><code>&lt;package&gt; has no Custom Elements Manifest (&quot;customElements&quot; in its package.json), so its tags are not in ds-components.json. Add them by hand.</code></strong>
 Web components are read from the manifest only. Ask the design system team to publish one, for example with the Custom Elements Manifest analyzer, or add the tags by hand.</p>
 <p><strong><code>Could not read the Custom Elements Manifest of &lt;package&gt;: &lt;reason&gt;</code></strong>
@@ -652,7 +683,7 @@ These exports might be components, but the rules couldn't tell. Add the ones tha
 </tr>
 <tr>
 <td><code>it is the result of calling &lt;function&gt;()</code></td>
-<td>A variable set to a call that isn't a known component wrapper, such as a factory of your own.</td>
+<td>A variable set to a call that isn't a known component wrapper, and whose function couldn't be followed to tell what it makes, such as one from another package.</td>
 </tr>
 <tr>
 <td><code>could not follow it: it comes from &lt;package&gt;</code></td>

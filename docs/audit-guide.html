@@ -118,7 +118,7 @@ Detected 2 platforms:
 
 Found 34 design tokens in node_modules/@failte/tokens/tokens.json, to measure token coverage. Code that imports them from @failte/tokens uses them too.
 
-Drafted ds-components.json with 9 components.
+Drafted ds-components.json with 10 components.
 
 Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydrometer scan web-react
 </code></pre>
@@ -198,6 +198,12 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
       }
     },
     {
+      &quot;canonical&quot;: &quot;CloseIcon&quot;,
+      &quot;platforms&quot;: {
+        &quot;react&quot;: &quot;CloseIcon&quot;
+      }
+    },
+    {
       &quot;canonical&quot;: &quot;Badge&quot;,
       &quot;platforms&quot;: {
         &quot;web-components&quot;: &quot;failte-badge&quot;
@@ -225,7 +231,7 @@ Wrote ds-scanner.config.json and ds-components.json. Review both, then run: hydr
 Scanning 1 repo into results/web-react.
 
 web-react: 23 files, 1 ignored (react 23, web-components 23)
-  react: 20 instances (19 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
+  react: 21 instances (20 ds, 1 unresolved, 1 recovered; 1 file with syntax errors)
   web-components: 2 instances (2 ds; 1 file with syntax errors)
   1 file has syntax errors; see diagnostics.jsonl.
   Token coverage 21.4% (color 46.2%, spacing 7.1%, type 0.0%, radius 50.0%, shadow 0.0%); 33 hardcoded values, 4 unresolved; see values.jsonl.
@@ -236,7 +242,7 @@ Scanned 1 repo. Results are in results/web-react.
 <p>Read it from the top:</p>
 <ul>
 <li><strong><code>web-react: 23 files, 1 ignored ...</code></strong> The files read, and those left out, such as tests. Each platform's count is in brackets. A platform with <code>0</code> files usually means its <code>paths</code> match nothing.</li>
-<li><strong><code>react: 20 instances (19 ds, 1 unresolved, 1 recovered; ...)</code></strong> The design system's components used on the React platform, and the unresolved ones, whose component can't be known without running the code. These are the numbers the report is built on.</li>
+<li><strong><code>react: 21 instances (20 ds, 1 unresolved, 1 recovered; ...)</code></strong> The design system's components used on the React platform, and the unresolved ones, whose component can't be known without running the code. These are the numbers the report is built on.</li>
 <li><strong><code>1 file has syntax errors</code></strong> Hydrometer still read that file and counted its components, marked <code>recovered</code>. See <a href="#what-to-tell-the-client">What to tell the client</a>.</li>
 <li><strong><code>Token coverage 21.4% ...</code></strong> How much of the repo's styling uses the design system's tokens rather than hardcoded values. See <a href="tokens.html">Measure token coverage</a>.</li>
 <li><strong><code>Has uncommitted changes</code></strong> <code>init</code>'s two files aren't committed, so the results can't be traced to the commit exactly. Commit them, or tell the client the results are of their code plus the config.</li>
