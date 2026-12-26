@@ -358,6 +358,7 @@ Review ds-components.json, then run: hydrometer scan /tmp/samples
 </tbody>
 </table>
 </div>
+<p>These types count however they're written: <code>FC&lt;Props&gt;</code>, <code>React.FC&lt;Props&gt;</code>, or <code>import(&quot;react&quot;).FC&lt;Props&gt;</code>, as <code>tsc</code> writes a type the source never imported. A variable typed <code>typeof Button</code> or <code>typeof import(&quot;./Button&quot;).Button</code> is grouped as that export is.</p>
 <p><strong>Subcomponents.</strong> A component's PascalCase parts are its subcomponents, and are listed as <code>Modal.Header</code>:</p>
 <ul>
 <li><code>Object.assign(ModalRoot, { Header: ModalHeader, Body: ModalBody })</code> in source.</li>
